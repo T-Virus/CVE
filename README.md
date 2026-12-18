@@ -5,7 +5,7 @@
 ## 目录结构
 
 - `.codebuddy/skills/frontend-source-security-scanner/`：可执行的 Skill 与回归测试。
-- `scan-report/`：针对 `tests/fixtures/vulnerable-legacy` 重新生成的报告（JSON / Markdown / SARIF / CycloneDX SBOM / SaaSBOM / 审计日志 / 评测指标）。
+- `scan-report/`：针对 `tests/fixtures/vulnerable-legacy` 重新生成的报告（JSON / Markdown / HTML / SARIF / CycloneDX SBOM / SaaSBOM / 审计日志 / 评测指标）。
 - `docs/design/`：Word 设计文档的 OOXML 解包内容（`word/`、`_rels/`、`docProps/`、`[Content_Types].xml`）。
 
 ## 重新生成报告
@@ -14,7 +14,7 @@
 
 ```bash
 python -m scanner scan tests/fixtures/vulnerable-legacy \
-  --report sarif,markdown,json,cyclonedx \
+  --report sarif,markdown,html,json,cyclonedx \
   --sbom saasbom \
   --rust --tree-sitter \
   --out ../../../scan-report

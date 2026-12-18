@@ -1,4 +1,4 @@
-"""SARIF 2.1.0 / Markdown / JSON / CycloneDX 1.6 reporters."""
+"""SARIF 2.1.0 / Markdown / HTML / JSON / CycloneDX 1.6 reporters."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import os
 import re
 import uuid
+from html import escape
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -21,6 +22,7 @@ SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 FILE_NAMES = {
     "sarif": "results.sarif",
     "markdown": "results.md",
+    "html": "results.html",
     "json": "results.json",
     "cyclonedx": "sbom.cdx.json",
     "saasbom": "saasbom.cdx.json",
@@ -485,6 +487,1022 @@ class MarkdownReporter(Reporter):
         return "\n".join(lines)
 
 
+_HTML_SEVERITIES = ("critical", "high", "medium", "low", "info")
+
+_HTML_CSS = """
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #1b2531;
+  --muted: #5f6b7a;
+  --line: #dbe2ea;
+  --accent: #16324f;
+  --accent-2: #24547d;
+  --soft: #eef3f8;
+  --critical: #a4261d;
+  --high: #b45309;
+  --medium: #8a6d0b;
+  --low: #1d4ed8;
+  --info: #475569;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.skip-link { position: absolute; left: -9999px; top: 0; }
+.skip-link:focus { left: 12px; top: 12px; z-index: 30; padding: 8px 14px; background: #fff; border: 2px solid var(--accent); }
+.report-header { background: linear-gradient(135deg, #16324f, #24547d); color: #fff; }
+.header-inner { max-width: 1360px; margin: 0 auto; padding: 18px 24px 16px; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; opacity: .8; margin: 0 0 4px; }
+.report-header h1 { margin: 0; font-size: 23px; line-height: 1.3; }
+.meta-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 12px; }
+.meta-strip div { min-width: 0; }
+.meta-strip dt { display: inline; opacity: .72; margin-right: 5px; }
+.meta-strip dd { display: inline; margin: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.meta-strip code { background: none; padding: 0; color: inherit; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto; padding: 22px 24px 56px; align-items: stretch; }
+.sidebar { align-self: stretch; }
+.sidebar-inner { position: sticky; top: 14px; height: fit-content; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 32, 50, .04); }
+.sidebar-inner::-webkit-scrollbar { display: none; }
+.nav-heading { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; display: flex; justify-content: space-between; }
+.nav-count { font-variant-numeric: tabular-nums; color: var(--accent-2); }
+.search { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; }
+.search:focus { border-color: var(--accent-2); outline: 2px solid rgba(36,84,125,.18); }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.tab { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--muted); padding: 5px 4px; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px; line-height: 1.2; transition: background .12s ease, border-color .12s ease; }
+.tab .n { font-size: 10px; opacity: .8; font-variant-numeric: tabular-nums; }
+.tab:disabled { opacity: .45; cursor: default; }
+.tab:hover:not(:disabled) { background: var(--soft); border-color: #c3cfdd; }
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.tab.critical.active { background: var(--critical); border-color: var(--critical); }
+.tab.high.active { background: var(--high); border-color: var(--high); }
+.tab.medium.active { background: var(--medium); border-color: var(--medium); }
+.tab.low.active { background: var(--low); border-color: var(--low); }
+.toc { margin: 0; padding: 0; list-style: none; }
+.toc-group { margin-bottom: 6px; }
+.toc-group h3 { margin: 0 0 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; justify-content: space-between; }
+.toc-group h3 .dot { margin-right: 5px; }
+.dot.critical { color: var(--critical); }
+.dot.high { color: var(--high); }
+.dot.medium { color: var(--medium); }
+.dot.low { color: var(--low); }
+.dot.info { color: var(--info); }
+.toc-item { display: block; border-left: 3px solid transparent; padding: 1px 5px; border-radius: 0 4px 4px 0; }
+.toc-item:hover { background: var(--soft); }
+.toc-item a { color: var(--ink); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+.toc-loc { font-size: 10px; color: var(--muted); margin-left: 6px; }
+.toc-item.critical { border-left-color: var(--critical); }
+.toc-item.high { border-left-color: var(--high); }
+.toc-item.medium { border-left-color: var(--medium); }
+.toc-item.low { border-left-color: var(--low); }
+.toc-item.active { background: var(--soft); font-weight: 600; }
+.toc-item.active .toc-id { color: var(--accent-2); }
+.index-table tr.active { background: var(--soft); }
+.filter-row { cursor: pointer; }
+.filter-row:hover td, .filter-row.active td { background: var(--soft); }
+.filter-row.active td:first-child { font-weight: 700; color: var(--accent-2); }
+mark.hit { background: #fff2a8; color: inherit; padding: 0 1px; border-radius: 2px; }
+.hint { font-size: 10px; color: var(--muted); margin: 8px 0 0; }
+kbd { font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
+.side-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.link-btn { font: inherit; font-size: 11px; color: var(--accent-2); background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; cursor: pointer; text-decoration: none; }
+.link-btn:hover { border-color: var(--accent-2); }
+main { min-width: 0; }
+main > section { margin-bottom: 22px; }
+h2 { font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+h2 .count { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; }
+.card .num { display: block; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.card .cap { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.card.critical .num { color: var(--critical); }
+.card.high .num { color: var(--high); }
+.card.medium .num { color: var(--medium); }
+.card.low .num { color: var(--low); }
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+caption { text-align: left; font-weight: 600; padding-bottom: 6px; font-size: 12px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+th[scope="col"] { background: var(--soft); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; min-width: 50px; }
+.bar > span { display: block; height: 100%; background: var(--accent-2); }
+.bar.critical > span { background: var(--critical); }
+.bar.high > span { background: var(--high); }
+.bar.medium > span { background: var(--medium); }
+.bar.low > span { background: var(--low); }
+.index-table { font-size: 12px; }
+.index-table tbody tr { cursor: pointer; }
+.index-table tbody tr:hover { background: var(--soft); }
+.index-table a { color: var(--ink); text-decoration: none; }
+.index-table .rule { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.index-table .where { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.index-table td:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+.sortable:hover { color: var(--accent-2); }
+.sortable .arrow { font-size: 9px; opacity: .6; margin-left: 2px; }
+.sortable.sorted { color: var(--accent-2); }
+.sortable.sorted .arrow { opacity: 1; }
+.sort-note { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+.finding-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.finding { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--info); border-radius: 10px; margin-bottom: 12px; scroll-margin-top: 14px; transition: border-color .12s ease, box-shadow .12s ease; }
+.finding:hover { border-color: #c6d2df; }
+.finding[open]:hover { box-shadow: 0 2px 8px rgba(16, 32, 50, .05); }
+.finding > summary { cursor: pointer; list-style: none; padding: 14px 16px 10px; }
+.finding > summary::-webkit-details-marker { display: none; }
+.finding > summary::after { content: "▾"; float: right; color: var(--muted); font-size: 12px; transition: transform .15s ease; }
+.finding:not([open]) > summary::after { transform: rotate(-90deg); }
+.finding > summary:hover { background: var(--soft); }
+.finding:target { box-shadow: 0 0 0 3px rgba(36,84,125,.28); }
+.finding-body { padding: 0 16px 14px; }
+.finding.critical { border-left-color: var(--critical); }
+.finding.high { border-left-color: var(--high); }
+.finding.medium { border-left-color: var(--medium); }
+.finding.low { border-left-color: var(--low); }
+.finding-head { display: flex; align-items: flex-start; gap: 10px; }
+.seq { font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); padding-top: 2px; }
+.title-block { flex: 1 1 auto; min-width: 0; }
+.title-block h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.title-block h3 span { font-weight: 400; color: var(--muted); }
+.finding-loc { font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--soft); color: var(--info); white-space: nowrap; }
+.badge.critical { background: #fdeceb; color: var(--critical); }
+.badge.high { background: #fff1e5; color: var(--high); }
+.badge.medium { background: #fdf6d8; color: var(--medium); }
+.badge.low { background: #e8efff; color: var(--low); }
+.finding-strip { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; padding: 7px 10px; background: var(--soft); border-radius: 5px; font-size: 11px; }
+.finding-strip span { color: var(--muted); }
+.finding-strip b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.finding-strip .overdue { color: var(--critical); font-weight: 700; }
+.finding-body h4:first-child { margin-top: 0; }
+h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 10px 0 4px; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; }
+code { background: var(--soft); padding: 1px 4px; border-radius: 3px; font-size: .92em; }
+pre { margin: 0; padding: 9px 11px; background: #0f1b27; color: #e8eef5; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; }
+pre code { background: none; padding: 0; color: inherit; }
+.remediation { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfe; }
+.remediation-summary { padding: 8px 10px; font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
+.remediation-body { padding: 0 12px 10px; }
+.remediation-body p { margin: 4px 0; font-size: 12px; }
+.code-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.finding-nav { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; font-size: 11px; }
+.finding-nav a { color: var(--accent-2); text-decoration: none; }
+.finding-nav a:hover { text-decoration: underline; }
+.callout { border-left: 4px solid var(--medium); background: #fffbeb; padding: 10px 13px; border-radius: 4px; font-size: 12px; }
+ul.notes { margin: 0; padding-left: 20px; font-size: 12px; }
+footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 12px; color: var(--muted); font-size: 11px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar-inner { position: static; }
+}
+@media (max-width: 760px) {
+  .index-table th:nth-child(6), .index-table td:nth-child(6),
+  .index-table th:nth-child(7), .index-table td:nth-child(7) { display: none; }
+}
+@media (max-width: 620px) {
+  .layout { padding: 14px 12px 40px; }
+  .header-inner { padding: 14px 12px; }
+  .report-header h1 { font-size: 19px; }
+  .finding-head { flex-wrap: wrap; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; font-size: 9.5pt; }
+  .report-header { background: none !important; color: #000; border-bottom: 2pt solid #000; }
+  .header-inner, .layout { max-width: none; padding: 0; }
+  .sidebar, .finding-toolbar, .finding-nav, .skip-link, .search, .tabs, .side-actions, .hint { display: none !important; }
+  .layout { display: block; }
+  .finding, .panel, .card, .remediation { break-inside: avoid; page-break-inside: avoid; }
+  details.finding:not([open]) > *:not(summary) { display: block !important; }
+  pre { background: #f3f4f6 !important; color: #111 !important; border: 1px solid #ccc; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+"""
+
+_HTML_SCRIPT = """
+(function () {
+  var input = document.getElementById('report-filter');
+  var count = document.getElementById('visible-count');
+  var empty = document.getElementById('no-match');
+  var findingsCount = document.getElementById('findings-count');
+  var reset = document.getElementById('reset-filters');
+  var sidebar = document.querySelector('.sidebar-inner');
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('details.finding'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.toc-group'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var filterRows = Array.prototype.slice.call(document.querySelectorAll('.filter-row'));
+  var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('.sortable'));
+  var indexBody = document.querySelector('.index-table tbody');
+  var state = { q: '', sev: 'all', verdict: 'all', vex: 'all' };
+  var sortState = { key: null, dir: 1 };
+  var total = cards.length;
+
+  function clearHighlights() {
+    Array.prototype.slice.call(document.querySelectorAll('mark.hit')).forEach(function (mark) {
+      mark.parentNode.replaceChild(document.createTextNode(mark.textContent), mark);
+    });
+  }
+
+  function highlight(query) {
+    if (!query) return;
+    var root = document.getElementById('findings');
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var parent = node.parentElement;
+        if (!parent || parent.closest('pre, script, style, mark')) return NodeFilter.FILTER_REJECT;
+        return node.nodeValue.toLowerCase().indexOf(query) !== -1
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      var lower = text.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var pos = 0;
+      var idx;
+      while ((idx = lower.indexOf(query, pos)) !== -1) {
+        if (idx > pos) frag.appendChild(document.createTextNode(text.slice(pos, idx)));
+        var mark = document.createElement('mark');
+        mark.className = 'hit';
+        mark.textContent = text.slice(idx, idx + query.length);
+        frag.appendChild(mark);
+        pos = idx + query.length;
+      }
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function visibleCards() {
+    return cards.filter(function (card) { return !card.hidden; });
+  }
+
+  function hasFilters() {
+    return state.sev !== 'all' || state.verdict !== 'all' || state.vex !== 'all' || !!state.q;
+  }
+
+  function syncControls() {
+    tabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-sev') === state.sev;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    filterRows.forEach(function (row) {
+      var kind = row.getAttribute('data-filter-kind');
+      row.classList.toggle('active', state[kind] === row.getAttribute('data-filter-value'));
+    });
+    if (reset) reset.hidden = !hasFilters();
+  }
+
+  function markActive(card) {
+    document.querySelectorAll('.toc-item').forEach(function (li) {
+      var link = li.querySelector('a');
+      li.classList.toggle('active', !!card && !!link && link.getAttribute('href') === '#' + card.id);
+    });
+    document.querySelectorAll('.index-row').forEach(function (row) {
+      row.classList.toggle('active', !!card && row.getAttribute('data-target') === '#' + card.id);
+    });
+    var activeToc = document.querySelector('.toc-item.active');
+    if (activeToc && sidebar) {
+      var box = sidebar.getBoundingClientRect();
+      var rect = activeToc.getBoundingClientRect();
+      if (rect.top < box.top + 8) sidebar.scrollTop -= (box.top + 8 - rect.top);
+      else if (rect.bottom > box.bottom - 8) sidebar.scrollTop += (rect.bottom - box.bottom + 8);
+    }
+  }
+
+  function updateActive() {
+    var visible = visibleCards();
+    if (!visible.length) { markActive(null); return; }
+    var active = visible[0];
+    visible.forEach(function (card) {
+      if (card.getBoundingClientRect().top <= 170) active = card;
+    });
+    markActive(active);
+  }
+
+  function apply() {
+    state.q = (input.value || '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (el) {
+      var ok = true;
+      ['sev', 'verdict', 'vex'].forEach(function (key) {
+        var wanted = state[key];
+        if (wanted !== 'all' && el.getAttribute('data-' + key) !== wanted) ok = false;
+      });
+      if (state.q && (el.getAttribute('data-search') || '').indexOf(state.q) === -1) ok = false;
+      el.hidden = !ok;
+      if (!el.hidden && el.tagName === 'DETAILS') shown += 1;
+    });
+    groups.forEach(function (group) {
+      var visible = group.querySelectorAll('.toc-item:not([hidden])').length;
+      group.hidden = visible === 0;
+      var badge = group.querySelector('.group-count');
+      if (badge) badge.textContent = visible;
+    });
+    if (count) count.textContent = shown + ' / ' + total;
+    if (findingsCount) findingsCount.textContent = shown;
+    if (empty) empty.hidden = shown !== 0 || total === 0;
+    syncControls();
+    clearHighlights();
+    highlight(state.q);
+    updateActive();
+  }
+
+  function goTo(card) {
+    if (!card) return;
+    card.open = true;
+    if (window.location.hash === '#' + card.id) card.scrollIntoView({ block: 'start' });
+    else window.location.hash = card.id;
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () {
+      var value = tab.getAttribute('data-sev') || 'all';
+      state.sev = state.sev === value ? 'all' : value;
+      apply();
+    });
+    tab.addEventListener('keydown', function (event) {
+      if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(event.key) === -1) return;
+      event.preventDefault();
+      var enabled = tabs.filter(function (item) { return !item.disabled; });
+      var at = enabled.indexOf(tab);
+      var nextAt = event.key === 'ArrowRight' ? at + 1
+        : event.key === 'ArrowLeft' ? at - 1
+        : event.key === 'Home' ? 0 : enabled.length - 1;
+      nextAt = (nextAt + enabled.length) % enabled.length;
+      enabled[nextAt].focus();
+      enabled[nextAt].click();
+    });
+  });
+
+  filterRows.forEach(function (row) {
+    function toggle() {
+      var kind = row.getAttribute('data-filter-kind');
+      var value = row.getAttribute('data-filter-value');
+      state[kind] = state[kind] === value ? 'all' : value;
+      apply();
+    }
+    row.addEventListener('click', toggle);
+    row.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
+    });
+  });
+
+  if (reset) {
+    reset.addEventListener('click', function () {
+      state = { q: '', sev: 'all', verdict: 'all', vex: 'all' };
+      input.value = '';
+      apply();
+    });
+  }
+
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      var visible = visibleCards();
+      if (visible.length) { event.preventDefault(); goTo(visible[0]); }
+    }
+  });
+
+  function sortValue(row, key) {
+    if (key === 'sev') return parseFloat(row.getAttribute('data-sev-rank'));
+    if (key === 'risk') return parseFloat(row.getAttribute('data-risk'));
+    if (key === 'sla') return parseFloat(row.getAttribute('data-sla'));
+    if (key === 'rule') return row.cells[2].textContent.trim().toLowerCase();
+    if (key === 'where') return row.cells[3].textContent.trim().toLowerCase();
+    return row.cells[6].textContent.trim().toLowerCase();
+  }
+
+  function sortIndex(key) {
+    if (!indexBody) return;
+    var numeric = ['sev', 'risk', 'sla'].indexOf(key) !== -1;
+    var dir = sortState.key === key ? -sortState.dir : (numeric ? -1 : 1);
+    sortState = { key: key, dir: dir };
+    var rows = Array.prototype.slice.call(indexBody.querySelectorAll('tr.index-row'));
+    rows.sort(function (a, b) {
+      var va = sortValue(a, key);
+      var vb = sortValue(b, key);
+      if (va < vb) return -1 * dir;
+      if (va > vb) return 1 * dir;
+      return 0;
+    });
+    rows.forEach(function (row) { indexBody.appendChild(row); });
+    sortHeaders.forEach(function (th) {
+      var active = th.getAttribute('data-sort') === key;
+      th.classList.toggle('sorted', active);
+      th.setAttribute('aria-sort', active ? (dir === 1 ? 'ascending' : 'descending') : 'none');
+      var arrow = th.querySelector('.arrow');
+      if (arrow) arrow.textContent = active ? (dir === 1 ? '↑' : '↓') : '↕';
+    });
+  }
+
+  sortHeaders.forEach(function (th) {
+    th.addEventListener('click', function () { sortIndex(th.getAttribute('data-sort')); });
+    th.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        sortIndex(th.getAttribute('data-sort'));
+      }
+    });
+  });
+
+  if (indexBody) {
+    indexBody.addEventListener('click', function (event) {
+      if (event.target.closest('a')) return;
+      var row = event.target.closest('tr.index-row');
+      if (!row) return;
+      var target = row.getAttribute('data-target');
+      if (!target) return;
+      var card = document.getElementById(target.slice(1));
+      goTo(card);
+    });
+  }
+
+  document.addEventListener('keydown', function (event) {
+    var typing = document.activeElement === input;
+    if (event.key === '/' && !typing) { event.preventDefault(); input.focus(); return; }
+    if (event.key === 'Escape' && typing) { input.value = ''; apply(); input.blur(); return; }
+    if ((event.key === 'j' || event.key === 'k') && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      var visible = visibleCards();
+      if (!visible.length) return;
+      event.preventDefault();
+      var activeLink = document.querySelector('.toc-item.active a');
+      var current = -1;
+      if (activeLink) {
+        current = visible.indexOf(document.getElementById((activeLink.getAttribute('href') || '').slice(1)));
+      }
+      var step = event.key === 'j' ? 1 : -1;
+      goTo(visible[Math.max(0, Math.min(visible.length - 1, current + step))]);
+    }
+  });
+
+  function openTarget() {
+    var target = document.getElementById((window.location.hash || '').slice(1));
+    if (target && target.tagName === 'DETAILS') target.open = true;
+  }
+  window.addEventListener('hashchange', openTarget);
+  window.addEventListener('scroll', updateActive, { passive: true });
+  openTarget();
+  apply();
+})();
+"""
+
+
+
+
+
+def _html_text(value: Any) -> str:
+    """Flatten report values into display text before escaping."""
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        return ", ".join(str(item) for item in value)
+    return str(value)
+
+
+def _html_escape(value: Any) -> str:
+    return escape(_html_text(value), quote=True)
+
+
+_HTML_SEVERITY_ZH = {
+    "critical": "严重",
+    "high": "高危",
+    "medium": "中危",
+    "low": "低危",
+    "info": "提示",
+}
+
+
+def _html_severity_name(value: str, zh: bool) -> str:
+    return _HTML_SEVERITY_ZH.get(value, str(value).title()) if zh else str(value).title()
+
+
+class HtmlReporter(Reporter):
+    """Self-contained, print-ready security assessment report."""
+
+    format = "html"
+
+    def render(self, report: Dict[str, Any]) -> str:
+        scan = report["scan"]
+        stats = report["stats"]
+        zh = str(scan.get("lang") or "zh-CN").startswith("zh")
+        quality = scan.get("recoveryQuality") or {}
+        engine = scan.get("engine")
+        labels = _HTML_LABELS_ZH if zh else _HTML_LABELS_EN
+        esc = _html_escape
+
+        def label(key: str) -> str:
+            return esc(labels[key])
+
+        sev_rank = {name: index for index, name in enumerate(_HTML_SEVERITIES)}
+        raw_results = report["results"]
+        results = sorted(
+            raw_results,
+            key=lambda item: (
+                sev_rank.get(str(item.get("severity", "info")), len(_HTML_SEVERITIES)),
+                -float((item.get("properties") or {}).get("riskScore") or 0),
+            ),
+        )
+        entries: List[Dict[str, Any]] = []
+        for item in results:
+            props = item.get("properties") or {}
+            location = item.get("location") or {}
+            sev = str(item.get("severity", "info"))
+            sla = props.get("sla") or {}
+            finding_location = f"{location.get('uri', '')}:{location.get('startLine', 1)}"
+            standards = ", ".join(
+                _html_text(props.get(key))
+                for key in ("cwe", "owasp2025", "asvs")
+                if props.get(key)
+            ) or "—"
+            search = " ".join(
+                str(value)
+                for value in (
+                    item.get("ruleId"), item.get("name"), finding_location,
+                    location.get("snippet"), standards, props.get("remediation"),
+                    props.get("aiVerdict"),
+                )
+                if value
+            ).lower()
+            entries.append({
+                "item": item, "props": props, "location": location,
+                "sev": sev, "sev_class": sev if sev in sev_rank else "info",
+                "finding_location": finding_location, "standards": standards,
+                "sla": sla, "search": esc(search),
+                "overdue": bool(sla.get("overdue")),
+                "verdict": _html_text(props.get("aiVerdict")),
+                "vex": _html_text(props.get("vexStatus")),
+            })
+
+        parts: List[str] = [
+            "<!DOCTYPE html>",
+            f'<html lang="{ "zh-CN" if zh else "en-US" }">',
+            "<head>",
+            '<meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1">',
+            f"<title>{label('title')} — {esc(scan['target'])}</title>",
+            f"<style>{_HTML_CSS}</style>",
+            "</head>",
+            "<body>",
+            f'<a class="skip-link" href="#main">{label("skip")}</a>',
+            '<header class="report-header"><div class="header-inner">',
+            f'<p class="eyebrow">{label("eyebrow")}</p>',
+            f"<h1>{label('title')}</h1>",
+            '<dl class="meta-strip">',
+        ]
+        for key, value in (
+            ("target", scan["target"]),
+            ("scanId", scan["id"]),
+            ("time", f"{scan['startedAt']} → {scan['finishedAt']} ({scan['durationMs']} ms)"),
+            ("engine", engine),
+            ("rules", f"{scan['rulesVersion']} ({scan['rulesHash'][:12] or 'n/a'})"),
+            ("quality", f"{quality.get('average', 0)} / {quality.get('minimum', 0)}"),
+        ):
+            parts.append(f"<div><dt>{label(key)}</dt><dd><code>{esc(value)}</code></dd></div>")
+        parts.extend(["</dl>", "</div></header>", '<div class="layout">'])
+
+        # Sticky navigation for fast issue location.
+        parts.extend([
+            '<aside class="sidebar" aria-label="report navigation"><div class="sidebar-inner">',
+            f'<label class="sr-only" for="report-filter">{label("searchLabel")}</label>',
+            f'<input class="search" id="report-filter" type="search" autocomplete="off" placeholder="{label("searchHint")}">',
+            '<div class="tabs" role="tablist" aria-label="severity filter">',
+            f'<button type="button" class="tab active" data-sev="all" role="tab" '
+            f'aria-selected="true">{label("filterAll")}<span class="n">{len(entries)}</span></button>',
+        ])
+        for sev in _HTML_SEVERITIES:
+            count = sum(1 for entry in entries if entry["sev_class"] == sev)
+            disabled = " disabled" if not count else ""
+            parts.append(
+                f'<button type="button" class="tab {sev}" data-sev="{sev}" role="tab" '
+                f'aria-selected="false"{disabled}>'
+                f'{esc(_html_severity_name(sev, zh))}<span class="n">{count}</span></button>'
+            )
+        parts.extend([
+            "</div>",
+            f'<div class="nav-heading"><span>{label("quickNav")}</span>'
+            f'<span class="nav-count" id="visible-count">{len(entries)} / {len(entries)}</span></div>',
+            '<nav class="toc" aria-label="findings navigation">',
+        ])
+        for sev in _HTML_SEVERITIES:
+            group = [
+                (index, entry)
+                for index, entry in enumerate(entries, 1)
+                if entry["sev_class"] == sev
+            ]
+            if not group:
+                continue
+            parts.append(
+                f'<section class="toc-group"><h3><span><span class="dot {sev}">●</span>'
+                f'{esc(_html_severity_name(sev, zh))}</span>'
+                f'<span class="group-count">{len(group)}</span></h3><ul class="toc">'
+            )
+            for index, entry in group:
+                item = entry["item"]
+                parts.append(
+                    f'<li class="toc-item {entry["sev_class"]}" data-sev="{entry["sev_class"]}" '
+                    f'data-verdict="{esc(entry["verdict"])}" data-vex="{esc(entry["vex"])}" '
+                    f'data-search="{entry["search"]}">'
+                    f'<a href="#finding-{index}"><span class="toc-id">{esc(item["ruleId"])}</span>'
+                    f'<span class="toc-loc">{esc(entry["finding_location"])}</span></a></li>'
+                )
+            parts.append("</ul></section>")
+        parts.extend([
+            "</nav>",
+            '<div class="side-actions">',
+            f'<a class="link-btn" href="#summary">{label("backToTop")}</a>',
+            f'<button type="button" class="link-btn" id="reset-filters" hidden>{label("resetFilters")}</button>',
+            "</div>",
+            f'<p class="hint">{labels["keyboardHint"]}</p>',
+            "</div></aside>",
+            '<main id="main">',
+        ])
+
+        # Executive summary.
+        parts.extend([
+            '<section id="summary" aria-labelledby="summary-h">',
+            f'<h2 id="summary-h">{label("summary")}</h2><div class="cards">',
+        ])
+        for caption, value in (
+            ("files", stats["files"]),
+            ("dependencies", stats["dependencies"]),
+            ("findings", stats["findings"]),
+            ("suppressed", stats["suppressed"]),
+        ):
+            parts.append(
+                f'<div class="card"><span class="num">{esc(value)}</span>'
+                f'<span class="cap">{label(caption)}</span></div>'
+            )
+        parts.append("</div>")
+
+        severities = stats["bySeverity"]
+        total = sum(severities.values()) or 1
+        parts.append('<div class="tables">')
+        for title_key, values, with_bar in (
+            ("severity", severities, True),
+            ("verdict", stats["byVerdict"], False),
+            ("vex", stats["byVex"], False),
+        ):
+            parts.append(f'<div class="panel"><table><caption>{label(title_key)}</caption>')
+            parts.append(
+                f'<thead><tr><th scope="col">{label("category")}</th>'
+                f'<th scope="col" class="num">{label("count")}</th>'
+                + (f'<th scope="col">{label("share")}</th>' if with_bar else "")
+                + "</tr></thead><tbody>"
+            )
+            rows = [(name, values.get(name, 0)) for name in _HTML_SEVERITIES] if with_bar else list(values.items())
+            if not rows:
+                rows = [("—", 0)]
+            filter_kind = {"severity": "sev", "verdict": "verdict", "vex": "vex"}[title_key]
+            for name, count in rows:
+                sev_class = f' class="{name}"' if with_bar and name in sev_rank else ""
+                bar = ""
+                if with_bar:
+                    pct = round(count / total * 100, 1)
+                    bar = (
+                        f'<td><div class="bar{sev_class}" role="img" '
+                        f'aria-label="{esc(name)} {pct}%">'
+                        f'<span style="width:{pct}%"></span></div></td>'
+                    )
+                active_filter = (
+                    f' class="filter-row" data-filter-kind="{filter_kind}" '
+                    f'data-filter-value="{esc(name)}" tabindex="0"'
+                    if count else ""
+                )
+                parts.append(
+                    f'<tr{active_filter}><td><span class="badge{sev_class}">{esc(name)}</span></td>'
+                    f'<td class="num">{esc(count)}</td>{bar}</tr>'
+                )
+            parts.append("</tbody></table></div>")
+        parts.append("</div>")
+        parts.append(f'<p class="sort-note">{label("filterHint")}</p>')
+        parts.append("</section>")
+
+        # Sortable-looking, scannable issue index. Clicking a row jumps to the finding.
+        parts.extend([
+            '<section id="index" aria-labelledby="index-h">',
+            f'<h2 id="index-h">{label("indexTitle")}'
+            f'<span class="count">{len(entries)}</span></h2>',
+            f'<p class="sort-note">{label("sortNote")}</p>',
+            '<div class="panel"><table class="index-table">',
+            "<thead><tr>",
+            f'<th scope="col">#</th>'
+            + "".join(
+                f'<th scope="col" class="sortable{" num" if title in ("risk",) else ""}" '
+                f'data-sort="{key}" tabindex="0" aria-sort="none">'
+                f'{label(title)}<span class="arrow">↕</span></th>'
+                for key, title in (
+                    ("sev", "severity"), ("rule", "rule"), ("where", "location"),
+                    ("risk", "risk"), ("sla", "sla"), ("verdict", "verdict"),
+                )
+            ),
+            "</tr></thead><tbody>",
+        ])
+        if not entries:
+            parts.append(
+                f'<tr><td colspan="7">{label("noFindings")}</td></tr>'
+            )
+        for index, entry in enumerate(entries, 1):
+            item = entry["item"]
+            props = entry["props"]
+            sla_match = re.match(r"\s*(\d+)\s*([hdHD])", _html_text(entry["sla"].get("sla", "")))
+            sla_hours = 0
+            if sla_match:
+                sla_hours = int(sla_match.group(1)) * (24 if sla_match.group(2).lower() == "d" else 1)
+            parts.append(
+                f'<tr class="index-row" data-sev="{entry["sev_class"]}" '
+                f'data-sev-rank="{sev_rank.get(entry["sev_class"], len(_HTML_SEVERITIES))}" '
+                f'data-risk="{esc(props.get("riskScore", 0))}" data-sla="{sla_hours}" '
+                f'data-target="#finding-{index}" '
+                f'data-verdict="{esc(entry["verdict"])}" data-vex="{esc(entry["vex"])}" '
+                f'data-search="{entry["search"]}">'
+                f'<td>{index:02d}</td>'
+                f'<td><span class="badge {entry["sev_class"]}">{esc(_html_severity_name(entry["sev"], zh))}</span></td>'
+                f'<td><a class="rule" href="#finding-{index}">{esc(item["ruleId"])}</a></td>'
+                f'<td class="where">{esc(entry["finding_location"])}</td>'
+                f'<td class="num">{esc(props.get("riskScore", 0))}</td>'
+                f'<td>{esc(entry["sla"].get("sla", "n/a"))}{" !" if entry["overdue"] else ""}</td>'
+                f'<td>{esc(props.get("aiVerdict"))}</td></tr>'
+            )
+        parts.extend(["</tbody></table></div></section>"])
+
+        # Finding cards: severity first, risk second; evidence before remediation.
+        colon = "：" if zh else ": "
+        parts.extend([
+            '<section id="findings" aria-labelledby="findings-h">',
+            f'<h2 id="findings-h">{label("details")}'
+            f'<span class="count" id="findings-count">{len(entries)}</span></h2>',
+            f'<p class="sort-note">{label("sortNote")}</p>',
+            f'<p class="panel" id="no-match" hidden>{label("noMatch")}</p>',
+        ])
+        if not entries:
+            parts.append(f'<p class="panel">{label("noFindings")}</p>')
+        for index, entry in enumerate(entries, 1):
+            item = entry["item"]
+            props = entry["props"]
+            location = entry["location"]
+            sev = entry["sev"]
+            sev_class = entry["sev_class"]
+            ssvc = props.get("ssvc") or {}
+            overdue = f' <span class="overdue">({label("overdue")})</span>' if entry["overdue"] else ""
+            parts.extend([
+                f'<details class="finding {sev_class}" id="finding-{index}" open '
+                f'data-sev="{sev_class}" data-verdict="{esc(entry["verdict"])}" '
+                f'data-vex="{esc(entry["vex"])}" data-search="{entry["search"]}">',
+                "<summary>",
+                '<div class="finding-head">',
+                f'<span class="seq">{index:02d}</span>',
+                '<div class="title-block">',
+                f'<h3>{esc(item["ruleId"])} <span>— {esc(item["name"])}</span></h3>',
+                f'<div class="finding-loc">{esc(entry["finding_location"])} · {esc(entry["standards"])}</div>',
+                "</div>",
+                f'<span class="badge {sev_class}">{esc(_html_severity_name(sev, zh))}</span>',
+                "</div>",
+                '<div class="finding-strip">',
+                f'<span>{label("risk")} <b>{esc(props.get("riskScore", 0))}</b></span>',
+                f'<span>{label("aiVerdict")} <b>{esc(props.get("aiVerdict"))} '
+                f'{esc(props.get("confidence"))}</b></span>',
+                f'<span>SSVC <b>{esc(ssvc.get("decision", "defer"))}</b></span>',
+                f'<span>{label("sla")} <b>{esc(entry["sla"].get("sla", "n/a"))}</b>{overdue}</span>',
+                f'<span>VEX <b>{esc(props.get("vexStatus"))}</b></span>',
+                f'<span>{label("severityLevel")} <b>{esc(sev)} / {esc(item.get("level"))}</b></span>',
+                "</div>",
+                "</summary>",
+                '<div class="finding-body">',
+                f'<h4>{label("evidence")}</h4><pre><code>{esc(location.get("snippet"))}</code></pre>',
+                '<section class="remediation">',
+                f'<p class="remediation-summary">{label("remediation")}{colon}'
+                f'{esc(props.get("remediation") or labels["none"])}</p>',
+                '<div class="remediation-body">',
+            ])
+            sarif_ex = props.get("sarifEx") or {}
+            for heading, key in (
+                ("problem", "problem"),
+                ("riskDesc", "risk"),
+                ("standardsRef", "standards"),
+                ("verification", "verification"),
+            ):
+                value = sarif_ex.get(key)
+                if value:
+                    parts.append(f'<h4>{label(heading)}</h4><p>{esc(value)}</p>')
+            before = sarif_ex.get("before")
+            after = sarif_ex.get("after")
+            if before or after:
+                parts.append('<div class="code-pair">')
+                for heading, value in (("before", before), ("after", after)):
+                    if value:
+                        parts.append(
+                            f'<div><h4>{label(heading)}</h4><pre><code>{esc(value)}</code></pre></div>'
+                        )
+                parts.append("</div>")
+            parts.extend(["</div></section>", '<nav class="finding-nav" aria-label="finding navigation">'])
+            if index > 1:
+                parts.append(f'<a href="#finding-{index - 1}">← {label("previous")}</a>')
+            parts.append(f'<a href="#index">{label("backToIndex")}</a>')
+            if index < len(entries):
+                parts.append(f'<a href="#finding-{index + 1}">{label("next")} →</a>')
+            parts.extend(["</nav>", "</div>", "</details>"])
+        parts.append("</section>")
+
+        if scan.get("notes"):
+            parts.extend([
+                '<section id="notes" aria-labelledby="notes-h">',
+                f'<h2 id="notes-h">{label("notes")}</h2><ul class="notes">',
+            ])
+            parts.extend(f"<li>{esc(note)}</li>" for note in scan["notes"])
+            parts.append("</ul></section>")
+        if quality.get("minimum", 1.0) < 0.6:
+            parts.append(f'<p class="callout">{label("qualityWarning")}</p>')
+
+        parts.extend([
+            '<section id="boundaries" aria-labelledby="boundaries-h">',
+            f'<h2 id="boundaries-h">{label("boundaries")}</h2><ul class="notes">',
+            f"<li>{label('boundaryPrimary')}</li>",
+        ])
+        if engine == "rust":
+            boundary_engine = labels["boundaryRust"]
+        elif engine == "tree-sitter":
+            boundary_engine = labels["boundaryTreeSitter"]
+        else:
+            boundary_engine = labels["boundaryFallback"]
+        parts.extend([
+            f"<li>{boundary_engine} {label('boundaryEvaluation')}</li>",
+            f"<li>{label('boundaryResidual')}</li>",
+            "</ul></section>",
+            "</main></div>",
+            '<footer class="report-footer"><div class="header-inner">',
+            f'{label("footer")} v{esc(__version__)} — {label("humanReview")}',
+            "</div></footer>",
+            f"<script>{_HTML_SCRIPT}</script>",
+            "</body></html>",
+        ])
+        return "\n".join(parts)
+
+
+_HTML_LABELS_ZH = {
+    "skip": "跳到正文",
+    "eyebrow": "安全评估报告",
+    "title": "前端源码安全扫描报告",
+    "target": "扫描目标",
+    "scanId": "扫描 ID",
+    "time": "时间",
+    "engine": "引擎",
+    "rules": "规则库",
+    "quality": "还原质量（平均 / 最低）",
+    "summary": "执行摘要",
+    "category": "分类",
+    "count": "数量",
+    "share": "占比",
+    "severity": "严重度分布",
+    "verdict": "AI 判定",
+    "vex": "VEX 状态",
+    "files": "文件",
+    "dependencies": "依赖",
+    "findings": "命中",
+    "suppressed": "抑制",
+    "toc": "目录",
+    "details": "发现详情",
+    "noFindings": "本次目标无规则命中，不代表工具无检出能力（检出样例见 vulnerable-legacy 扫描报告）。注意：扫描未报不等于无漏洞。",
+    "location": "位置",
+    "severityLevel": "分级",
+    "standards": "标准",
+    "aiVerdict": "AI 判定",
+    "confidence": "置信度",
+    "automatable": "可判定性",
+    "exposure": "暴露面",
+    "risk": "风险",
+    "sla": "SLA",
+    "overdue": "已超期",
+    "evidence": "证据",
+    "remediation": "修复建议",
+    "problem": "问题说明",
+    "riskDesc": "风险",
+    "standardsRef": "标准引用",
+    "verification": "验证方式",
+    "before": "修复前",
+    "after": "修复后",
+    "none": "无",
+    "notes": "降级与提示",
+    "qualityWarning": "高混淆：还原不完整，结果仅供参考，可能存在漏报。",
+    "boundaries": "能力边界与残余风险",
+    "boundaryPrimary": "主能力：SAST / SCA（依赖 CVE）/ Secret 检测；部分覆盖前端构建配置；不覆盖 DAST、IAST、服务端越权与许可证合规。",
+    "boundaryRust": "Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。",
+    "boundaryTreeSitter": "tree-sitter JavaScript grammar 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。",
+    "boundaryFallback": "默认引擎为 Python 结构化 AST，与降级路径差分一致；未启用 Rust/tree-sitter 差分（G5 受限）。",
+    "boundaryEvaluation": "AI 复核已建立标注评测集，量化指标以 python -m scanner eval 输出为准（G7）。",
+    "boundaryResidual": "强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。",
+    "footer": "由 scanner 生成",
+    "humanReview": "修复建议仅供人工确认后执行。",
+    "searchLabel": "按规则、文件或证据搜索",
+    "searchHint": "搜索规则 / 文件 / 证据…（按 / 聚焦）",
+    "filterAll": "全部",
+    "quickNav": "问题定位",
+    "noMatch": "没有匹配的发现，请调整搜索词或严重度筛选。",
+    "backToTop": "返回摘要",
+    "indexTitle": "问题清单",
+    "sortNote": "按严重度、风险分从高到低排序；点击卡片标题可展开或收起，点击清单表头可排序，点击规则或目录可直达详情。",
+    "rule": "规则",
+    "verdict": "判定",
+    "resetFilters": "重置筛选",
+    "previous": "上一条",
+    "next": "下一条",
+    "backToIndex": "回到清单",
+    "keyboardHint": "<kbd>/</kbd> 搜索 · <kbd>j</kbd>/<kbd>k</kbd> 下一条/上一条 · Esc 清除",
+    "filterHint": "点击上方分布表的任意分类可筛选；再次点击取消筛选。",
+}
+
+_HTML_LABELS_EN = {
+    "skip": "Skip to content",
+    "eyebrow": "Security assessment report",
+    "title": "Frontend Source Security Scan Report",
+    "target": "Target",
+    "scanId": "Scan ID",
+    "time": "Time",
+    "engine": "Engine",
+    "rules": "Rules",
+    "quality": "Recovery quality (average / minimum)",
+    "summary": "Executive summary",
+    "category": "Category",
+    "count": "Count",
+    "share": "Share",
+    "severity": "Severity distribution",
+    "verdict": "AI verdict",
+    "vex": "VEX status",
+    "files": "Files",
+    "dependencies": "Dependencies",
+    "findings": "Findings",
+    "suppressed": "Suppressed",
+    "toc": "Table of contents",
+    "details": "Finding details",
+    "noFindings": "No rule matched this target; this does not mean the scanner has no detection capability (see the vulnerable-legacy sample report). A clean scan does not mean no vulnerabilities.",
+    "location": "Location",
+    "severityLevel": "Level",
+    "standards": "Standards",
+    "aiVerdict": "AI verdict",
+    "confidence": "confidence",
+    "automatable": "automatable",
+    "exposure": "exposure",
+    "risk": "Risk",
+    "sla": "SLA",
+    "overdue": "overdue",
+    "evidence": "Evidence",
+    "remediation": "Remediation",
+    "problem": "Problem",
+    "riskDesc": "Risk",
+    "standardsRef": "Standards",
+    "verification": "Verification",
+    "before": "Before",
+    "after": "After",
+    "none": "n/a",
+    "notes": "Degradation & notes",
+    "qualityWarning": "Heavy obfuscation: recovery is incomplete; results are advisory and may miss findings.",
+    "boundaries": "Capability boundaries & residual risk",
+    "boundaryPrimary": "Primary: SAST / SCA (dependency CVE) / secrets; partial frontend build configuration; DAST, IAST, server-side authorization and license compliance are not covered.",
+    "boundaryRust": "Rust/pyO3 tree-sitter path is enabled and matches the Python AST and degraded regex paths (G5 passed).",
+    "boundaryTreeSitter": "tree-sitter JavaScript grammar path is enabled and matches the Python AST and degraded regex paths (G5 passed).",
+    "boundaryFallback": "Default engine is Python structural AST with a matching degraded-path differential; Rust/tree-sitter differential not enabled (G5 limited).",
+    "boundaryEvaluation": "AI review uses a labeled evaluation set; metrics are reported by python -m scanner eval (G7).",
+    "boundaryResidual": "Heavy obfuscation may evade recovery; 0-day and server-side logic are out of scope; a clean scan does not mean no vulnerabilities.",
+    "footer": "Generated by scanner",
+    "humanReview": "Remediation guidance requires human review before application.",
+    "searchLabel": "Search by rule, file or evidence",
+    "searchHint": "Search rule / file / evidence… (/ to focus)",
+    "filterAll": "All",
+    "quickNav": "Quick navigation",
+    "noMatch": "No matching findings. Adjust the search term or severity filter.",
+    "backToTop": "Back to summary",
+    "indexTitle": "Issue index",
+    "sortNote": "Sorted by severity then risk score; click a card header to expand or collapse, click index headers to sort, or a rule / TOC entry to jump to details.",
+    "rule": "Rule",
+    "verdict": "Verdict",
+    "resetFilters": "Reset filters",
+    "previous": "Previous",
+    "next": "Next",
+    "backToIndex": "Back to index",
+    "keyboardHint": "<kbd>/</kbd> search · <kbd>j</kbd>/<kbd>k</kbd> next/prev · Esc clears",
+    "filterHint": "Click any category in the tables above to filter; click it again to clear.",
+}
+
+
 class CycloneDxReporter(Reporter):
     format = "cyclonedx"
 
@@ -618,6 +1636,7 @@ class SaasBomReporter(Reporter):
 _REPORTERS: Dict[str, type[Reporter]] = {
     "sarif": SarifReporter,
     "markdown": MarkdownReporter,
+    "html": HtmlReporter,
     "json": JsonReporter,
     "cyclonedx": CycloneDxReporter,
     "saasbom": SaasBomReporter,

@@ -77,7 +77,7 @@ def build_parser() -> Parser:
     scan = sub.add_parser("scan", help="scan a source tree, bundle, map file or URL")
     scan.add_argument("target")
     scan.add_argument("--sourcemap", action="store_true", help="recover sourcesContent from .map files")
-    scan.add_argument("--report", help="comma-separated: sarif,markdown,json,cyclonedx")
+    scan.add_argument("--report", help="comma-separated: sarif,markdown,html,json,cyclonedx")
     scan.add_argument("--out", help="output directory")
     scan.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "info"])
     scan.add_argument("--ai", choices=["offline", "online"], help="review mode")

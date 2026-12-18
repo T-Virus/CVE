@@ -161,7 +161,61 @@ class DetectorTests(unittest.TestCase):
         self.assertTrue(any(component["name"] == "lodash" for component in bom["components"]))
         markdown = render_reports(report, ["markdown"])["markdown"]
         self.assertIn("前端源码安全扫描报告", markdown)
+        html = render_reports(report, ["html"])["html"]
+        self.assertIn("<!DOCTYPE html>", html)
+        self.assertIn("前端源码安全扫描报告", html)
+        self.assertIn("修复建议", html)
         self.assertTrue(ctx.files)
+
+    def test_html_report_is_self_contained_and_escapes_code(self):
+        _ctx, _findings, report = run_pipeline(VULN)
+        report["results"][0]["name"] = "<img src=x onerror=alert(1)>"
+        report["results"][0]["location"]["snippet"] = "<script>alert(1)</script>"
+        html = render_reports(report, ["html"])["html"]
+        self.assertIn('<html lang="zh-CN">', html)
+        self.assertIn("<style>", html)
+        self.assertIn("@media print", html)
+        self.assertIn("aria-label=", html)
+        self.assertNotIn("<link rel=", html)
+        self.assertNotIn("<script>alert(1)</script>", html)
+        self.assertIn("&lt;img src=x onerror=alert(1)&gt;", html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
+        self.assertIn('class="badge critical"', html)
+
+    def test_html_report_supports_fast_issue_location(self):
+        _ctx, _findings, report = run_pipeline(VULN)
+        html = render_reports(report, ["html"])["html"]
+        self.assertIn('class="sidebar"', html)
+        self.assertIn("position: sticky", html)
+        self.assertIn('id="report-filter"', html)
+        self.assertIn('data-sev="critical"', html)
+        self.assertIn('id="index"', html)
+        self.assertIn('class="index-table"', html)
+        self.assertIn("按严重度、风险分从高到低排序", html)
+        self.assertIn("id=\"visible-count\"", html)
+        self.assertIn('class="tabs"', html)
+        self.assertIn('role="tablist"', html)
+        self.assertIn("overflow-x: hidden", html)
+        self.assertIn("white-space: pre-wrap", html)
+        self.assertIn("scrollbar-width: none", html)
+        self.assertNotIn(".toc { max-height", html)
+        self.assertIn('data-filter-kind="sev"', html)
+        self.assertIn('data-verdict="confirmed"', html)
+        self.assertIn('class="sortable', html)
+        self.assertIn('data-sort="risk"', html)
+        self.assertIn("data-risk=", html)
+        self.assertIn('id="reset-filters"', html)
+        self.assertIn('id="findings-count"', html)
+        self.assertIn("mark.hit", html)
+        self.assertIn("NodeFilter.SHOW_TEXT", html)
+        self.assertIn('class="hint"', html)
+        self.assertNotIn("collapse-all", html)
+        self.assertNotIn("折叠修复说明", html)
+        self.assertIn("<summary>", html)
+        first = html.index('<details class="finding')
+        second = html.index('<details class="finding', first + 1)
+        self.assertIn('class="badge critical"', html[first:second])
+        self.assertGreaterEqual(html.count('href="#finding-'), 2 * len(report["results"]))
 
     def test_eval_finding_line_and_evidence(self):
         _ctx, findings, _report = run_pipeline(VULN)
@@ -210,6 +264,15 @@ class CliTests(EnvIsolation):
             self.assertEqual(main(["scan", str(VULN), "--report", "json", "--out", out]), 0)
             data = json.loads((Path(out) / "results.json").read_text(encoding="utf-8"))
             self.assertEqual(data["scan"]["engine"], "python-ast")
+
+    def test_html_report_via_cli(self):
+        with tempfile.TemporaryDirectory() as out:
+            self.assertEqual(main(["scan", str(VULN), "--report", "html", "--out", out]), 0)
+            html = (Path(out) / "results.html").read_text(encoding="utf-8")
+            self.assertIn("<!DOCTYPE html>", html)
+            self.assertIn("前端源码安全扫描报告", html)
+            self.assertIn("修复建议", html)
+            self.assertIn("修复前", html)
 
     @unittest.skipIf(Draft7Validator is None, "jsonschema not installed")
     def test_sarif_schema_validation_command(self):
@@ -543,7 +606,7 @@ class ContractRegressionTests(EnvIsolation):
             (root / "app.js").write_text("const ok = 1;\n", encoding="utf-8")
             out = Path(tmp) / "out"
             code = main([
-                "scan", str(root), "--report", "json,markdown", "--out", str(out),
+                "scan", str(root), "--report", "json,markdown,html", "--out", str(out),
                 "--lang", "en-US", "--max-file-size", "10",
             ])
             self.assertEqual(code, 0)
@@ -552,6 +615,10 @@ class ContractRegressionTests(EnvIsolation):
             skipped = data["scan"]["stats"].get("skippedFiles") or []
             self.assertTrue(any(item["reason"] == "resource limit" for item in skipped))
             self.assertIn("Frontend Source Security Scan Report", (out / "results.md").read_text(encoding="utf-8"))
+            html = (out / "results.html").read_text(encoding="utf-8")
+            self.assertIn('<html lang="en-US">', html)
+            self.assertIn("Frontend Source Security Scan Report", html)
+            self.assertIn("Remediation", html)
 
     def test_fuzz_truncated_sourcemap_does_not_crash(self):
         with tempfile.TemporaryDirectory() as tmp:
