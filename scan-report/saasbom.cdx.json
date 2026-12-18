@@ -1,0 +1,46 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:b23378ee-1ae9-537f-8858-e812a70ea69d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-18T12:49:12.437214+00:00",
+    "component": {
+      "type": "application",
+      "bom-ref": "scanner",
+      "name": "frontend-source-security-scanner"
+    }
+  },
+  "services": [
+    {
+      "bom-ref": "scanner-api",
+      "name": "scanner-api",
+      "version": "4.0.0",
+      "provider": {
+        "name": "OWASP-aligned"
+      },
+      "properties": [
+        {
+          "name": "scanner:engine",
+          "value": "tree-sitter"
+        }
+      ]
+    },
+    {
+      "bom-ref": "rules-library",
+      "name": "scanner-rules",
+      "version": "4.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6b361f93764042bb80032ef5f31bf5ade67c82a5770c9f649291a64bc7772b7e"
+        }
+      ]
+    },
+    {
+      "bom-ref": "review-model",
+      "name": "review-model",
+      "version": "offline-heuristic"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+target.postMessage(msg, '*');

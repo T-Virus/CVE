@@ -1,0 +1,1 @@
+path: '/debug/routes'

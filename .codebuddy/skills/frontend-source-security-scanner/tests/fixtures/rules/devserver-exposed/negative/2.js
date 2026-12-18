@@ -1,0 +1,1 @@
+devServer: { allowedHosts: ["localhost"] }

@@ -1,0 +1,12 @@
+{"case": "cloud-key-in-bundle", "expectedVulnerable": true, "files": [{"path": "app.js", "text": "const cloudKey = 'AKIAZQ7M4K2P9X8V6N3R';\nfetch('/api/session', { headers: { 'x-key': cloudKey } });\n"}]}
+{"case": "window-eval-payload", "expectedVulnerable": true, "files": [{"path": "app.js", "text": "const payload = new URLSearchParams(location.search).get('p');\nconst output = window.eval(payload);\n"}]}
+{"case": "innerHTML-query-fragment", "expectedVulnerable": true, "files": [{"path": "app.js", "text": "const markup = location.hash.slice(1);\ncard.innerHTML = markup;\n"}]}
+{"case": "embedded-private-key", "expectedVulnerable": true, "files": [{"path": "app.js", "text": "const pem = '-----BEGIN RSA PRIVATE KEY-----\\nMIIEowIBAAKCAQEA\\n-----END RSA PRIVATE KEY-----';\n"}]}
+{"case": "prototype-admin-flag", "expectedVulnerable": true, "files": [{"path": "app.js", "text": "targetObj.constructor.prototype.isAdmin = true;\n"}]}
+{"case": "vulnerable-minimist", "expectedVulnerable": true, "files": [{"path": "package.json", "text": "{\"name\":\"app\",\"dependencies\":{\"minimist\":\"1.2.5\"}}\n"}, {"path": "package-lock.json", "text": "{\"name\":\"app\",\"lockfileVersion\":3,\"packages\":{\"node_modules/minimist\":{\"version\":\"1.2.5\"}}}\n"}]}
+{"case": "json-parse-only", "expectedVulnerable": false, "files": [{"path": "app.js", "text": "const cfg = JSON.parse(rawConfig);\nrender(cfg.title);\n"}]}
+{"case": "env-backed-key", "expectedVulnerable": false, "files": [{"path": "app.js", "text": "const apiKey = process.env.PUBLIC_API_KEY;\nfetch('/api/data', { headers: { Authorization: apiKey } });\n"}]}
+{"case": "safe-text-content", "expectedVulnerable": false, "files": [{"path": "app.js", "text": "const box = document.querySelector('#status');\nbox.textContent = response.message;\n"}]}
+{"case": "click-listener", "expectedVulnerable": false, "files": [{"path": "app.js", "text": "window.addEventListener('click', handler);\n"}]}
+{"case": "safe-lodash", "expectedVulnerable": false, "files": [{"path": "package.json", "text": "{\"name\":\"app\",\"dependencies\":{\"lodash\":\"4.17.21\"}}\n"}, {"path": "package-lock.json", "text": "{\"name\":\"app\",\"lockfileVersion\":3,\"packages\":{\"node_modules/lodash\":{\"version\":\"4.17.21\"}}}\n"}]}
+{"case": "trusted-postmessage-target", "expectedVulnerable": false, "files": [{"path": "app.js", "text": "win.postMessage(payload, 'https://app.example.com');\n"}]}

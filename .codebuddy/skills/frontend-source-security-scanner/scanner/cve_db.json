@@ -1,0 +1,38 @@
+[
+  {
+    "id": "CVE-2020-8203",
+    "component": "lodash",
+    "vulnerable_range": "<4.17.21",
+    "cvss": 7.4,
+    "cvss_version": "3.1",
+    "epss": 0.0093,
+    "title": "lodash prototype pollution via zipObjectDeep"
+  },
+  {
+    "id": "CVE-2021-44906",
+    "component": "minimist",
+    "vulnerable_range": ">=1.0.0,<=1.2.5",
+    "cvss": 9.8,
+    "cvss_version": "3.1",
+    "epss": 0.0027,
+    "title": "minimist prototype pollution"
+  },
+  {
+    "id": "CVE-2023-45857",
+    "component": "axios",
+    "vulnerable_range": "<1.6.0",
+    "cvss": 7.5,
+    "cvss_version": "3.1",
+    "epss": 0.0011,
+    "title": "axios cross-site request forgery"
+  },
+  {
+    "id": "CVE-2022-25883",
+    "component": "semver",
+    "vulnerable_range": "<7.5.2",
+    "cvss": 5.3,
+    "cvss_version": "3.1",
+    "epss": 0.0014,
+    "title": "semver ReDoS"
+  }
+]

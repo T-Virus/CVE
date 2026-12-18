@@ -1,0 +1,2 @@
+{"scanId": "561a9aef-f06b-4996-9bcf-5bef80027a6a", "operator": "Administration", "timestamp": "2026-12-18T12:49:12.465140+00:00", "retainUntil": "2027-06-16T12:49:12.465140+00:00", "event": "scan.trigger", "target": "tests/fixtures/vulnerable-legacy", "engine": "tree-sitter"}
+{"scanId": "561a9aef-f06b-4996-9bcf-5bef80027a6a", "operator": "Administration", "timestamp": "2026-12-18T12:49:12.465140+00:00", "retainUntil": "2027-06-16T12:49:12.465140+00:00", "event": "review.disposition", "verdicts": {"confirmed": 7, "suspected": 15}, "vexStatuses": {"affected": 22}}

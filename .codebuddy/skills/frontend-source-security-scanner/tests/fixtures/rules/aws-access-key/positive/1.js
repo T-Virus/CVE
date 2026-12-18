@@ -1,0 +1,1 @@
+const key = "AKIAZ3X7Q9P2L5M8N4K6";

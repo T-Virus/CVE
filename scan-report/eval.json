@@ -1,0 +1,1066 @@
+{
+  "schemaVersion": "1.0",
+  "dataset": {
+    "name": "development-regression-plus-independent",
+    "independentHumanLabeled": false,
+    "caveat": "逐规则 fixtures + 依赖样例 + 独立构造样例；不是独立人工标注基准。"
+  },
+  "cases": 98,
+  "positiveCases": 49,
+  "negativeCases": 49,
+  "correct": 98,
+  "misses": 0,
+  "falsePositives": 0,
+  "omissionRate": 0.0,
+  "falsePositiveRate": 0.0,
+  "accuracy": 1.0,
+  "thresholds": {
+    "omissionRateMax": 0.1,
+    "falsePositiveRateMax": 0.15,
+    "accuracyMin": 0.85
+  },
+  "details": [
+    {
+      "rule": "aws-access-key",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "aws-access-key",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "aws-access-key",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "aws-access-key",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "cors-wildcard",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "cors-wildcard",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "cors-wildcard",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "cors-wildcard",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "dangerously-set-inner-html",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "dangerously-set-inner-html",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "dangerously-set-inner-html",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "dangerously-set-inner-html",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "devserver-exposed",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "devserver-exposed",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "devserver-exposed",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "devserver-exposed",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "document-write",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "document-write",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "document-write",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "document-write",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "eval-usage",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "eval-usage",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "eval-usage",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "eval-usage",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "generic-api-key",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "generic-api-key",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "generic-api-key",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "generic-api-key",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-admin-endpoint",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-admin-endpoint",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-admin-endpoint",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-admin-endpoint",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-route",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-route",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-route",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "hidden-route",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "high-entropy-string",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "high-entropy-string",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "high-entropy-string",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "high-entropy-string",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "innerHTML-assign",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "innerHTML-assign",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "innerHTML-assign",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "innerHTML-assign",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "internal-info-exposure",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "internal-info-exposure",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "internal-info-exposure",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "internal-info-exposure",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "jwt-token",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "jwt-token",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "jwt-token",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "jwt-token",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "new-function",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "new-function",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "new-function",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "new-function",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "pii-hardcoded",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "pii-hardcoded",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "pii-hardcoded",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "pii-hardcoded",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "postmessage-no-origin",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "postmessage-no-origin",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "postmessage-no-origin",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "postmessage-no-origin",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "private-key",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "private-key",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "private-key",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "private-key",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "proto-write",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "proto-write",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "proto-write",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "proto-write",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "sourcemap-exposed",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "sourcemap-exposed",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "sourcemap-exposed",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "sourcemap-exposed",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "target-origin-wildcard",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "target-origin-wildcard",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "target-origin-wildcard",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "target-origin-wildcard",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "v-html",
+      "case": "positive/1.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "v-html",
+      "case": "positive/2.js",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "v-html",
+      "case": "negative/1.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "v-html",
+      "case": "negative/2.js",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "known-cve",
+      "case": "dependency/vulnerable-legacy",
+      "expectedVulnerable": true,
+      "activeFindings": 2,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "rule": "known-cve",
+      "case": "dependency/vulnerable",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "aws-access-key,high-entropy-string",
+      "case": "cloud-key-in-bundle",
+      "expectedVulnerable": true,
+      "activeFindings": 2,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "eval-usage",
+      "case": "window-eval-payload",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "innerHTML-assign",
+      "case": "innerHTML-query-fragment",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "private-key",
+      "case": "embedded-private-key",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "proto-write",
+      "case": "prototype-admin-flag",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "known-cve",
+      "case": "vulnerable-minimist",
+      "expectedVulnerable": true,
+      "activeFindings": 1,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "-",
+      "case": "json-parse-only",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "-",
+      "case": "env-backed-key",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "-",
+      "case": "safe-text-content",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "-",
+      "case": "click-listener",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "-",
+      "case": "safe-lodash",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    },
+    {
+      "dataset": "independent",
+      "rule": "-",
+      "case": "trusted-postmessage-target",
+      "expectedVulnerable": false,
+      "activeFindings": 0,
+      "correct": true,
+      "miss": false,
+      "falsePositive": false
+    }
+  ],
+  "passed": true,
+  "passedMeaning": "仅表示该数据集达到阈值，不代表真实场景质量承诺。",
+  "independentSet": {
+    "schemaVersion": "1.0",
+    "dataset": {
+      "name": "independent-sample-set",
+      "independentHumanLabeled": false,
+      "caveat": "独立构造的样例集，标签按规则语义设定；不复用逐规则 fixtures，来源仍需使用方审阅。"
+    },
+    "cases": 12,
+    "positiveCases": 6,
+    "negativeCases": 6,
+    "correct": 12,
+    "misses": 0,
+    "falsePositives": 0,
+    "omissionRate": 0.0,
+    "falsePositiveRate": 0.0,
+    "accuracy": 1.0,
+    "thresholds": {
+      "omissionRateMax": 0.1,
+      "falsePositiveRateMax": 0.15,
+      "accuracyMin": 0.85
+    },
+    "details": [
+      {
+        "dataset": "independent",
+        "rule": "aws-access-key,high-entropy-string",
+        "case": "cloud-key-in-bundle",
+        "expectedVulnerable": true,
+        "activeFindings": 2,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "eval-usage",
+        "case": "window-eval-payload",
+        "expectedVulnerable": true,
+        "activeFindings": 1,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "innerHTML-assign",
+        "case": "innerHTML-query-fragment",
+        "expectedVulnerable": true,
+        "activeFindings": 1,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "private-key",
+        "case": "embedded-private-key",
+        "expectedVulnerable": true,
+        "activeFindings": 1,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "proto-write",
+        "case": "prototype-admin-flag",
+        "expectedVulnerable": true,
+        "activeFindings": 1,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "known-cve",
+        "case": "vulnerable-minimist",
+        "expectedVulnerable": true,
+        "activeFindings": 1,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "-",
+        "case": "json-parse-only",
+        "expectedVulnerable": false,
+        "activeFindings": 0,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "-",
+        "case": "env-backed-key",
+        "expectedVulnerable": false,
+        "activeFindings": 0,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "-",
+        "case": "safe-text-content",
+        "expectedVulnerable": false,
+        "activeFindings": 0,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "-",
+        "case": "click-listener",
+        "expectedVulnerable": false,
+        "activeFindings": 0,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "-",
+        "case": "safe-lodash",
+        "expectedVulnerable": false,
+        "activeFindings": 0,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      },
+      {
+        "dataset": "independent",
+        "rule": "-",
+        "case": "trusted-postmessage-target",
+        "expectedVulnerable": false,
+        "activeFindings": 0,
+        "correct": true,
+        "miss": false,
+        "falsePositive": false
+      }
+    ],
+    "passed": true,
+    "passedMeaning": "仅表示该数据集达到阈值，不代表真实场景质量承诺。"
+  }
+}

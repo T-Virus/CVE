@@ -1,0 +1,16 @@
+{
+  "schema": "csaf-vex/2.0",
+  "statements": [
+    {
+      "ruleId": "known-cve",
+      "cve": "CVE-2020-8203",
+      "status": "not_affected",
+      "justification": "前端产物仅使用 lodash 的模板函数，未加载 zipObjectDeep 代码路径"
+    },
+    {
+      "ruleId": "hidden-admin-endpoint",
+      "status": "under_investigation",
+      "justification": "需服务端确认 /admin 路径鉴权"
+    }
+  ]
+}

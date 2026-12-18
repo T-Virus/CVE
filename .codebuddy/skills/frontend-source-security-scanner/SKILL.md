@@ -1,0 +1,73 @@
+---
+name: frontend-source-security-scanner
+description: 扫描前端源码与构建产物（明文、dist、混淆、SourceMap、URL），按 OWASP ASVS/CWE/Top 10 2025 输出 SARIF 2.1.0、Markdown、JSON 与 CycloneDX SBOM；在用户要求前端安全扫描、密钥泄漏排查、危险 API/原型污染检测、依赖 CVE 与 SourceMap 泄漏检查、CI 安全卡点时使用。
+---
+
+# 前端源码安全扫描 AI Skill
+
+依据《前端源码安全扫描 AI Skill 开发方案 v4.0》实现。以标准为规则基准、以源码还原为前置、以复核降误报为核心；仅做静态分析，不替代 DAST/IAST，不判定服务端越权。
+
+## 快速开始
+
+在本 Skill 根目录执行（Python 3.9+；核心依赖 PyYAML，`validate` 命令另需 `jsonschema`）：
+
+```bash
+python -m scanner scan ./src --report sarif,markdown --out ./out
+python -m scanner scan ./dist --sourcemap --report sarif --out ./out --fail-on high
+python -m scanner validate ./out/results.sarif
+python -m scanner rules --verify
+python -m scanner baseline --create --from ./out/results.json --out .scanner-baseline.json
+python -m scanner scan ./dist --sbom saasbom --lang en-US --out ./out
+python -m scanner feedback --false-positive aws-access-key --context prod-test --out ./context_deny_candidates.yml
+python -m scanner scan ./src --tree-sitter --out ./out
+python -m scanner diff ./src --tree-sitter
+python -m scanner eval --dataset ./independent-cases.jsonl --out ./independent-eval.json
+```
+
+tree-sitter 路径依赖 `vendor/` 中的 `tree_sitter` 与 `tree_sitter_javascript`；缺失时 `--tree-sitter` 会自动回退到 Python 结构化 AST 路径。
+
+退出码：`0` 无达标 finding；`1` 存在达到 `--fail-on` 阈值**且复核确认可阻断**的 finding；`2` 扫描异常（含 URL 不可达）；`3` 参数错误；`4` 依赖缺失且未允许降级。CI 必须区分 `1`（真漏洞）与 `2/3/4`（工具问题）。未配置 `--fail-on` / `report.failOn` 时只生成报告、不按严重度阻断（退出码 `0`），报告中会显式提示该状态。离线复核下未达到 `0.85 + confirmed` 的高危 finding 会降为 `note` 且不参与阻断，报告中同样显式提示。
+
+## 执行流程
+
+按顺序执行，每一步的产物进入下一步：
+
+1. **识别输入形态**：目录/文件（源码、dist、`.map`）或 URL。URL 需要网络权限；不可达时按退出码 `2` 报错，不静默跳过。URL 扫描不加载任何插件，并在 `scan.notes` 给出说明。
+2. **还原层**：有 `.map` 时读取 `sourcesContent` 反解原始源码，支持 indexed/sourceRoot/`.min.js.map` 与产物中的 URL `sourceMappingURL`；压缩产物做 beautify；混淆代码做字符串解码与 `_0x` 查表展开，字符串/注释/正则字面量均做感知处理，避免误裁剪。明文源码跳过还原。每条源码打 `recoveryQuality`（1.0 完整、0.6–0.9 部分、<0.6 高混淆；不确定时从低判定），强混淆残余风险随报告提示。
+3. **检测层**：按 `detectors.<config_key>.enabled`（`secrets`/`dangerousApi`/`endpoint`/`deps`）运行四类检测器；`experimental`、`deprecated` 与可判定性 C 的规则只出 note 不卡点，`severity` 非法在加载时直接报错。每条 finding 必须挂 CWE、OWASP 2025 官方分类编号、ASVS 编号。标准映射只从 `scanner/rules.yaml` 读取，检测器不得自建编号。
+4. **复核层**：默认 `--ai offline` 启发式复核，按可达性/可利用性输出 `confirmed`、`suspected`、`false_positive`；复核层不再用 `scanner-ignore` 或宽泛子串直接判误报。`confidence = 0.4×规则强度 + 0.3×标准严重度 + 0.3×AI 数值置信度`，低于阈值（默认 `0.5`）降为 note 且不卡点，`confidence ≥ 0.85` 且 `confirmed` 才参与阻断；因复核未达该门槛而不阻断的 finding，报告级别同步降为 `note` 并标记 `properties.blocks=false`，避免 `error` 与退出码 0 互相矛盾。在线 LLM 通过 `Reviewer` 插件接入，可用 `SCANNER_AI_MODEL` 锁定模型版本；在线复核失败自动切离线并标注（只标注一次），不中断。第三方 reviewer/detector 插件一律 note 且不卡点。送审片段默认脱敏并做指令定界，AI 只改判定、置信度、报告级别与阻断状态，不改规则命中事实与严重度。
+5. **处置与风险层**：应用精确行内抑制 `// scanner-ignore[CWE-xxx] 理由`（仅命中行及前 3 行）、`.scanner-baseline.json` 已接受风险（naive `expiresAt` 按 UTC 处理，过期后自动重报）与 VEX（`not_affected` 降 note、`fixed` 关闭、`under_investigation` 重算 `confidence` 但保持原级别/阻断状态并置 `suspected`、`affected` 保持）。随后计算 `riskScore = CVSS × 可利用性 × 暴露面`（`exposure` 默认源码 1.0 / 依赖 0.3，可配置）与 SSVC `track/defer/act`（决策以 EPSS 与 Exposure 分层），并按 SLA（Critical 24h / High 72h / Medium 14d / Low 下个迭代）标记超期。
+6. **报告层**：输出 SARIF 2.1.0（默认）+ Markdown + JSON + CycloneDX 1.5 SBOM（可加 `--sbom saasbom`）；修复建议按 SARIF-EX 五段式输出在 `properties.sarifEx`。`--lang en-US` 从 `rules.yaml` 的 `i18n` 映射本地化规则正文（`name`/`message`/`remediation`/`sarifEx`），`zh-CN` 保持原值。报告头部记录规则库版本/哈希、扫描时间、还原质量、引擎模式、语言（BCP-47）与标准版本；另写 `audit.jsonl`（操作者、时间戳、留存天数，不含源码；追加写并按 `retentionDays` 清理；无 `--out` 时不写文件并在 `scan.notes` 提示）。PII 证据默认脱敏，资源超限文件跳过并在顶层 `stats.skippedFiles` 与 `scan.stats.skippedFiles` 同步标注。
+
+## 使用约束
+
+- 不自动修改代码；修复建议仅供人工确认后执行。
+- 不宣称合规认证；只提供可溯源证据链。
+- 不把「扫描未报」解释为「没有漏洞」；强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围，这些残余风险在报告中标注。
+- 规则库用 `scanner/rules.manifest.json` 做完整性校验；规则变更必须更新 manifest 并跑全量回归。
+- 默认使用 Python 结构化 AST 主路径（`engine: python-ast`），与降级正则路径的差分用 `python -m scanner diff <target>` 验证；Rust/pyO3 扩展未构建；G5 的通过依据 `python -m scanner diff --tree-sitter` 三路语法差分，扫描报告在 `--tree-sitter` 模式标 `gateStatus.G5=passed`，不宣称 Rust 绑定已验收。无 LLM 时复核降级为离线启发式并在报告中标注。G7 的 `python -m scanner eval` 包含开发/回归 fixtures 与独立构造样例，但不是独立人工标注集，不得当作真实场景准确率承诺；可用 `--dataset` 接入外部标注集。
+
+## 能力与责任边界（SAF-T 2.1 / 责任共担）
+
+- 主能力：SAST、SCA（依赖 CVE）、Secret 检测；部分覆盖：IaC / 构建配置；不覆盖：DAST、IAST、服务端 API 越权、许可证合规。不宣称合规认证或全覆盖。
+- 提供方负责：规则库准确性与更新、引擎行为、完整性校验（`rules.manifest.json` 哈希与规则元数据）以及 SaaS 平台自身安全。
+- 使用方负责：源码与产物扫描范围配置、误报抑制与基线维护、VEX 声明与修复决策、CI `--fail-on` 阈值。
+- 威胁建模、信任边界、STRIDE 与 AI 自身安全缓解见 `references/threat-model.md`。
+
+## 扩展、反馈与治理
+
+- 五个扩展点（`Detector`、`Reporter`、`CveSource`、`Recover`、`Reviewer`）已接入运行时；第三方插件必须显式配置路径，相对路径按扫描根目录解析且不得越界，默认要求 HMAC-SHA256 签名（密钥 `SCANNER_PLUGIN_KEY`，签名文件 `<插件>.sig`）。第三方 reviewer/detector 结果强制 note 且不卡点；URL 扫描跳过插件并给出 note。
+- 用户标记误报可用 `scanner feedback --false-positive <rule-id> --context <token>` 生成 `context_deny` 候选 YAML，经人工确认后并入规则库。
+- 报告语言用 `--lang zh-CN|en-US`（BCP-47），规则 ID 不翻译；规则文案与逻辑分离在 `rules.yaml`。
+- 文档内部矛盾采用的实现口径见 `references/decisions.md`；里程碑 G1–G10 的验证命令与未达标项见 `references/stage-gate.md`。
+
+## 资源
+
+- `scanner/` — 可执行扫描器（CLI、还原、检测器、复核、处置、报告、SBOM）。
+- `references/standards.md` — 标准映射、规则元模型与生命周期、自动化可判定性分级。
+- `references/contracts.md` — 插件接口、Finding 结构、退出码、配置契约与人工验证建议。
+- `references/threat-model.md` — DFD / 信任边界 / STRIDE / 攻击树 / AI RMF 与缓解映射（设计 §4、§10.5、附录 E）。
+- `references/decisions.md` — 文档矛盾的实现口径；`references/stage-gate.md` — G1–G10 验证清单。
+- `assets/.scanner.yml.example` — 配置即代码模板（优先级：CLI > 环境变量 > 配置文件 > 默认值）。
+- `assets/vex.example.json`、`assets/ci-templates.md` — VEX 声明与 CI 集成示例。
+- `tests/` — 正例/误报 fixtures 与回归测试；规则改动后必须运行 `python -m unittest discover -s tests`。

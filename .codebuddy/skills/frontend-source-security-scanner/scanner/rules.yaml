@@ -1,0 +1,942 @@
+version: 4.0.0
+rules:
+- id: aws-access-key
+  name: AWS Access Key 硬编码
+  version: 1.0.0
+  status: stable
+  severity: critical
+  type: regex
+  category: secrets
+  automatable: A
+  confidence_base: 0.95
+  standards:
+    cwe:
+    - CWE-798
+    owasp2025:
+    - A07:2025
+    asvs:
+    - V2.10
+    - V6.4
+  pattern: \bAKIA[0-9A-Z]{16}\b
+  context_deny:
+  - EXAMPLE
+  - placeholder
+  - your_key
+  - xxxxxxxx
+  remediation:
+    problem: 移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。
+    risk: 凭证可被任何人从前端产物提取并直接调用后端服务。
+    before: const key = "AKIAZ3X7Q9P2L5M8N4K6";
+    after: const key = await fetchStsToken();
+    verification: 轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。
+    standards:
+    - CWE:CWE-798
+    - OWASP2025:A07:2025
+    - ASVS:V2.10
+    - ASVS:V6.4
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+- id: private-key
+  name: PEM 私钥硬编码
+  version: 1.0.0
+  status: stable
+  severity: critical
+  type: regex
+  category: secrets
+  automatable: A
+  confidence_base: 0.95
+  standards:
+    cwe:
+    - CWE-798
+    owasp2025:
+    - A07:2025
+    asvs:
+    - V2.10
+    - V6.4
+  pattern: '-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----'
+  context_deny: []
+  remediation:
+    problem: 私钥不得进入前端仓库或产物；移至密钥管理服务并轮换。
+    risk: 凭证可被任何人从前端产物提取并直接调用后端服务。
+    before: const pem = "-----BEGIN RSA PRIVATE KEY-----...";
+    after: // 私钥保存在 KMS，前端只接收签名结果
+    verification: 轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。
+    standards:
+    - CWE:CWE-798
+    - OWASP2025:A07:2025
+    - ASVS:V2.10
+    - ASVS:V6.4
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+- id: jwt-token
+  name: JWT 硬编码
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: regex
+  category: secrets
+  automatable: B
+  confidence_base: 0.75
+  standards:
+    cwe:
+    - CWE-798
+    owasp2025:
+    - A07:2025
+    asvs:
+    - V2.10
+    - V14.3
+  pattern: \beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b
+  context_deny:
+  - example
+  - test
+  - placeholder
+  - xxx
+  remediation:
+    problem: 不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。
+    risk: 凭证可被任何人从前端产物提取并直接调用后端服务。
+    before: const token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcdef";
+    after: // 服务端通过 HttpOnly Cookie 下发短期令牌
+    verification: 轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。
+    standards:
+    - CWE:CWE-798
+    - OWASP2025:A07:2025
+    - ASVS:V2.10
+    - ASVS:V14.3
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+- id: generic-api-key
+  name: 通用 apiKey/secret/token 赋值
+  version: 1.1.0
+  status: stable
+  severity: medium
+  type: regex
+  category: secrets
+  automatable: B
+  confidence_base: 0.65
+  standards:
+    cwe:
+    - CWE-798
+    owasp2025:
+    - A07:2025
+    asvs:
+    - V14.3
+  pattern: (?i)(?:api[_-]?key|secret|token|access[_-]?key)\s*[:=]\s*["\x27]([A-Za-z0-9_\-]{16,128})["\x27]
+  context_deny:
+  - process.env
+  - example
+  - placeholder
+  - xxx
+  - your_
+  - demo
+  - fake
+  remediation:
+    problem: 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。
+    risk: 凭证可被任何人从前端产物提取并直接调用后端服务。
+    before: const apiKey = "abcdefghijklmnop";
+    after: const apiKey = window.__PUBLIC_CONFIG__.apiKey;
+    verification: 轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。
+    standards:
+    - CWE:CWE-798
+    - OWASP2025:A07:2025
+    - ASVS:V14.3
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+- id: high-entropy-string
+  name: 高熵字符串线索
+  version: 1.0.0
+  status: stable
+  severity: medium
+  type: entropy
+  category: secrets
+  automatable: B
+  confidence_base: 0.45
+  standards:
+    cwe:
+    - CWE-547
+    owasp2025:
+    - A02:2025
+    asvs:
+    - V14.3
+  pattern: '["\x27]([A-Za-z0-9+/_=-]{20,120})["\x27]'
+  entropy_threshold: 3.5
+  context_deny:
+  - example
+  - placeholder
+  - base64
+  - hash
+  - font
+  - svg
+  remediation:
+    problem: 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。
+    risk: 凭证可被任何人从前端产物提取并直接调用后端服务。
+    before: const seed = "A1b2C3d4E5f6G7h8I9j0";
+    after: // 确认为资源哈希，加入基线并写明原因
+    verification: 轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。
+    standards:
+    - CWE:CWE-547
+    - OWASP2025:A02:2025
+    - ASVS:V14.3
+  references:
+  - https://cwe.mitre.org/data/definitions/547.html
+- id: pii-hardcoded
+  name: PII 硬编码
+  version: 1.0.0
+  status: stable
+  severity: medium
+  type: regex
+  category: secrets
+  automatable: B
+  confidence_base: 0.55
+  standards:
+    cwe:
+    - CWE-359
+    owasp2025:
+    - A01:2025
+    asvs:
+    - V8.3
+  pattern: \b(?:1[3-9]\d{9}|\d{17}[\dXx]|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b
+  context_deny:
+  - example.com
+  - test@
+  - placeholder
+  - xxx
+  remediation:
+    problem: 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。
+    risk: 凭证可被任何人从前端产物提取并直接调用后端服务。
+    before: const email = "zhangsan@company.com";
+    after: const email = userProfile.email;
+    verification: 轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。
+    standards:
+    - CWE:CWE-359
+    - OWASP2025:A01:2025
+    - ASVS:V8.3
+  references:
+  - https://cwe.mitre.org/data/definitions/359.html
+- id: eval-usage
+  name: eval 调用
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: ast
+  category: dangerous_api
+  automatable: B
+  confidence_base: 0.8
+  standards:
+    cwe:
+    - CWE-95
+    owasp2025:
+    - A05:2025
+    asvs:
+    - V5.2
+  pattern: (?:^|[^\w$.])eval\s*\(
+  context_deny: []
+  remediation:
+    problem: 用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: eval(userInput);
+    after: const value = JSON.parse(userInput);
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-95
+    - OWASP2025:A05:2025
+    - ASVS:V5.2
+  references:
+  - https://cwe.mitre.org/data/definitions/95.html
+- id: new-function
+  name: new Function 动态代码
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: ast
+  category: dangerous_api
+  automatable: B
+  confidence_base: 0.7
+  standards:
+    cwe:
+    - CWE-95
+    owasp2025:
+    - A05:2025
+    asvs:
+    - V5.2
+  pattern: new\s+Function\s*\(
+  context_deny:
+  - template
+  - compiler
+  remediation:
+    problem: 避免由用户输入构造 Function 体；改用白名单表达式解析。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: const fn = new Function("x", "return x");
+    after: const fn = (x) => x;
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-95
+    - OWASP2025:A05:2025
+    - ASVS:V5.2
+  references:
+  - https://cwe.mitre.org/data/definitions/95.html
+- id: innerHTML-assign
+  name: innerHTML 赋值
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: ast
+  category: dangerous_api
+  automatable: B
+  confidence_base: 0.7
+  standards:
+    cwe:
+    - CWE-79
+    owasp2025:
+    - A05:2025
+    asvs:
+    - V5.3
+  pattern: \.innerHTML\s*(?:\+=|=)
+  context_deny:
+  - DOMPurify.sanitize
+  - sanitizeHTML
+  remediation:
+    problem: 使用 textContent 或先经 DOMPurify 净化后再赋值。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: el.innerHTML = userInput;
+    after: el.textContent = userInput;
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-79
+    - OWASP2025:A05:2025
+    - ASVS:V5.3
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+- id: v-html
+  name: Vue v-html 指令
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: ast
+  category: dangerous_api
+  automatable: B
+  confidence_base: 0.7
+  standards:
+    cwe:
+    - CWE-79
+    owasp2025:
+    - A05:2025
+    asvs:
+    - V5.3
+  pattern: \bv-html\s*=
+  context_deny:
+  - DOMPurify.sanitize
+  - sanitizeHTML
+  remediation:
+    problem: 对 v-html 内容做白名单净化，或使用插值语法。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: <div v-html="rawHtml"></div>
+    after: <div>{{ rawHtml }}</div>
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-79
+    - OWASP2025:A05:2025
+    - ASVS:V5.3
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+- id: dangerously-set-inner-html
+  name: React dangerouslySetInnerHTML
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: ast
+  category: dangerous_api
+  automatable: B
+  confidence_base: 0.7
+  standards:
+    cwe:
+    - CWE-79
+    owasp2025:
+    - A05:2025
+    asvs:
+    - V5.3
+  pattern: dangerouslySetInnerHTML
+  context_deny:
+  - DOMPurify.sanitize
+  - sanitizeHTML
+  remediation:
+    problem: 先净化 HTML 再传入 __html，优先使用 JSX 子元素。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: '<div dangerouslySetInnerHTML={{__html: raw}} />'
+    after: <div>{raw}</div>
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-79
+    - OWASP2025:A05:2025
+    - ASVS:V5.3
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+- id: proto-write
+  name: __proto__ / prototype 写入
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: ast
+  category: dangerous_api
+  automatable: A
+  confidence_base: 0.9
+  standards:
+    cwe:
+    - CWE-1321
+    owasp2025:
+    - A08:2025
+    asvs:
+    - V5.3
+  mapping_note: CWE-1321 未列入 OWASP Top 10 2025 官方映射清单；A08:2025 为按数据完整性语义的派生归类，仅供排序参考。
+  pattern: (?:\[\s*["\x27]__proto__["\x27]\s*\]|__proto__|\.constructor\.prototype)\s*(?:\[[^\]]+\])?\s*(?:\+=|=)|(?:Object\.assign|_\.merge)\s*\(\s*\{\s*\},
+  context_deny: []
+  remediation:
+    problem: 对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: obj.__proto__ = untrusted;
+    after: Object.assign(Object.create(null), safeKeys);
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-1321
+    - OWASP2025:A08:2025
+    - ASVS:V5.3
+  references:
+  - https://cwe.mitre.org/data/definitions/1321.html
+- id: document-write
+  name: document.write 调用
+  version: 1.0.0
+  status: stable
+  severity: medium
+  type: ast
+  category: dangerous_api
+  automatable: B
+  confidence_base: 0.55
+  standards:
+    cwe:
+    - CWE-79
+    - CWE-95
+    owasp2025:
+    - A05:2025
+    asvs:
+    - V5.3
+  pattern: document\.write(?:ln)?\s*\(
+  context_deny: []
+  remediation:
+    problem: 改用 DOM API 插入节点，避免写入用户可控 HTML。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: document.write(userInput);
+    after: root.append(document.createTextNode(userInput));
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-79
+    - CWE:CWE-95
+    - OWASP2025:A05:2025
+    - ASVS:V5.3
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+- id: postmessage-no-origin
+  name: message 事件缺少 origin 校验
+  version: 1.0.0
+  status: stable
+  severity: medium
+  type: ast
+  category: dangerous_api
+  automatable: B
+  confidence_base: 0.6
+  standards:
+    cwe:
+    - CWE-346
+    owasp2025:
+    - A07:2025
+    asvs:
+    - V4.2
+  pattern: addEventListener\s*\(\s*["\x27]message["\x27]
+  context_deny:
+  - event.origin
+  - e.origin
+  - evt.origin
+  - origin ===
+  - origin !==
+  remediation:
+    problem: 在处理前校验 event.origin 白名单，并校验消息结构。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: window.addEventListener("message", handler);
+    after: if (event.origin !== "https://trusted.example") return;
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-346
+    - OWASP2025:A07:2025
+    - ASVS:V4.2
+  references:
+  - https://cwe.mitre.org/data/definitions/346.html
+- id: target-origin-wildcard
+  name: postMessage targetOrigin 通配符
+  version: 1.0.0
+  status: stable
+  severity: medium
+  type: ast
+  category: dangerous_api
+  automatable: A
+  confidence_base: 0.85
+  standards:
+    cwe:
+    - CWE-346
+    owasp2025:
+    - A07:2025
+    asvs:
+    - V4.2
+  pattern: postMessage\s*\([^;]{0,200},\s*["\x27]\*["\x27]\s*\)
+  context_deny: []
+  remediation:
+    problem: 将 targetOrigin 改为明确的受信源，不使用通配符。
+    risk: 用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。
+    before: win.postMessage(data, "*");
+    after: win.postMessage(data, "https://trusted.example");
+    verification: 构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。
+    standards:
+    - CWE:CWE-346
+    - OWASP2025:A07:2025
+    - ASVS:V4.2
+  references:
+  - https://cwe.mitre.org/data/definitions/346.html
+- id: hidden-admin-endpoint
+  name: 疑似未授权端点
+  version: 1.0.0
+  status: stable
+  severity: medium
+  type: regex
+  category: endpoint
+  automatable: C
+  confidence_base: 0.45
+  standards:
+    cwe:
+    - CWE-425
+    - CWE-540
+    owasp2025:
+    - A01:2025
+    asvs:
+    - V1.4
+    - V4.1
+  pattern: '["\x27](/[A-Za-z0-9_./-]*(?:admin|internal|debug|actuator)[A-Za-z0-9_./-]*)["\x27]'
+  context_deny:
+  - public
+  - docs
+  remediation:
+    problem: 确认服务端鉴权；移除前端硬编码的内部端点线索。
+    risk: 暴露内部入口信息，辅助攻击者探测未授权接口。
+    before: fetch("/admin/debug");
+    after: // 移除前端内部端点，改由服务端代理
+    verification: 服务端验证鉴权；前端不应持有内部端点线索。
+    standards:
+    - CWE:CWE-425
+    - CWE:CWE-540
+    - OWASP2025:A01:2025
+    - ASVS:V1.4
+    - ASVS:V4.1
+  references:
+  - https://cwe.mitre.org/data/definitions/425.html
+- id: hidden-route
+  name: 隐藏管理路由
+  version: 1.0.0
+  status: stable
+  severity: low
+  type: regex
+  category: endpoint
+  automatable: C
+  confidence_base: 0.4
+  standards:
+    cwe:
+    - CWE-540
+    owasp2025:
+    - A01:2025
+    asvs:
+    - V14.2
+  pattern: path\s*:\s*["\x27][^"\x27]*(?:admin|internal|debug)[^"\x27]*["\x27]
+  context_deny: []
+  remediation:
+    problem: 确认路由守卫与服务端鉴权，避免暴露管理入口。
+    risk: 暴露内部入口信息，辅助攻击者探测未授权接口。
+    before: 'path: "/internal/admin"'
+    after: 'path: "/dashboard"'
+    verification: 服务端验证鉴权；前端不应持有内部端点线索。
+    standards:
+    - CWE:CWE-540
+    - OWASP2025:A01:2025
+    - ASVS:V14.2
+  references:
+  - https://cwe.mitre.org/data/definitions/540.html
+- id: internal-info-exposure
+  name: 内部 IP / 路径信息暴露
+  version: 1.0.0
+  status: stable
+  severity: low
+  type: regex
+  category: endpoint
+  automatable: C
+  confidence_base: 0.35
+  standards:
+    cwe:
+    - CWE-200
+    owasp2025:
+    - A01:2025
+    asvs:
+    - V14.3
+  pattern: (?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|/(?:home|Users)/[A-Za-z0-9_.-]+/)
+  context_deny: []
+  remediation:
+    problem: 构建期剥离内部地址与路径；_source map 不要发布到生产。
+    risk: 暴露内部入口信息，辅助攻击者探测未授权接口。
+    before: const ip = "192.168.1.10";
+    after: // 构建期剥离内部地址
+    verification: 服务端验证鉴权；前端不应持有内部端点线索。
+    standards:
+    - CWE:CWE-200
+    - OWASP2025:A01:2025
+    - ASVS:V14.3
+  references:
+  - https://cwe.mitre.org/data/definitions/200.html
+- id: known-cve
+  name: 依赖已知 CVE
+  version: 1.0.0
+  status: stable
+  severity: high
+  type: cpe-version
+  category: deps
+  automatable: B
+  confidence_base: 0.85
+  standards:
+    cwe:
+    - CWE-1104
+    - CWE-1395
+    owasp2025:
+    - A03:2025
+    asvs:
+    - V14.2
+  pattern: ''
+  context_deny: []
+  remediation:
+    problem: 升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。
+    risk: 受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。
+    before: '"lodash": "4.17.20"'
+    after: '"lodash": "4.17.21"'
+    verification: 升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。
+    standards:
+    - CWE:CWE-1104
+    - CWE:CWE-1395
+    - OWASP2025:A03:2025
+    - ASVS:V14.2
+  references:
+  - https://cwe.mitre.org/data/definitions/1104.html
+- id: sourcemap-exposed
+  name: SourceMap 可访问
+  version: 1.0.0
+  status: stable
+  severity: medium
+  type: regex
+  category: deps
+  automatable: A
+  confidence_base: 0.85
+  standards:
+    cwe:
+    - CWE-540
+    owasp2025:
+    - A01:2025
+    asvs:
+    - V14.2.2
+  pattern: sourceMappingURL\s*=\s*[^\s]+
+  context_deny:
+  - .map#
+  - inline
+  remediation:
+    problem: 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。
+    risk: 受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。
+    before: //# sourceMappingURL=app.js.map
+    after: '// 生产构建设置 productionSourceMap: false'
+    verification: 升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。
+    standards:
+    - CWE:CWE-540
+    - OWASP2025:A01:2025
+    - ASVS:V14.2.2
+  references:
+  - https://cwe.mitre.org/data/definitions/540.html
+- id: devserver-exposed
+  name: 开发服务器配置外露
+  version: 1.0.0
+  status: stable
+  severity: low
+  type: regex
+  category: deps
+  automatable: B
+  confidence_base: 0.6
+  standards:
+    cwe:
+    - CWE-16
+    owasp2025:
+    - A02:2025
+    asvs:
+    - V14.2
+  pattern: devServer\s*:\s*\{[^}]*(?:host\s*:\s*["\x27]0\.0\.0\.0|allowedHosts\s*:\s*true)
+  context_deny: []
+  remediation:
+    problem: 仅在本地启用 devServer，限制 host 与 allowedHosts。
+    risk: 受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。
+    before: 'devServer: { host: "0.0.0.0" }'
+    after: 'devServer: { host: "127.0.0.1" }'
+    verification: 升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。
+    standards:
+    - CWE:CWE-16
+    - OWASP2025:A02:2025
+    - ASVS:V14.2
+  references:
+  - https://cwe.mitre.org/data/definitions/16.html
+- id: cors-wildcard
+  name: 前端硬编码 CORS 通配符
+  version: 1.0.0
+  status: experimental
+  severity: low
+  type: regex
+  category: deps
+  automatable: C
+  confidence_base: 0.35
+  standards:
+    cwe:
+    - CWE-942
+    owasp2025:
+    - A02:2025
+    asvs:
+    - V14.2
+  pattern: Access-Control-Allow-Origin\s*[:=]\s*["\x27]?\*
+  context_deny: []
+  remediation:
+    problem: 在服务端配置精确来源白名单，前端不持有 CORS 策略。
+    risk: 受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。
+    before: 'Access-Control-Allow-Origin: *'
+    after: 'Access-Control-Allow-Origin: https://trusted.example'
+    verification: 升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。
+    standards:
+    - CWE:CWE-942
+    - OWASP2025:A02:2025
+    - ASVS:V14.2
+  references:
+  - https://cwe.mitre.org/data/definitions/942.html
+
+i18n:
+  aws-access-key:
+    name: "Hardcoded AWS access key"
+    message: "A long-lived AWS access key is embedded in the frontend artifact."
+    remediation: "Remove the embedded key, rotate it, and issue short-lived credentials from the server via STS."
+    sarifEx:
+      problem: "A long-lived AWS access key is hardcoded in frontend source or build output."
+      risk: "Anyone can extract the key from the client bundle and call backend services directly."
+      before: 'const key = "AKIAZ3X7Q9P2L5M8N4K6";'
+      after: "const key = await fetchStsToken();"
+      verification: "Rotate the exposed key, rescan, and confirm no old-key calls remain in the backend logs."
+  private-key:
+    name: "Hardcoded PEM private key"
+    message: "A PEM private key is embedded in the frontend repository or build output."
+    remediation: "Move the private key to a key management service and rotate it; the client should only receive signatures."
+    sarifEx:
+      problem: "A private key must never be committed to frontend source or shipped in a bundle."
+      risk: "Anyone can extract the key from the client bundle and impersonate the service."
+      before: 'const pem = "-----BEGIN RSA PRIVATE KEY-----...";'
+      after: "// The private key stays in KMS; the frontend only receives a signature"
+      verification: "Rotate the key, rescan, and confirm the value no longer appears in any artifact."
+  jwt-token:
+    name: "Hardcoded JWT"
+    message: "A JWT is hardcoded in the frontend artifact."
+    remediation: "Do not store long-lived JWTs in the client; use an HttpOnly cookie or a short-lived token."
+    sarifEx:
+      problem: "A long-lived JWT is hardcoded in frontend source or build output."
+      risk: "Anyone can extract the token from the client bundle and reuse the authenticated session."
+      before: 'const token = "eyJhbGciOiJIUzI1NiJ9...";'
+      after: "// The server issues a short-lived token in an HttpOnly cookie"
+      verification: "Revoke the token, rescan, and confirm the frontend no longer contains the value."
+  generic-api-key:
+    name: "Hardcoded apiKey/secret/token assignment"
+    message: "A generic apiKey, secret or token literal is assigned in the frontend."
+    remediation: "Fetch the value from an environment variable or server endpoint and inject a non-sensitive placeholder at build time."
+    sarifEx:
+      problem: "A generic credential literal is hardcoded in frontend source."
+      risk: "Anyone can extract the credential from the client bundle and call protected APIs."
+      before: 'const apiKey = "abcdefghijklmnop";'
+      after: "const apiKey = window.__PUBLIC_CONFIG__.apiKey;"
+      verification: "Rotate the credential, rescan, and confirm no secret literal remains in the bundle."
+  high-entropy-string:
+    name: "High-entropy string candidate"
+    message: "A high-entropy string may be an embedded credential."
+    remediation: "Confirm whether the value is a credential; if it is a resource hash or base64 blob, add it to the baseline."
+    sarifEx:
+      problem: "A high-entropy literal could be a hardcoded secret."
+      risk: "If it is a credential, anyone can extract it from the client bundle."
+      before: 'const seed = "A1b2C3d4E5f6G7h8I9j0";'
+      after: "// Confirmed resource hash: add to baseline with a written justification"
+      verification: "Rescan after baselining benign values and confirm no unexplained high-entropy secret remains."
+  pii-hardcoded:
+    name: "Hardcoded PII"
+    message: "Personal data such as a phone number, national ID or email is hardcoded in the frontend."
+    remediation: "Remove real phone numbers, national IDs and email addresses; use reserved example domains for test data."
+    sarifEx:
+      problem: "Real personally identifiable information is embedded in frontend source."
+      risk: "Anyone can extract personal data from the client bundle, creating privacy and compliance exposure."
+      before: 'const email = "zhangsan@company.com";'
+      after: "const email = userProfile.email;"
+      verification: "Rescan and confirm only reserved example addresses remain in the artifact."
+  eval-usage:
+    name: "eval call"
+    message: "eval() is called with data that may be user-controlled."
+    remediation: "Replace eval with JSON.parse or an explicit function; never execute user-controlled strings."
+    sarifEx:
+      problem: "eval() executes arbitrary code from a string."
+      risk: "User-controlled data reaching eval can lead to cross-site scripting or arbitrary code execution."
+      before: "eval(userInput);"
+      after: "const value = JSON.parse(userInput);"
+      verification: "Test with malicious input to confirm sanitization and CSP, then rescan to confirm the rule no longer fires."
+  new-function:
+    name: "Dynamic new Function call"
+    message: "new Function() is used to build executable code dynamically."
+    remediation: "Avoid constructing a Function body from user input; use a whitelist expression parser instead."
+    sarifEx:
+      problem: "new Function() compiles strings into executable code at runtime."
+      risk: "User-controlled input reaching the Function body can lead to code execution or XSS."
+      before: 'const fn = new Function("x", "return x");'
+      after: "const fn = (x) => x;"
+      verification: "Test with malicious input to confirm sanitization and CSP, then rescan to confirm the rule no longer fires."
+  innerHTML-assign:
+    name: "innerHTML assignment"
+    message: "A value is assigned to innerHTML without sanitization."
+    remediation: "Use textContent or sanitize the value with DOMPurify before assigning it."
+    sarifEx:
+      problem: "innerHTML renders markup from an untrusted string."
+      risk: "User-controlled data reaching innerHTML can cause cross-site scripting."
+      before: "el.innerHTML = userInput;"
+      after: "el.textContent = userInput;"
+      verification: "Test with malicious input to confirm sanitization and CSP, then rescan to confirm the rule no longer fires."
+  v-html:
+    name: "Vue v-html directive"
+    message: "The Vue v-html directive renders raw HTML."
+    remediation: "Whitelist-sanitize v-html content or use interpolation syntax instead."
+    sarifEx:
+      problem: "v-html renders unescaped HTML into the DOM."
+      risk: "User-controlled data reaching v-html can cause cross-site scripting."
+      before: '<div v-html="rawHtml"></div>'
+      after: "<div>{{ rawHtml }}</div>"
+      verification: "Test with malicious input to confirm sanitization and CSP, then rescan to confirm the rule no longer fires."
+  dangerously-set-inner-html:
+    name: "React dangerouslySetInnerHTML"
+    message: "React dangerouslySetInnerHTML is used with raw content."
+    remediation: "Sanitize HTML before passing __html, or prefer JSX children."
+    sarifEx:
+      problem: "dangerouslySetInnerHTML bypasses React's automatic escaping."
+      risk: "User-controlled data reaching __html can cause cross-site scripting."
+      before: "<div dangerouslySetInnerHTML={{__html: raw}} />"
+      after: "<div>{raw}</div>"
+      verification: "Test with malicious input to confirm sanitization and CSP, then rescan to confirm the rule no longer fires."
+  proto-write:
+    name: "__proto__ / prototype write"
+    message: "A prototype pollution sink writes to __proto__ or merges untrusted keys into an object."
+    remediation: "Use allowlisted keys or Object.create(null) for merges; never write user-controlled keys to a prototype."
+    sarifEx:
+      problem: "A write to __proto__, a constructor prototype, or a recursive merge of untrusted input can pollute object prototypes."
+      risk: "Prototype pollution can lead to denial of service, authentication bypass or arbitrary code execution."
+      before: 'obj.__proto__ = untrusted; Object.assign({}, JSON.parse(userInput));'
+      after: "const safe = Object.assign(Object.create(null), allowlistedKeys);"
+      verification: "Pass malicious __proto__ payloads through the merge path, confirm the prototype stays clean, then rescan."
+  document-write:
+    name: "document.write call"
+    message: "document.write is used to inject markup into the page."
+    remediation: "Insert nodes with DOM APIs instead of writing user-controlled HTML."
+    sarifEx:
+      problem: "document.write injects raw markup into the document stream."
+      risk: "User-controlled data reaching document.write can cause cross-site scripting."
+      before: "document.write(userInput);"
+      after: "root.append(document.createTextNode(userInput));"
+      verification: "Test with malicious input to confirm sanitization and CSP, then rescan to confirm the rule no longer fires."
+  postmessage-no-origin:
+    name: "message event without origin check"
+    message: "A message event listener does not validate event.origin."
+    remediation: "Validate event.origin against a whitelist and check the message shape before processing."
+    sarifEx:
+      problem: "A message handler processes data without checking the sender origin."
+      risk: "Any origin can send crafted messages to the page and drive downstream behavior."
+      before: 'window.addEventListener("message", handler);'
+      after: 'if (event.origin !== "https://trusted.example") return;'
+      verification: "Send messages from untrusted origins and confirm they are rejected, then rescan."
+  target-origin-wildcard:
+    name: "postMessage targetOrigin wildcard"
+    message: "postMessage is called with a wildcard targetOrigin."
+    remediation: "Replace the wildcard targetOrigin with an explicit trusted origin."
+    sarifEx:
+      problem: "A wildcard targetOrigin sends postMessage data to any origin."
+      risk: "Sensitive message payloads can be read by an untrusted window."
+      before: 'win.postMessage(data, "*");'
+      after: 'win.postMessage(data, "https://trusted.example");'
+      verification: "Confirm the receiving window origin is explicit, then rescan to confirm the rule no longer fires."
+  hidden-admin-endpoint:
+    name: "Suspected unauthorized endpoint"
+    message: "A hardcoded internal admin, debug or actuator endpoint appears in the frontend."
+    remediation: "Confirm server-side authorization and remove internal endpoint hints from the frontend."
+    sarifEx:
+      problem: "Internal endpoint clues are hardcoded in the client artifact."
+      risk: "Exposed internal entry points help attackers probe for unauthorized interfaces."
+      before: 'fetch("/admin/debug");'
+      after: "// Remove the internal endpoint from the frontend; proxy it on the server"
+      verification: "Verify server-side authorization and confirm the frontend no longer contains internal endpoint hints."
+  hidden-route:
+    name: "Hidden admin route"
+    message: "A hidden admin or internal route is declared in the frontend router."
+    remediation: "Confirm route guards and server-side authorization; avoid exposing admin entry points."
+    sarifEx:
+      problem: "An administrative route is declared in client-side routing configuration."
+      risk: "Exposed internal entry points help attackers probe for unauthorized interfaces."
+      before: 'path: "/internal/admin"'
+      after: 'path: "/dashboard"'
+      verification: "Verify server-side authorization and confirm the frontend no longer contains hidden admin routes."
+  internal-info-exposure:
+    name: "Internal IP or path exposure"
+    message: "An internal IP address or filesystem path is exposed in the frontend artifact."
+    remediation: "Strip internal addresses and paths at build time; never publish source maps to production."
+    sarifEx:
+      problem: "Internal network addresses or host paths are embedded in client output."
+      risk: "Exposed internal details help attackers map the environment and probe internal services."
+      before: 'const ip = "192.168.1.10";'
+      after: "// Strip internal addresses at build time"
+      verification: "Verify server-side authorization and confirm the frontend no longer contains internal addresses or paths."
+  known-cve:
+    name: "Dependency with a known CVE"
+    message: "A dependency version in the lockfile is affected by a known vulnerability."
+    remediation: "Upgrade to a fixed version; if upgrading is impossible, file a VEX not-affected claim and add a baseline."
+    sarifEx:
+      problem: "A pinned dependency version matches a published CVE range."
+      risk: "Attackers can exploit the affected dependency or build configuration from the client."
+      before: '"lodash": "4.17.20"'
+      after: '"lodash": "4.17.21"'
+      verification: "Upgrade the dependency, rescan, and verify with a browser that any published source map returns 404."
+  sourcemap-exposed:
+    name: "Source map publicly accessible"
+    message: "A sourceMappingURL reference publishes a source map in the production artifact."
+    remediation: "Disable source maps in production builds or upload .map files to error monitoring and remove them from the artifact."
+    sarifEx:
+      problem: "A production bundle references a downloadable source map."
+      risk: "Published source maps reveal internal source code and structure to anyone."
+      before: "//# sourceMappingURL=app.js.map"
+      after: "// Set productionSourceMap: false in the production build"
+      verification: "Disable source maps, rescan, and verify in a browser that the .map URL returns 404."
+  devserver-exposed:
+    name: "Development server configuration exposed"
+    message: "A development server is configured to listen on all interfaces or allow all hosts."
+    remediation: "Enable the dev server only locally and restrict host and allowedHosts."
+    sarifEx:
+      problem: "Development server configuration exposes the service beyond localhost."
+      risk: "An exposed dev server can leak source code and internal build configuration."
+      before: 'devServer: { host: "0.0.0.0" }'
+      after: 'devServer: { host: "127.0.0.1" }'
+      verification: "Restrict the dev server, rescan, and confirm it is unreachable from another host."
+  cors-wildcard:
+    name: "Frontend hardcoded CORS wildcard"
+    message: "A wildcard CORS origin is hardcoded in the frontend configuration."
+    remediation: "Configure an exact origin whitelist on the server; the frontend must not hold CORS policy."
+    sarifEx:
+      problem: "An Access-Control-Allow-Origin wildcard is hardcoded in client configuration."
+      risk: "A permissive CORS policy lets untrusted origins read sensitive responses."
+      before: 'Access-Control-Allow-Origin: *'
+      after: 'Access-Control-Allow-Origin: https://trusted.example'
+      verification: "Move CORS policy to the server, rescan, and confirm no wildcard remains in the frontend."

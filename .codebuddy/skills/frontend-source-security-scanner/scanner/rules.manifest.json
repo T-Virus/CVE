@@ -1,0 +1,31 @@
+{
+  "schema": "frontend-scanner-rules-manifest/1",
+  "rules_file": "rules.yaml",
+  "rules_version": "4.0.0",
+  "rules_file_sha256": "6b361f93764042bb80032ef5f31bf5ade67c82a5770c9f649291a64bc7772b7e",
+  "rule_count": 22,
+  "rules": {
+    "aws-access-key": "59e31b96ac863258dd108545fe116d70a9b795952f01726e7e0abee6ca779569",
+    "private-key": "8afe97e55ea2c2e79579693b6c01083c7a3890c5c8859d3f092ba070850482d6",
+    "jwt-token": "43c30cfe338d03740846b51ad4e7c3b7fe06a1327cf43c12716daf601727611a",
+    "generic-api-key": "ba35dd9b2e7acbc7fb55584c62e2930cb8396a01d0d17cb452313e6175a6af7f",
+    "high-entropy-string": "fb5a20d7431326cd8b4c6c55b2bbf8d8777181d52c2d40cd984d44e4a6944cd8",
+    "pii-hardcoded": "60df8ee65e1d81844c8d6ed918a9ee594433b58fa15a964392fa83ab7159ddf2",
+    "eval-usage": "c11fa33f4118dbf2c8c8927db93e32316a6457a38b63807a89d870ba436434c7",
+    "new-function": "4cc6ca01ce5cf919f05804b2db2bdbc383effc46c1e19a866a49108c204744a6",
+    "innerHTML-assign": "ea908eef97ca98ffe077ff844d3d79d74d6fe63a1fa87376cb1994c8efb0010f",
+    "v-html": "6e8f196a394459415329b37769a09688e9e9f94973511b28587b8a54b342e1f8",
+    "dangerously-set-inner-html": "654c9c576cb27a4082e398fe8f55fff0cb559c625e0949d5d65c715c3587ec13",
+    "proto-write": "a094ac70c5c02f16869135fef6b9d0cdd6c36a64947ed9a334000b02a7663fed",
+    "document-write": "32d44d0f683004c3db400ce313afdfb2f7035d265b1f8a159042f16fa083bd42",
+    "postmessage-no-origin": "11b29a8adf7b04a664cdb4b87076ef28f42839af27f49d31662f902a40b16e92",
+    "target-origin-wildcard": "5c3e53f500c7f77fd0dda960cf008fdb56ed7a94401c7867ff05eaec63f9ada8",
+    "hidden-admin-endpoint": "d455c165af9221655e5524d29a23fa3ea1628fde69dbd6f6fe99b87be50767a4",
+    "hidden-route": "90b7f19295040677d6f599edf47c025f2684ca381cc5e6eb71519a3e4ce9307c",
+    "internal-info-exposure": "9c90808736993f8bc4842a68c7aed91445016f772de16c2aa66ca26f22deb6e3",
+    "known-cve": "c89cbb9265b1ae2fcb0fb152e5d81fd106a2306e7b939a0bbcdbb5e842381caa",
+    "sourcemap-exposed": "8feb7315f0715e529564eb95078ce5b204982ef16e01cac1170bb83f3941195e",
+    "devserver-exposed": "32a429439be3ae7c24a6de3b7c8b8a95ccf31c9ed33882ed8bb3cb9ce7959d46",
+    "cors-wildcard": "1ca0486933111a1e00b3013ed12c4ece32501e77b77af4568ac2098feefc5e2f"
+  }
+}

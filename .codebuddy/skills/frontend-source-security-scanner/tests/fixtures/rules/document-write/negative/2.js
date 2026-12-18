@@ -1,0 +1,1 @@
+root.insertAdjacentText("beforeend", text);

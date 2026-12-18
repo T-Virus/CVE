@@ -1,0 +1,45 @@
+version: 1
+scan:
+  include: ["src/**", "dist/**", "*.config.js"]
+  exclude: ["**/node_modules/**", "**/*.min.js.map"]
+  maxFileSizeBytes: 20971520
+  fileTimeoutSeconds: 30
+  urlDepth: 2
+  urlTimeout: 10
+recover:
+  sourcemap: true
+  deobfuscate: true
+  beautify: true
+  plugin: null
+detectors:            # enabled 按 config_key 生效
+  secrets: { enabled: true, entropyThreshold: 3.5 }
+  dangerousApi: { enabled: true }
+  endpoint: { enabled: true }
+  deps: { enabled: true, transitive: true, cvePlugin: null }
+review:
+  ai: { mode: offline, plugin: null }
+  confidenceThreshold: 0.5
+  redact: true
+report:
+  format: [sarif, markdown]
+  failOn: high
+  lang: zh-CN
+sbom:
+  format: cyclonedx-1.5
+engine:
+  requireRust: false
+  ast: true
+  treeSitter: false  # --tree-sitter 可临时启用 vendored tree-sitter grammar 路径
+risk:
+  exposure: null
+  sla: { critical: 24h, high: 72h, medium: 14d, low: next-iteration }
+audit:
+  enabled: true
+  retentionDays: 180  # 追加写并按该天数清理过期记录
+  file: audit.jsonl   # 无 --out 时不写文件，仅在 scan.notes 提示
+plugins:
+  requireSignature: true
+  plugins: []         # 相对路径按扫描根目录解析；URL 扫描跳过插件
+# 基线 / VEX 默认不启用；填写路径后生效
+baseline: null
+vex: null

@@ -1,0 +1,1726 @@
+{
+  "schemaVersion": "1.0",
+  "scan": {
+    "id": "561a9aef-f06b-4996-9bcf-5bef80027a6a",
+    "target": "tests/fixtures/vulnerable-legacy",
+    "root": "C:\\Users\\Administration\\Desktop\\CVE\\.codebuddy\\skills\\frontend-source-security-scanner\\tests\\fixtures\\vulnerable-legacy",
+    "startedAt": "2026-12-18T12:49:12.245187+00:00",
+    "finishedAt": "2026-12-18T12:49:12.437214+00:00",
+    "durationMs": 192,
+    "engine": "tree-sitter",
+    "lang": "zh-CN",
+    "notes": [
+      "Rust/pyO3 扩展不可用；AST 类规则使用 vendored tree-sitter JavaScript grammar 路径，差分见 `python -m scanner diff --tree-sitter`",
+      "未配置 --fail-on / report.failOn：本次只生成报告，不按严重度阻断（退出码 0）",
+      "部分高危 finding 因离线复核未达到 `confirmed + confidence>=0.85`，已降为 note 且不参与 `--fail-on` 卡点；可用在线/插件 reviewer 复核后再阻断。",
+      "CWE-1321 未列入 OWASP Top 10 2025 官方映射清单；A08:2025 为按数据完整性语义的派生归类，仅供排序参考。"
+    ],
+    "recoveryQuality": {
+      "average": 1.0,
+      "minimum": 1.0
+    },
+    "standards": {
+      "asvs": "4.0.3",
+      "owasp_top10": "2025",
+      "cwe": "4.x (2024)",
+      "sarif": "2.1.0",
+      "cyclonedx": "1.5",
+      "samm": "2.0",
+      "ssdf": "SP 800-218",
+      "ai_rmf": "1.0",
+      "csaf_vex": "2.0"
+    },
+    "rulesVersion": "4.0.0",
+    "rulesHash": "6b361f93764042bb80032ef5f31bf5ade67c82a5770c9f649291a64bc7772b7e",
+    "stats": {
+      "recoveryQuality": {
+        "average": 1.0,
+        "minimum": 1.0
+      },
+      "skippedFiles": []
+    }
+  },
+  "stats": {
+    "files": 5,
+    "dependencies": 2,
+    "findings": 22,
+    "suppressed": 0,
+    "bySeverity": {
+      "critical": 3,
+      "medium": 11,
+      "high": 5,
+      "low": 3
+    },
+    "byVerdict": {
+      "confirmed": 7,
+      "suspected": 15
+    },
+    "byVex": {
+      "affected": 22
+    },
+    "bySsvc": {
+      "track": 18,
+      "defer": 4
+    },
+    "riskTop": [
+      {
+        "ruleId": "aws-access-key",
+        "riskScore": 9.1
+      },
+      {
+        "ruleId": "aws-access-key",
+        "riskScore": 9.1
+      },
+      {
+        "ruleId": "proto-write",
+        "riskScore": 9.1
+      },
+      {
+        "ruleId": "target-origin-wildcard",
+        "riskScore": 6.5
+      },
+      {
+        "ruleId": "jwt-token",
+        "riskScore": 5.46
+      }
+    ],
+    "slaOverdue": 0,
+    "skippedFiles": []
+  },
+  "results": [
+    {
+      "ruleId": "aws-access-key",
+      "name": "AWS Access Key 硬编码",
+      "message": "AWS Access Key 硬编码",
+      "level": "error",
+      "kind": "fail",
+      "severity": "critical",
+      "location": {
+        "uri": "app.js.map:src/original.js",
+        "startLine": 1,
+        "snippet": "const leaked = \"AKIA****N4K6\";"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-798"
+        ],
+        "owasp2025": [
+          "A07:2025"
+        ],
+        "asvs": [
+          "V2.10",
+          "V6.4"
+        ],
+        "confidence": 0.98,
+        "blocks": true,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "A",
+        "recoveryQuality": 1.0,
+        "remediation": "移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。",
+        "sarifEx": {
+          "problem": "移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const key = \"AKIA****N4K6\";",
+          "after": "const key = await fetchStsToken();",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-798",
+            "OWASP2025:A07:2025",
+            "ASVS:V2.10",
+            "ASVS:V6.4"
+          ]
+        },
+        "cvss": 9.1,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 9.1,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "24h",
+          "deadline": "2026-12-19T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "critical",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "规则可自动判定，命中即保留；仍建议人工确认利用条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "high-entropy-string",
+      "name": "高熵字符串线索",
+      "message": "高熵字符串线索",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "app.js.map:src/original.js",
+        "startLine": 1,
+        "snippet": "const leaked = \"AKIA****N4K6\";"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-547"
+        ],
+        "owasp2025": [
+          "A02:2025"
+        ],
+        "asvs": [
+          "V14.3"
+        ],
+        "confidence": 0.555,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+        "sarifEx": {
+          "problem": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const seed = \"A1b2C3d4E5f6G7h8I9j0\";",
+          "after": "// 确认为资源哈希，加入基线并写明原因",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-547",
+            "OWASP2025:A02:2025",
+            "ASVS:V14.3"
+          ]
+        },
+        "cvss": 5.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.3,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "aws-access-key",
+      "name": "AWS Access Key 硬编码",
+      "message": "AWS Access Key 硬编码",
+      "level": "error",
+      "kind": "fail",
+      "severity": "critical",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 1,
+        "snippet": "const AWS_KEY = \"AKIA****N4K6\";"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-798"
+        ],
+        "owasp2025": [
+          "A07:2025"
+        ],
+        "asvs": [
+          "V2.10",
+          "V6.4"
+        ],
+        "confidence": 0.98,
+        "blocks": true,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "A",
+        "recoveryQuality": 1.0,
+        "remediation": "移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。",
+        "sarifEx": {
+          "problem": "移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const key = \"AKIA****N4K6\";",
+          "after": "const key = await fetchStsToken();",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-798",
+            "OWASP2025:A07:2025",
+            "ASVS:V2.10",
+            "ASVS:V6.4"
+          ]
+        },
+        "cvss": 9.1,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 9.1,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "24h",
+          "deadline": "2026-12-19T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "critical",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "规则可自动判定，命中即保留；仍建议人工确认利用条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "jwt-token",
+      "name": "JWT 硬编码",
+      "message": "JWT 硬编码",
+      "level": "note",
+      "kind": "fail",
+      "severity": "high",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 3,
+        "snippet": "const token='****';"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-798"
+        ],
+        "owasp2025": [
+          "A07:2025"
+        ],
+        "asvs": [
+          "V2.10",
+          "V14.3"
+        ],
+        "confidence": 0.75,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。",
+        "sarifEx": {
+          "problem": "不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const token='****';",
+          "after": "// 服务端通过 HttpOnly Cookie 下发短期令牌",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-798",
+            "OWASP2025:A07:2025",
+            "ASVS:V2.10",
+            "ASVS:V14.3"
+          ]
+        },
+        "cvss": 9.1,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 5.46,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "72h",
+          "deadline": "2026-12-21T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "high",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "generic-api-key",
+      "name": "通用 apiKey/secret/token 赋值",
+      "message": "通用 apiKey/secret/token 赋值",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 2,
+        "snippet": "const apiKey='****';"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-798"
+        ],
+        "owasp2025": [
+          "A07:2025"
+        ],
+        "asvs": [
+          "V14.3"
+        ],
+        "confidence": 0.635,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。",
+        "sarifEx": {
+          "problem": "改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const apiKey='****';",
+          "after": "const apiKey = window.__PUBLIC_CONFIG__.apiKey;",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-798",
+            "OWASP2025:A07:2025",
+            "ASVS:V14.3"
+          ]
+        },
+        "cvss": 9.1,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 5.46,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "high-entropy-string",
+      "name": "高熵字符串线索",
+      "message": "高熵字符串线索",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 1,
+        "snippet": "const AWS_KEY = \"AKIA****N4K6\";"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-547"
+        ],
+        "owasp2025": [
+          "A02:2025"
+        ],
+        "asvs": [
+          "V14.3"
+        ],
+        "confidence": 0.555,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+        "sarifEx": {
+          "problem": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const seed = \"A1b2C3d4E5f6G7h8I9j0\";",
+          "after": "// 确认为资源哈希，加入基线并写明原因",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-547",
+            "OWASP2025:A02:2025",
+            "ASVS:V14.3"
+          ]
+        },
+        "cvss": 5.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.3,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "high-entropy-string",
+      "name": "高熵字符串线索",
+      "message": "高熵字符串线索",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 2,
+        "snippet": "const apiKey='****';"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-547"
+        ],
+        "owasp2025": [
+          "A02:2025"
+        ],
+        "asvs": [
+          "V14.3"
+        ],
+        "confidence": 0.555,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+        "sarifEx": {
+          "problem": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const seed = \"A1b2C3d4E5f6G7h8I9j0\";",
+          "after": "// 确认为资源哈希，加入基线并写明原因",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-547",
+            "OWASP2025:A02:2025",
+            "ASVS:V14.3"
+          ]
+        },
+        "cvss": 5.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.3,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "high-entropy-string",
+      "name": "高熵字符串线索",
+      "message": "高熵字符串线索",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 11,
+        "snippet": "fetch(\"/admin/internal/debug\");"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-547"
+        ],
+        "owasp2025": [
+          "A02:2025"
+        ],
+        "asvs": [
+          "V14.3"
+        ],
+        "confidence": 0.555,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+        "sarifEx": {
+          "problem": "确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const seed = \"A1b2C3d4E5f6G7h8I9j0\";",
+          "after": "// 确认为资源哈希，加入基线并写明原因",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-547",
+            "OWASP2025:A02:2025",
+            "ASVS:V14.3"
+          ]
+        },
+        "cvss": 5.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.3,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "pii-hardcoded",
+      "name": "PII 硬编码",
+      "message": "PII 硬编码",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 4,
+        "snippet": "const phone = \"138****5678\";"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-359"
+        ],
+        "owasp2025": [
+          "A01:2025"
+        ],
+        "asvs": [
+          "V8.3"
+        ],
+        "confidence": 0.595,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。",
+        "sarifEx": {
+          "problem": "移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。",
+          "risk": "凭证可被任何人从前端产物提取并直接调用后端服务。",
+          "before": "const email = \"z***@company.com\";",
+          "after": "const email = userProfile.email;",
+          "verification": "轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。",
+          "standards": [
+            "CWE:CWE-359",
+            "OWASP2025:A01:2025",
+            "ASVS:V8.3"
+          ]
+        },
+        "cvss": 5.3,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.18,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:secrets"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:secrets"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "eval-usage",
+      "name": "eval 调用",
+      "message": "eval 调用",
+      "level": "note",
+      "kind": "fail",
+      "severity": "high",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 6,
+        "snippet": "eval(userInput);"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-95"
+        ],
+        "owasp2025": [
+          "A05:2025"
+        ],
+        "asvs": [
+          "V5.2"
+        ],
+        "confidence": 0.77,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。",
+        "sarifEx": {
+          "problem": "用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。",
+          "risk": "用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。",
+          "before": "eval(userInput);",
+          "after": "const value = JSON.parse(userInput);",
+          "verification": "构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。",
+          "standards": [
+            "CWE:CWE-95",
+            "OWASP2025:A05:2025",
+            "ASVS:V5.2"
+          ]
+        },
+        "cvss": 8.8,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 5.28,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "72h",
+          "deadline": "2026-12-21T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "high",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:dangerous_api"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:dangerous_api"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "innerHTML-assign",
+      "name": "innerHTML 赋值",
+      "message": "innerHTML 赋值",
+      "level": "note",
+      "kind": "fail",
+      "severity": "high",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 7,
+        "snippet": "el.innerHTML = userInput;"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-79"
+        ],
+        "owasp2025": [
+          "A05:2025"
+        ],
+        "asvs": [
+          "V5.3"
+        ],
+        "confidence": 0.73,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "使用 textContent 或先经 DOMPurify 净化后再赋值。",
+        "sarifEx": {
+          "problem": "使用 textContent 或先经 DOMPurify 净化后再赋值。",
+          "risk": "用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。",
+          "before": "el.innerHTML = userInput;",
+          "after": "el.textContent = userInput;",
+          "verification": "构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。",
+          "standards": [
+            "CWE:CWE-79",
+            "OWASP2025:A05:2025",
+            "ASVS:V5.3"
+          ]
+        },
+        "cvss": 8.2,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 4.92,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "72h",
+          "deadline": "2026-12-21T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "high",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:dangerous_api"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:dangerous_api"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "proto-write",
+      "name": "__proto__ / prototype 写入",
+      "message": "__proto__ / prototype 写入",
+      "level": "error",
+      "kind": "fail",
+      "severity": "high",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 8,
+        "snippet": "obj.__proto__ = {};"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-1321"
+        ],
+        "owasp2025": [
+          "A08:2025"
+        ],
+        "asvs": [
+          "V5.3"
+        ],
+        "confidence": 0.93,
+        "blocks": true,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "A",
+        "recoveryQuality": 1.0,
+        "remediation": "对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。",
+        "sarifEx": {
+          "problem": "对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。",
+          "risk": "用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。",
+          "before": "obj.__proto__ = untrusted;",
+          "after": "Object.assign(Object.create(null), safeKeys);",
+          "verification": "构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。",
+          "standards": [
+            "CWE:CWE-1321",
+            "OWASP2025:A08:2025",
+            "ASVS:V5.3"
+          ]
+        },
+        "cvss": 9.1,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 9.1,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "72h",
+          "deadline": "2026-12-21T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "high",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "规则可自动判定，命中即保留；仍建议人工确认利用条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:dangerous_api",
+          "mapping:derived"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:dangerous_api",
+        "mapping:derived"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "postmessage-no-origin",
+      "name": "message 事件缺少 origin 校验",
+      "message": "message 事件缺少 origin 校验",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 10,
+        "snippet": "window.addEventListener(\"message\", function (event) { handle(event.data); });"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-346"
+        ],
+        "owasp2025": [
+          "A07:2025"
+        ],
+        "asvs": [
+          "V4.2"
+        ],
+        "confidence": 0.615,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "在处理前校验 event.origin 白名单，并校验消息结构。",
+        "sarifEx": {
+          "problem": "在处理前校验 event.origin 白名单，并校验消息结构。",
+          "risk": "用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。",
+          "before": "window.addEventListener(\"message\", handler);",
+          "after": "if (event.origin !== \"https://trusted.example\") return;",
+          "verification": "构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。",
+          "standards": [
+            "CWE:CWE-346",
+            "OWASP2025:A07:2025",
+            "ASVS:V4.2"
+          ]
+        },
+        "cvss": 6.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.9,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:dangerous_api"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:dangerous_api"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "target-origin-wildcard",
+      "name": "postMessage targetOrigin 通配符",
+      "message": "postMessage targetOrigin 通配符",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 9,
+        "snippet": "otherWindow.postMessage(payload, \"*\");"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-346"
+        ],
+        "owasp2025": [
+          "A07:2025"
+        ],
+        "asvs": [
+          "V4.2"
+        ],
+        "confidence": 0.835,
+        "blocks": false,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "A",
+        "recoveryQuality": 1.0,
+        "remediation": "将 targetOrigin 改为明确的受信源，不使用通配符。",
+        "sarifEx": {
+          "problem": "将 targetOrigin 改为明确的受信源，不使用通配符。",
+          "risk": "用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。",
+          "before": "win.postMessage(data, \"*\");",
+          "after": "win.postMessage(data, \"https://trusted.example\");",
+          "verification": "构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。",
+          "standards": [
+            "CWE:CWE-346",
+            "OWASP2025:A07:2025",
+            "ASVS:V4.2"
+          ]
+        },
+        "cvss": 6.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 6.5,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "规则可自动判定，命中即保留；仍建议人工确认利用条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:dangerous_api"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:dangerous_api"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "hidden-admin-endpoint",
+      "name": "疑似未授权端点",
+      "message": "疑似未授权端点",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 11,
+        "snippet": "fetch(\"/admin/internal/debug\");"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-425",
+          "CWE-540"
+        ],
+        "owasp2025": [
+          "A01:2025"
+        ],
+        "asvs": [
+          "V1.4",
+          "V4.1"
+        ],
+        "confidence": 0.555,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "C",
+        "recoveryQuality": 1.0,
+        "remediation": "确认服务端鉴权；移除前端硬编码的内部端点线索。",
+        "sarifEx": {
+          "problem": "确认服务端鉴权；移除前端硬编码的内部端点线索。",
+          "risk": "暴露内部入口信息，辅助攻击者探测未授权接口。",
+          "before": "fetch(\"/admin/debug\");",
+          "after": "// 移除前端内部端点，改由服务端代理",
+          "verification": "服务端验证鉴权；前端不应持有内部端点线索。",
+          "standards": [
+            "CWE:CWE-425",
+            "CWE:CWE-540",
+            "OWASP2025:A01:2025",
+            "ASVS:V1.4",
+            "ASVS:V4.1"
+          ]
+        },
+        "cvss": 6.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.9,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "静态不可判定，仅输出线索并建议人工验证",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:endpoint"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:endpoint"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "hidden-admin-endpoint",
+      "name": "疑似未授权端点",
+      "message": "疑似未授权端点",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 12,
+        "snippet": "const route = { path: \"/admin/console\" };"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-425",
+          "CWE-540"
+        ],
+        "owasp2025": [
+          "A01:2025"
+        ],
+        "asvs": [
+          "V1.4",
+          "V4.1"
+        ],
+        "confidence": 0.555,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "C",
+        "recoveryQuality": 1.0,
+        "remediation": "确认服务端鉴权；移除前端硬编码的内部端点线索。",
+        "sarifEx": {
+          "problem": "确认服务端鉴权；移除前端硬编码的内部端点线索。",
+          "risk": "暴露内部入口信息，辅助攻击者探测未授权接口。",
+          "before": "fetch(\"/admin/debug\");",
+          "after": "// 移除前端内部端点，改由服务端代理",
+          "verification": "服务端验证鉴权；前端不应持有内部端点线索。",
+          "standards": [
+            "CWE:CWE-425",
+            "CWE:CWE-540",
+            "OWASP2025:A01:2025",
+            "ASVS:V1.4",
+            "ASVS:V4.1"
+          ]
+        },
+        "cvss": 6.5,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.9,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "静态不可判定，仅输出线索并建议人工验证",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:endpoint"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:endpoint"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "hidden-route",
+      "name": "隐藏管理路由",
+      "message": "隐藏管理路由",
+      "level": "note",
+      "kind": "fail",
+      "severity": "low",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 12,
+        "snippet": "const route = { path: \"/admin/console\" };"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-540"
+        ],
+        "owasp2025": [
+          "A01:2025"
+        ],
+        "asvs": [
+          "V14.2"
+        ],
+        "confidence": 0.46,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "C",
+        "recoveryQuality": 1.0,
+        "remediation": "确认路由守卫与服务端鉴权，避免暴露管理入口。",
+        "sarifEx": {
+          "problem": "确认路由守卫与服务端鉴权，避免暴露管理入口。",
+          "risk": "暴露内部入口信息，辅助攻击者探测未授权接口。",
+          "before": "path: \"/internal/admin\"",
+          "after": "path: \"/dashboard\"",
+          "verification": "服务端验证鉴权；前端不应持有内部端点线索。",
+          "standards": [
+            "CWE:CWE-540",
+            "OWASP2025:A01:2025",
+            "ASVS:V14.2"
+          ]
+        },
+        "cvss": 5.3,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 3.18,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "next-iteration",
+          "deadline": null,
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "low",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "静态不可判定，仅输出线索并建议人工验证",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:endpoint"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:endpoint"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "internal-info-exposure",
+      "name": "内部 IP / 路径信息暴露",
+      "message": "内部 IP / 路径信息暴露",
+      "level": "note",
+      "kind": "fail",
+      "severity": "low",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 13,
+        "snippet": "const host = \"192.168.1.10\";"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-200"
+        ],
+        "owasp2025": [
+          "A01:2025"
+        ],
+        "asvs": [
+          "V14.3"
+        ],
+        "confidence": 0.44,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "C",
+        "recoveryQuality": 1.0,
+        "remediation": "构建期剥离内部地址与路径；_source map 不要发布到生产。",
+        "sarifEx": {
+          "problem": "构建期剥离内部地址与路径；_source map 不要发布到生产。",
+          "risk": "暴露内部入口信息，辅助攻击者探测未授权接口。",
+          "before": "const ip = \"192.168.1.10\";",
+          "after": "// 构建期剥离内部地址",
+          "verification": "服务端验证鉴权；前端不应持有内部端点线索。",
+          "standards": [
+            "CWE:CWE-200",
+            "OWASP2025:A01:2025",
+            "ASVS:V14.3"
+          ]
+        },
+        "cvss": 4.3,
+        "cvssVersion": "3.1",
+        "exposure": 1.0,
+        "riskScore": 2.58,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "next-iteration",
+          "deadline": null,
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "client",
+          "Impact": "low",
+          "cvssVersion": "3.1",
+          "decision": "track"
+        },
+        "reviewNote": "静态不可判定，仅输出线索并建议人工验证",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:endpoint"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:endpoint"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "known-cve",
+      "name": "依赖已知 CVE",
+      "message": "CVE-2020-8203 影响 lodash@4.17.20",
+      "level": "error",
+      "kind": "fail",
+      "severity": "high",
+      "location": {
+        "uri": "package-lock.json",
+        "startLine": 6,
+        "snippet": "lodash@4.17.20 — CVE-2020-8203 lodash prototype pollution via zipObjectDeep"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-1104",
+          "CWE-1395"
+        ],
+        "owasp2025": [
+          "A03:2025"
+        ],
+        "asvs": [
+          "V14.2"
+        ],
+        "confidence": 0.91,
+        "blocks": true,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。",
+        "sarifEx": {
+          "problem": "升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。",
+          "risk": "受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。",
+          "before": "\"lodash\": \"4.17.20\"",
+          "after": "\"lodash\": \"4.17.21\"",
+          "verification": "升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。",
+          "standards": [
+            "CWE:CWE-1104",
+            "CWE:CWE-1395",
+            "OWASP2025:A03:2025",
+            "ASVS:V14.2"
+          ]
+        },
+        "cvss": 7.4,
+        "cvssVersion": "3.1",
+        "epss": 0.0093,
+        "exposure": 0.3,
+        "riskScore": 2.22,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "72h",
+          "deadline": "2026-12-21T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "build",
+          "Impact": "high",
+          "cvssVersion": "3.1",
+          "decision": "defer"
+        },
+        "reviewNote": "版本区间命中且 CVSS ≥ 7，建议升级并复核前端可达性",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:deps",
+          "cve:CVE-2020-8203"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:deps",
+        "cve:CVE-2020-8203"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "known-cve",
+      "name": "依赖已知 CVE",
+      "message": "CVE-2021-44906 影响 minimist@1.2.5",
+      "level": "error",
+      "kind": "fail",
+      "severity": "critical",
+      "location": {
+        "uri": "package-lock.json",
+        "startLine": 8,
+        "snippet": "minimist@1.2.5 — CVE-2021-44906 minimist prototype pollution"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-1104",
+          "CWE-1395"
+        ],
+        "owasp2025": [
+          "A03:2025"
+        ],
+        "asvs": [
+          "V14.2"
+        ],
+        "confidence": 0.94,
+        "blocks": true,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。",
+        "sarifEx": {
+          "problem": "升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。",
+          "risk": "受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。",
+          "before": "\"lodash\": \"4.17.20\"",
+          "after": "\"lodash\": \"4.17.21\"",
+          "verification": "升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。",
+          "standards": [
+            "CWE:CWE-1104",
+            "CWE:CWE-1395",
+            "OWASP2025:A03:2025",
+            "ASVS:V14.2"
+          ]
+        },
+        "cvss": 9.8,
+        "cvssVersion": "3.1",
+        "epss": 0.0027,
+        "exposure": 0.3,
+        "riskScore": 2.94,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "24h",
+          "deadline": "2026-12-19T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "build",
+          "Impact": "critical",
+          "cvssVersion": "3.1",
+          "decision": "defer"
+        },
+        "reviewNote": "版本区间命中且 CVSS ≥ 7，建议升级并复核前端可达性",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:deps",
+          "cve:CVE-2021-44906"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:deps",
+        "cve:CVE-2021-44906"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "sourcemap-exposed",
+      "name": "SourceMap 可访问",
+      "message": "SourceMap 可访问",
+      "level": "note",
+      "kind": "fail",
+      "severity": "medium",
+      "location": {
+        "uri": "src/app.js",
+        "startLine": 14,
+        "snippet": "//# sourceMappingURL=app.js.map"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-540"
+        ],
+        "owasp2025": [
+          "A01:2025"
+        ],
+        "asvs": [
+          "V14.2.2"
+        ],
+        "confidence": 0.835,
+        "blocks": false,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "A",
+        "recoveryQuality": 1.0,
+        "remediation": "生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。",
+        "sarifEx": {
+          "problem": "生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。",
+          "risk": "受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。",
+          "before": "//# sourceMappingURL=app.js.map",
+          "after": "// 生产构建设置 productionSourceMap: false",
+          "verification": "升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。",
+          "standards": [
+            "CWE:CWE-540",
+            "OWASP2025:A01:2025",
+            "ASVS:V14.2.2"
+          ]
+        },
+        "cvss": 5.3,
+        "cvssVersion": "3.1",
+        "exposure": 0.3,
+        "riskScore": 1.59,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "14d",
+          "deadline": "2027-01-01T12:49:12.245187+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "build",
+          "Impact": "medium",
+          "cvssVersion": "3.1",
+          "decision": "defer"
+        },
+        "reviewNote": "规则可自动判定，命中即保留；仍建议人工确认利用条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:deps"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:deps"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "devserver-exposed",
+      "name": "开发服务器配置外露",
+      "message": "开发服务器配置外露",
+      "level": "note",
+      "kind": "fail",
+      "severity": "low",
+      "location": {
+        "uri": "webpack.config.js",
+        "startLine": 2,
+        "snippet": "devServer: { host: '0.0.0.0', allowedHosts: true }"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-16"
+        ],
+        "owasp2025": [
+          "A02:2025"
+        ],
+        "asvs": [
+          "V14.2"
+        ],
+        "confidence": 0.54,
+        "blocks": false,
+        "aiVerdict": "suspected",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "仅在本地启用 devServer，限制 host 与 allowedHosts。",
+        "sarifEx": {
+          "problem": "仅在本地启用 devServer，限制 host 与 allowedHosts。",
+          "risk": "受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。",
+          "before": "devServer: { host: \"0.0.0.0\" }",
+          "after": "devServer: { host: \"127.0.0.1\" }",
+          "verification": "升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。",
+          "standards": [
+            "CWE:CWE-16",
+            "OWASP2025:A02:2025",
+            "ASVS:V14.2"
+          ]
+        },
+        "cvss": 4.3,
+        "cvssVersion": "3.1",
+        "exposure": 0.3,
+        "riskScore": 0.774,
+        "firstSeen": "2026-12-18T12:49:12.245187+00:00",
+        "sla": {
+          "sla": "next-iteration",
+          "deadline": null,
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "suspected",
+          "Exploit": "none",
+          "Exposure": "build",
+          "Impact": "low",
+          "cvssVersion": "3.1",
+          "decision": "defer"
+        },
+        "reviewNote": "需人工验证可达性与前端触发条件",
+        "engine": "tree-sitter",
+        "tags": [
+          "status:stable",
+          "category:deps"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:deps"
+      ],
+      "suppressed": false
+    }
+  ],
+  "sbom": [
+    {
+      "name": "lodash",
+      "version": "4.17.20",
+      "purl": "pkg:npm/lodash@4.17.20",
+      "source": "package-lock.json",
+      "path": "package-lock.json",
+      "direct": true,
+      "hash": null,
+      "hashAlg": null,
+      "hashStatus": "invalid-or-placeholder"
+    },
+    {
+      "name": "minimist",
+      "version": "1.2.5",
+      "purl": "pkg:npm/minimist@1.2.5",
+      "source": "package-lock.json",
+      "path": "package-lock.json",
+      "direct": true,
+      "hash": null,
+      "hashAlg": null,
+      "hashStatus": "invalid-or-placeholder"
+    }
+  ]
+}
