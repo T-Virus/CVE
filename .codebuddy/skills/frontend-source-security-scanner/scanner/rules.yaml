@@ -17,6 +17,8 @@ rules:
     asvs:
     - V2.10
     - V6.4
+    asvs5:
+    - V13.3
   pattern: \bAKIA[0-9A-Z]{16}\b
   context_deny:
   - EXAMPLE
@@ -53,6 +55,8 @@ rules:
     asvs:
     - V2.10
     - V6.4
+    asvs5:
+    - V13.3
   pattern: '-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----'
   context_deny: []
   remediation:
@@ -85,6 +89,9 @@ rules:
     asvs:
     - V2.10
     - V14.3
+    asvs5:
+    - V13.3
+    - V7.2
   pattern: \beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b
   context_deny:
   - example
@@ -120,6 +127,8 @@ rules:
     - A07:2025
     asvs:
     - V14.3
+    asvs5:
+    - V13.3
   pattern: (?i)(?:api[_-]?key|secret|token|access[_-]?key)\s*[:=]\s*["\x27]([A-Za-z0-9_\-]{16,128})["\x27]
   context_deny:
   - process.env
@@ -157,6 +166,8 @@ rules:
     - A02:2025
     asvs:
     - V14.3
+    asvs5:
+    - V13.3
   pattern: '["\x27]([A-Za-z0-9+/_=-]{20,120})["\x27]'
   entropy_threshold: 3.5
   context_deny:
@@ -194,6 +205,9 @@ rules:
     - A01:2025
     asvs:
     - V8.3
+    asvs5:
+    - V14.3
+    - V13.4
   pattern: \b(?:1[3-9]\d{9}|\d{17}[\dXx]|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b
   context_deny:
   - example.com
@@ -228,6 +242,8 @@ rules:
     - A05:2025
     asvs:
     - V5.2
+    asvs5:
+    - V1.2
   pattern: (?:^|[^\w$.])eval\s*\(
   context_deny: []
   remediation:
@@ -258,6 +274,8 @@ rules:
     - A05:2025
     asvs:
     - V5.2
+    asvs5:
+    - V1.2
   pattern: new\s+Function\s*\(
   context_deny:
   - template
@@ -290,6 +308,9 @@ rules:
     - A05:2025
     asvs:
     - V5.3
+    asvs5:
+    - V3.2
+    - V1.3
   pattern: \.innerHTML\s*(?:\+=|=)
   context_deny:
   - DOMPurify.sanitize
@@ -322,6 +343,9 @@ rules:
     - A05:2025
     asvs:
     - V5.3
+    asvs5:
+    - V3.2
+    - V1.3
   pattern: \bv-html\s*=
   context_deny:
   - DOMPurify.sanitize
@@ -354,6 +378,9 @@ rules:
     - A05:2025
     asvs:
     - V5.3
+    asvs5:
+    - V3.2
+    - V1.3
   pattern: dangerouslySetInnerHTML
   context_deny:
   - DOMPurify.sanitize
@@ -386,6 +413,9 @@ rules:
     - A08:2025
     asvs:
     - V5.3
+    asvs5:
+    - V15.3
+    - V1.3
   mapping_note: CWE-1321 未列入 OWASP Top 10 2025 官方映射清单；A08:2025 为按数据完整性语义的派生归类，仅供排序参考。
   pattern: (?:\[\s*["\x27]__proto__["\x27]\s*\]|__proto__|\.constructor\.prototype)\s*(?:\[[^\]]+\])?\s*(?:\+=|=)|(?:Object\.assign|_\.merge)\s*\(\s*\{\s*\},
   context_deny: []
@@ -418,6 +448,9 @@ rules:
     - A05:2025
     asvs:
     - V5.3
+    asvs5:
+    - V3.2
+    - V1.3
   pattern: document\.write(?:ln)?\s*\(
   context_deny: []
   remediation:
@@ -449,6 +482,8 @@ rules:
     - A07:2025
     asvs:
     - V4.2
+    asvs5:
+    - V3.5
   pattern: addEventListener\s*\(\s*["\x27]message["\x27]
   context_deny:
   - event.origin
@@ -484,6 +519,8 @@ rules:
     - A07:2025
     asvs:
     - V4.2
+    asvs5:
+    - V3.5
   pattern: postMessage\s*\([^;]{0,200},\s*["\x27]\*["\x27]\s*\)
   context_deny: []
   remediation:
@@ -516,6 +553,9 @@ rules:
     asvs:
     - V1.4
     - V4.1
+    asvs5:
+    - V8.2
+    - V13.4
   pattern: '["\x27](/[A-Za-z0-9_./-]*(?:admin|internal|debug|actuator)[A-Za-z0-9_./-]*)["\x27]'
   context_deny:
   - public
@@ -550,6 +590,9 @@ rules:
     - A01:2025
     asvs:
     - V14.2
+    asvs5:
+    - V8.2
+    - V13.4
   pattern: path\s*:\s*["\x27][^"\x27]*(?:admin|internal|debug)[^"\x27]*["\x27]
   context_deny: []
   remediation:
@@ -580,6 +623,8 @@ rules:
     - A01:2025
     asvs:
     - V14.3
+    asvs5:
+    - V13.4
   pattern: (?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|/(?:home|Users)/[A-Za-z0-9_.-]+/)
   context_deny: []
   remediation:
@@ -611,6 +656,8 @@ rules:
     - A03:2025
     asvs:
     - V14.2
+    asvs5:
+    - V15.2
   pattern: ''
   context_deny: []
   remediation:
@@ -642,6 +689,8 @@ rules:
     - A01:2025
     asvs:
     - V14.2.2
+    asvs5:
+    - V13.4
   pattern: sourceMappingURL\s*=\s*[^\s]+
   context_deny:
   - .map#
@@ -674,6 +723,8 @@ rules:
     - A02:2025
     asvs:
     - V14.2
+    asvs5:
+    - V13.4
   pattern: devServer\s*:\s*\{[^}]*(?:host\s*:\s*["\x27]0\.0\.0\.0|allowedHosts\s*:\s*true)
   context_deny: []
   remediation:
@@ -704,6 +755,8 @@ rules:
     - A02:2025
     asvs:
     - V14.2
+    asvs5:
+    - V3.5
   pattern: Access-Control-Allow-Origin\s*[:=]\s*["\x27]?\*
   context_deny: []
   remediation:

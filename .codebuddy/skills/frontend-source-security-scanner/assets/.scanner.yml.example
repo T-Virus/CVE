@@ -25,9 +25,10 @@ report:
   failOn: high
   lang: zh-CN
 sbom:
-  format: cyclonedx-1.5
+  format: cyclonedx-1.6
 engine:
   requireRust: false
+  rust: false        # --rust 启用已构建的 Rust/pyO3 tree-sitter 路径；缺失时自动回退
   ast: true
   treeSitter: false  # --tree-sitter 可临时启用 vendored tree-sitter grammar 路径
 risk:

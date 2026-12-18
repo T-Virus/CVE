@@ -1,10 +1,10 @@
 # 前端源码安全扫描报告
 
 - 扫描目标：`tests/fixtures/vulnerable-legacy`
-- 扫描 ID：`561a9aef-f06b-4996-9bcf-5bef80027a6a`
-- 时间：2026-12-18T12:49:12.245187+00:00 → 2026-12-18T12:49:12.437214+00:00（192 ms）
-- 引擎：`tree-sitter`
-- 规则库：4.0.0（6b361f937640）
+- 扫描 ID：`d7f775a3-9bce-4531-b634-a5bdfe1c7938`
+- 时间：2026-12-18T14:48:33.519567+00:00 → 2026-12-18T14:48:33.706921+00:00（187 ms）
+- 引擎：`rust`
+- 规则库：4.0.0（1970d7ecb063）
 - 还原质量：平均 1.0 / 最低 1.0
 - 文件 5 个，依赖 2 个，命中 22 条，抑制 0 条
 
@@ -889,7 +889,7 @@ devServer: { host: "127.0.0.1" }
 
 ## 降级与提示
 
-- Rust/pyO3 扩展不可用；AST 类规则使用 vendored tree-sitter JavaScript grammar 路径，差分见 `python -m scanner diff --tree-sitter`
+- Rust/pyO3 扩展已启用（tree-sitter JavaScript grammar，tree-sitter-javascript 0.25）；差分见 `python -m scanner diff --rust --tree-sitter`
 - 未配置 --fail-on / report.failOn：本次只生成报告，不按严重度阻断（退出码 0）
 - 部分高危 finding 因离线复核未达到 `confirmed + confidence>=0.85`，已降为 note 且不参与 `--fail-on` 卡点；可用在线/插件 reviewer 复核后再阻断。
 - CWE-1321 未列入 OWASP Top 10 2025 官方映射清单；A08:2025 为按数据完整性语义的派生归类，仅供排序参考。
@@ -898,5 +898,5 @@ devServer: { host: "127.0.0.1" }
 ## 能力边界与残余风险
 
 - 主能力：SAST / SCA（依赖 CVE）/ Secret 检测；部分覆盖前端构建配置；不覆盖 DAST、IAST、服务端越权与许可证合规。
-- 默认引擎为 Python 结构化 AST，与降级路径差分一致；Rust/tree-sitter 交叉语言差分未执行（G5 受限）。AI 复核已建立标注评测集，量化指标以 `python -m scanner eval` 输出为准（G7）。
+- Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。AI 复核已建立标注评测集，量化指标以 `python -m scanner eval` 输出为准（G7）。
 - 强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。

@@ -12,7 +12,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from .ast import structural_matches, tree_sitter_matches
+from .ast import RUST_AVAILABLE, rust_matches, structural_matches, tree_sitter_matches
 from .cvss4 import score_vector
 from .models import Dependency, Finding, ScanContext, SourceFile
 from .plugins import CveSource, Detector, register
@@ -220,6 +220,15 @@ class TreeSitterDangerousApiDetector(DangerousApiDetector):
 
     def scan(self, ctx: ScanContext) -> List[Finding]:
         return self._scan(ctx, tree_sitter_matches)
+
+
+class RustDangerousApiDetector(DangerousApiDetector):
+    """Dangerous API detection backed by the native tree-sitter extension."""
+
+    id = "dangerous-api-rust"
+
+    def scan(self, ctx: ScanContext) -> List[Finding]:
+        return self._scan(ctx, rust_matches)
 
 
 class EndpointDetector(RuleDetector):
@@ -654,8 +663,15 @@ def default_detectors(
     cve_source: Optional[CveSource] = None,
     config: Optional[Dict[str, Any]] = None,
 ) -> List[Detector]:
-    use_tree_sitter = bool((config or {}).get("engine", {}).get("treeSitter", False))
-    api_detector = TreeSitterDangerousApiDetector(rules, config) if use_tree_sitter else DangerousApiDetector(rules, config)
+    engine = (config or {}).get("engine", {}) or {}
+    use_rust = bool(engine.get("rust", False)) and RUST_AVAILABLE
+    use_tree_sitter = bool(engine.get("treeSitter", False))
+    if use_rust:
+        api_detector = RustDangerousApiDetector(rules, config)
+    elif use_tree_sitter:
+        api_detector = TreeSitterDangerousApiDetector(rules, config)
+    else:
+        api_detector = DangerousApiDetector(rules, config)
     return [
         SecretsDetector(rules, config),
         api_detector,
@@ -666,7 +682,7 @@ def default_detectors(
 
 for _detector in (
     SecretsDetector, DangerousApiDetector, TreeSitterDangerousApiDetector,
-    EndpointDetector, DepsDetector,
+    RustDangerousApiDetector, EndpointDetector, DepsDetector,
 ):
     register("detector", _detector.id, _detector, builtin=True)
 register("cve", "offline", OfflineCveSource, builtin=True)

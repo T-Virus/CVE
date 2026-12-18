@@ -9,10 +9,11 @@ from typing import Any, Dict, List, Optional
 
 STANDARD_VERSIONS = {
     "asvs": "4.0.3",
+    "asvs5": "5.0.0",
     "owasp_top10": "2025",
-    "cwe": "4.x (2024)",
+    "cwe": "5.1",
     "sarif": "2.1.0",
-    "cyclonedx": "1.5",
+    "cyclonedx": "1.6",
     "samm": "2.0",
     "ssdf": "SP 800-218",
     "ai_rmf": "1.0",
@@ -95,10 +96,43 @@ ASVS_FILES = {
     "V14": "0x22-V14-Config.md",
 }
 
+# ASVS 5.0.0 restructured 14 chapters into 17 and renumbered every requirement.
+# Legacy Vx.y IDs are preserved for backward compatibility; asvs5 IDs use the
+# current chapter numbering and link to the pinned v5.0.0 release.
+ASVS5_BASE_URL = "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/"
+ASVS5_FILES = {
+    "V1": "0x10-V1-Encoding-and-Sanitization.md",
+    "V2": "0x11-V2-Validation-and-Business-Logic.md",
+    "V3": "0x12-V3-Web-Frontend-Security.md",
+    "V4": "0x13-V4-API-and-Web-Service.md",
+    "V5": "0x14-V5-File-Handling.md",
+    "V6": "0x15-V6-Authentication.md",
+    "V7": "0x16-V7-Session-Management.md",
+    "V8": "0x17-V8-Authorization.md",
+    "V9": "0x18-V9-Self-contained-Tokens.md",
+    "V10": "0x19-V10-OAuth-and-OIDC.md",
+    "V11": "0x20-V11-Cryptography.md",
+    "V12": "0x21-V12-Secure-Communication.md",
+    "V13": "0x22-V13-Configuration.md",
+    "V14": "0x23-V14-Data-Protection.md",
+    "V15": "0x24-V15-Secure-Coding-and-Architecture.md",
+    "V16": "0x25-V16-Security-Logging-and-Error-Handling.md",
+    "V17": "0x26-V17-WebRTC.md",
+}
+
+
+def _chapter(control: str) -> str:
+    return "V" + str(control).lstrip("V").split(".")[0]
+
 
 def asvs_url(control: str) -> str:
-    chapter = "V" + str(control).lstrip("V").split(".")[0]
+    chapter = _chapter(control)
     return ASVS_BASE_URL + ASVS_FILES.get(chapter, "0x03-Using-ASVS.md")
+
+
+def asvs5_url(control: str) -> str:
+    chapter = _chapter(control)
+    return ASVS5_BASE_URL + ASVS5_FILES.get(chapter, "0x02-Preface.md")
 
 
 def severity_to_level(severity: str) -> str:
@@ -127,9 +161,9 @@ def confidence_of(rule_strength: float, severity: str, verdict: str) -> float:
 
 
 def validate_standards(mapping: Dict[str, Any]) -> List[str]:
-    """Return missing standard keys. Every rule needs all three families."""
+    """Return missing standard keys. Every rule needs CWE, OWASP and both ASVS views."""
     missing: List[str] = []
-    for key in ("cwe", "owasp2025", "asvs"):
+    for key in ("cwe", "owasp2025", "asvs", "asvs5"):
         values = mapping.get(key) or []
         if not isinstance(values, list) or not values:
             missing.append(key)
@@ -138,7 +172,7 @@ def validate_standards(mapping: Dict[str, Any]) -> List[str]:
 
 def standard_tags(mapping: Dict[str, Any]) -> List[str]:
     tags: List[str] = []
-    for key in ("cwe", "owasp2025", "asvs"):
+    for key in ("cwe", "owasp2025", "asvs", "asvs5"):
         tags.extend(f"{key.upper()}:{value}" for value in (mapping.get(key) or []))
     return tags
 
@@ -159,4 +193,12 @@ def sarif_taxa(mapping: Dict[str, Any]) -> List[Dict[str, str]]:
         )
     for asvs in mapping.get("asvs", []):
         taxa.append({"id": asvs, "name": asvs, "helpUri": asvs_url(asvs)})
+    for asvs5 in mapping.get("asvs5", []):
+        taxa.append(
+            {
+                "id": f"ASVS5:{asvs5}",
+                "name": f"ASVS 5.0.0 {asvs5}",
+                "helpUri": asvs5_url(asvs5),
+            }
+        )
     return taxa

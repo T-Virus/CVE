@@ -14,11 +14,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import __version__
-from .ast import TREE_SITTER_AVAILABLE, structural_matches, tree_sitter_matches
+from .ast import (
+    RUST_AVAILABLE, TREE_SITTER_AVAILABLE, rust_metadata, structural_matches, tree_sitter_matches,
+)
 from .audit import build_events, write_audit
 from .config import load_config
 from .detectors import (
-    DangerousApiDetector, OsvCveSource, TreeSitterDangerousApiDetector, default_detectors,
+    DangerousApiDetector, OsvCveSource, RustDangerousApiDetector,
+    TreeSitterDangerousApiDetector, default_detectors,
 )
 from .disposition import apply_all, create_baseline
 from .eval import evaluate, evaluate_dataset, write_eval
@@ -81,8 +84,8 @@ def build_parser() -> Parser:
     scan.add_argument("--vex", help="VEX/CSAF statement JSON")
     scan.add_argument("--baseline", help="accepted-risk baseline JSON")
     scan.add_argument(
-        "--sbom", choices=["cyclonedx", "cyclonedx-1.5", "saasbom"],
-        help="also emit CycloneDX SBOM or SaaSBOM",
+        "--sbom", choices=["cyclonedx", "cyclonedx-1.6", "cyclonedx-1.5", "saasbom"],
+        help="also emit CycloneDX 1.6 SBOM or SaaSBOM (cyclonedx-1.5 is a legacy alias)",
     )
     scan.add_argument("--online-cve", action="store_true", help="query OSV in addition to the offline CVE DB")
     scan.add_argument("--config", help="path to .scanner.yml")
@@ -91,6 +94,7 @@ def build_parser() -> Parser:
     scan.add_argument("--depth", type=int, help="URL crawl depth")
     scan.add_argument("--max-file-size", type=int, help="skip files larger than this many bytes")
     scan.add_argument("--tree-sitter", action="store_true", help="use tree-sitter grammar for AST-class detectors")
+    scan.add_argument("--rust", action="store_true", help="use the Rust/pyO3 tree-sitter extension when available")
     redact = scan.add_mutually_exclusive_group()
     redact.add_argument("--redact", dest="redact", action="store_true", default=None)
     redact.add_argument("--no-redact", dest="redact", action="store_false")
@@ -118,6 +122,7 @@ def build_parser() -> Parser:
     diff.add_argument("target")
     diff.add_argument("--config", help="path to .scanner.yml")
     diff.add_argument("--tree-sitter", action="store_true", help="also compare the tree-sitter grammar path")
+    diff.add_argument("--rust", action="store_true", help="also compare the Rust/pyO3 extension path")
 
     evaluation = sub.add_parser("eval", help="run the labeled G7 evaluation set")
     evaluation.add_argument("--out", help="write metrics JSON to this path")
@@ -224,6 +229,8 @@ def _cli_overrides(args: argparse.Namespace) -> Dict[str, Any]:
         overrides.setdefault("scan", {})["maxFileSizeBytes"] = args.max_file_size
     if getattr(args, "tree_sitter", False):
         overrides.setdefault("engine", {})["treeSitter"] = True
+    if getattr(args, "rust", False):
+        overrides.setdefault("engine", {})["rust"] = True
     return overrides
 
 
@@ -231,8 +238,14 @@ def _run_scan(args: argparse.Namespace) -> int:
     started = _utc_now()
     try:
         config = load_config(args.config, _cli_overrides(args))
-        if config.get("engine", {}).get("requireRust"):
-            print("Rust engine required but not available; allow degradation in configuration", file=sys.stderr)
+        engine_config = config.setdefault("engine", {})
+        require_rust = bool(engine_config.get("requireRust"))
+        if require_rust and not RUST_AVAILABLE:
+            print(
+                "Rust engine required but not available; build it with `python rust_ext/build.py` "
+                "or allow degradation in configuration",
+                file=sys.stderr,
+            )
             return 4
         if config.get("scan", {}).get("verifyRules"):
             ok, errors = verify_rules()
@@ -242,15 +255,24 @@ def _run_scan(args: argparse.Namespace) -> int:
                 return 2
         rules = load_rules()
         manifest = build_manifest()
-        use_ast = bool(config.get("engine", {}).get("ast", True))
-        use_tree_sitter = bool(config.get("engine", {}).get("treeSitter", False))
+        use_ast = bool(engine_config.get("ast", True))
+        use_rust = require_rust or bool(engine_config.get("rust", False))
+        use_tree_sitter = bool(engine_config.get("treeSitter", False))
+        fallback_notes: List[str] = []
+        if use_rust and not RUST_AVAILABLE:
+            fallback_notes.append("Rust/pyO3 扩展不可用，已降级到 Python 路径")
+            use_rust = False
         if use_tree_sitter and not TREE_SITTER_AVAILABLE:
-            ctx_note = "tree-sitter 依赖不可用，已回退到 Python 结构化 AST 路径"
+            fallback_notes.append("tree-sitter 依赖不可用，已回退到 Python 结构化 AST 路径")
             use_tree_sitter = False
-            config.setdefault("engine", {})["treeSitter"] = False
-        else:
-            ctx_note = ""
-        engine_name = "tree-sitter" if use_tree_sitter else ("python-ast" if use_ast else "python-degraded")
+        engine_config["rust"] = use_rust
+        engine_config["treeSitter"] = use_tree_sitter
+        engine_name = (
+            "rust" if use_rust
+            else "tree-sitter" if use_tree_sitter
+            else "python-ast" if use_ast
+            else "python-degraded"
+        )
         ctx = ScanContext(
             target=args.target,
             root=str(Path(args.target).resolve()) if not args.target.startswith("http") else args.target,
@@ -259,16 +281,23 @@ def _run_scan(args: argparse.Namespace) -> int:
             scan_id=str(uuid.uuid4()),
             started_at=started.isoformat(),
         )
-        if ctx_note:
-            ctx.notes.append(ctx_note)
+        for note in fallback_notes:
+            ctx.notes.append(note)
+        if use_rust:
+            meta = rust_metadata()
+            ctx.notes.append(
+                "Rust/pyO3 扩展已启用（tree-sitter JavaScript grammar"
+                + (f"，{meta.get('grammar')}" if meta.get("grammar") else "")
+                + "）；差分见 `python -m scanner diff --rust --tree-sitter`"
+            )
         elif use_tree_sitter:
             ctx.notes.append(
-                "Rust/pyO3 扩展不可用；AST 类规则使用 vendored tree-sitter JavaScript grammar 路径，"
+                "AST 类规则使用 vendored tree-sitter JavaScript grammar 路径，"
                 "差分见 `python -m scanner diff --tree-sitter`"
             )
         elif use_ast:
             ctx.notes.append(
-                "Rust/tree-sitter 扩展不可用，已启用 Python 结构化 AST 路径；"
+                "Rust/tree-sitter 扩展未启用，已启用 Python 结构化 AST 路径；"
                 "与降级正则路径的差分见 `python -m scanner diff`"
             )
         if not config.get("report", {}).get("failOn"):
@@ -355,9 +384,12 @@ def _run_scan(args: argparse.Namespace) -> int:
     formats = list(config.get("report", {}).get("format") or ["sarif"])
     sbom_format = "saasbom" if args.sbom == "saasbom" else "cyclonedx"
     if args.sbom:
-        config.setdefault("sbom", {})["format"] = (
-            args.sbom if args.sbom == "saasbom" else "cyclonedx-1.5"
-        )
+        if args.sbom == "saasbom":
+            config.setdefault("sbom", {})["format"] = "saasbom"
+        else:
+            config.setdefault("sbom", {})["format"] = "cyclonedx-1.6"
+            if args.sbom == "cyclonedx-1.5":
+                ctx.notes.append("cyclonedx-1.5 为兼容别名，已映射为 CycloneDX 1.6（ECMA-424）。")
         if sbom_format not in formats:
             formats.append(sbom_format)
     audit_cfg = config.get("audit") or {}
@@ -472,6 +504,11 @@ def _run_diff(args: argparse.Namespace) -> int:
             print("tree-sitter differential unavailable: vendored tree_sitter dependencies are missing", file=sys.stderr)
             return 2
         paths["tree-sitter"] = TreeSitterDangerousApiDetector(rules, config).scan(ctx)
+    if args.rust:
+        if not RUST_AVAILABLE:
+            print("Rust differential unavailable: build the extension with `python rust_ext/build.py`", file=sys.stderr)
+            return 2
+        paths["rust"] = RustDangerousApiDetector(rules, config).scan(ctx)
 
     keys = {name: {finding.identity() for finding in findings} for name, findings in paths.items()}
     baseline = keys["python-ast"]

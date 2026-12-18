@@ -24,6 +24,7 @@
     "cwe": ["CWE-798"],
     "owasp2025": ["A07:2025"],
     "asvs": ["V2.10", "V6.4"],
+    "asvs5": ["V13.3"],
     "cvss": 9.1,
     "cvssVersion": "3.1",
     "epss": 0.004,
@@ -37,7 +38,7 @@
 }
 ```
 
-必填：`ruleId` / `level` / `location` / `properties.{cwe,owasp2025,asvs,confidence}`。`experimental`、`deprecated` 与可判定性 C 的规则只出 note，不得返回 `level=error` 或参与阻断；`severity` 非法在 `load_rules()` 直接报错。行内抑制仅识别 `// scanner-ignore[CWE-xxx] 理由`，窗口为命中行及前 3 行；复核层不再用 `scanner-ignore` 或宽泛子串直接判误报。VEX：`not_affected` 降 note 且不卡点；`fixed` 关闭；`under_investigation` 重算 `confidence`，保持原级别/阻断状态并置 `aiVerdict=suspected`；`affected` 保持。AI 复核只改判定、置信度、报告级别与阻断状态，AI 数值置信度参与 `0.4/0.3/0.3` 公式，但不改命中事实与规则严重度。
+必填：`ruleId` / `level` / `location` / `properties.{cwe,owasp2025,asvs,asvs5,confidence}`。`experimental`、`deprecated` 与可判定性 C 的规则只出 note，不得返回 `level=error` 或参与阻断；`severity` 非法在 `load_rules()` 直接报错。行内抑制仅识别 `// scanner-ignore[CWE-xxx] 理由`，窗口为命中行及前 3 行；复核层不再用 `scanner-ignore` 或宽泛子串直接判误报。VEX：`not_affected` 降 note 且不卡点；`fixed` 关闭；`under_investigation` 重算 `confidence`，保持原级别/阻断状态并置 `aiVerdict=suspected`；`affected` 保持。AI 复核只改判定、置信度、报告级别与阻断状态，AI 数值置信度参与 `0.4/0.3/0.3` 公式，但不改命中事实与规则严重度。
 
 ## 退出码
 
@@ -47,11 +48,11 @@
 | 1 | 存在达到阈值的 finding | 失败（真漏洞） |
 | 2 | 扫描异常（配置错误 / 输入不可读 / 报告写出失败） | 失败（需排查） |
 | 3 | 参数错误 | 失败（修命令） |
-| 4 | 依赖缺失（Rust 扩展不可用且未允许降级） | 失败（装依赖或允许降级） |
+| 4 | 依赖缺失（`engine.requireRust: true` 但 Rust 扩展未构建） | 失败（`python rust_ext/build.py` 或允许降级） |
 
 ## 配置契约（`.scanner.yml`）
 
-优先级：CLI > 环境变量（`SCANNER_*`）> `.scanner.yml` > 内置默认，保持不变。在线复核端点用 `SCANNER_LLM_URL`，模型版本锁定用 `SCANNER_AI_MODEL`；第三方插件签名密钥用 `SCANNER_PLUGIN_KEY`；`report.failOn: null`（默认）表示不阻断。`baseline` 与 `vex` 默认 `null`（不启用），可由配置文件、环境变量 `SCANNER_BASELINE`/`SCANNER_VEX` 或 CLI 覆盖。
+`engine.rust: true`（或 `--rust`）优先使用 Rust/pyO3 tree-sitter 匹配器；扩展缺失时回退 `treeSitter`/`ast`/正则路径，`engine.requireRust: true` 则直接返回退出码 4。优先级：CLI > 环境变量（`SCANNER_*`）> `.scanner.yml` > 内置默认，保持不变。在线复核端点用 `SCANNER_LLM_URL`，模型版本锁定用 `SCANNER_AI_MODEL`；第三方插件签名密钥用 `SCANNER_PLUGIN_KEY`；`report.failOn: null`（默认）表示不阻断。`baseline` 与 `vex` 默认 `null`（不启用），可由配置文件、环境变量 `SCANNER_BASELINE`/`SCANNER_VEX` 或 CLI 覆盖。
 
 ```yaml
 version: 1
@@ -64,8 +65,8 @@ detectors:                  # enabled 按 config_key 生效：secrets / dangerou
   deps: { enabled: true, transitive: true, cvePlugin: null }
 review: { ai: { mode: offline, plugin: null }, confidenceThreshold: 0.5, redact: true }
 report: { format: [sarif, markdown], failOn: high, lang: zh-CN }
-sbom: { format: cyclonedx-1.5 }
-engine: { requireRust: false }
+sbom: { format: cyclonedx-1.6 }
+engine: { requireRust: false, rust: false, ast: true, treeSitter: false }
 risk:
   exposure: null            # 数值或按 category 覆盖；null 表示源码 1.0 / 依赖 0.3
   sla: { critical: 24h, high: 72h, medium: 14d, low: next-iteration }
@@ -77,7 +78,7 @@ baseline: null              # 默认不启用；可填 .scanner-baseline.json
 vex: null                   # 默认不启用；可填 vex.json
 ```
 
-`--sbom saasbom` 输出 `saasbom.cdx.json`（CycloneDX services）；`--lang en-US|zh-CN` 遵循 BCP-47，`en-US` 只本地化规则正文，`ruleId` 与 CWE/OWASP/ASVS 编号不翻译。`scanner feedback --false-positive <id> --context <token>` 生成 `context_deny` 候选 YAML，需人工确认后合入规则库。
+`--sbom saasbom` 输出 `saasbom.cdx.json`（CycloneDX 1.6 services）；`cyclonedx-1.5` 为兼容别名，输出仍为 1.6 并在 `scan.notes` 标注。Finding 的 `standards` 同时包含 `asvs`（4.0.3）与 `asvs5`（5.0.0），SARIF taxa 分别使用 `Vx.y` / `ASVS5:Vx.y` ID。`--lang en-US|zh-CN` 遵循 BCP-47，`en-US` 只本地化规则正文，`ruleId` 与 CWE/OWASP/ASVS 编号不翻译。`scanner feedback --false-positive <id> --context <token>` 生成 `context_deny` 候选 YAML，需人工确认后合入规则库。
 
 ## 依赖与 CVE 数据
 

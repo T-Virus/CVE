@@ -1,0 +1,15 @@
+[package]
+name = "scanner_rust_ext"
+version = "0.1.0"
+edition = "2021"
+description = "Optional Rust/pyO3 acceleration for the frontend security scanner"
+
+[lib]
+name = "scanner_rust_ext"
+crate-type = ["cdylib"]
+
+[dependencies]
+aho-corasick = "1.1"
+pyo3 = { version = "0.24", features = ["extension-module"] }
+tree-sitter = "0.25"
+tree-sitter-javascript = "0.25"

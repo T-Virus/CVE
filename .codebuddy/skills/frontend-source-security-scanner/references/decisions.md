@@ -23,7 +23,7 @@
 | i18n 文案来源 | 早期只说 `--lang` 遵循 BCP-47，未说明英文文案来自哪里 | `en-US` 规则正文来自 `rules.yaml` 顶层 `i18n: { <rule-id>: { name, message, remediation, sarifEx } }`，报告层覆盖对应字段；`zh-CN` 保持原值；`ruleId` 与标准编号不翻译 |
 | `skippedFiles` 字段 | 早期只在 `scan.stats` 中标注 | 报告 JSON 顶层 `stats.skippedFiles` 与 `scan.stats.skippedFiles` 同时存在且内容一致 |
 | 配置 `baseline` / `vex` | 示例曾写死路径，契约未说明默认 | 两者默认 `null`（不启用）；配置优先级 `CLI > 环境变量 > .scanner.yml > 默认` 不变 |
-| AST 差分测试 | §8.5 / D.6 / §15 要求 Rust tree-sitter 与 Python 差分一致 | 默认主路径为 `python-ast`；`python -m scanner diff --tree-sitter` 对 Python AST、vendored tree-sitter JavaScript grammar 与降级正则三路比对一致；`--tree-sitter` 模式 SARIF `properties.gateStatus.G5=passed`。Rust/pyO3 扩展未构建，不宣称 Rust 绑定已验收 |
+| AST 差分测试 | §8.5 / D.6 / §15 要求 Rust tree-sitter 与 Python 差分一致 | 默认主路径为 `python-ast`；扩展构建后 `python -m scanner diff --rust --tree-sitter` 对 Rust/pyO3 tree-sitter、Python AST、vendored tree-sitter JavaScript grammar 与降级正则四路比对一致；`--rust`/`--tree-sitter` 模式 SARIF `properties.gateStatus.G5=passed`。扩展缺失时自动回退，`requireRust: true` 时退出码 4 |
 | 误报率 / 漏报率 / 准确率阈值 | §15–§16 给出 <15% / <10% / ≥85%，要求标注评测集 | `python -m scanner eval` 对 86 例开发/回归 fixtures + 12 例独立构造样例达标（0%/0%/100%），`eval.json` 分列 `independentSet`；数据集非独立人工标注集，支持 `--dataset` 接入外部标注集 |
 | 离线复核与 CI 卡点 | §10.2 要求 `≥0.85 + confirmed` 才卡点；CI 模板示例使用 `--fail-on high` | 离线启发式下 B 类规则通常为 `suspected`，不参与阻断且报告级别降为 `note`；需在线/插件 reviewer 确认后才可能阻断。`--fail-on` 只对可阻断 finding 生效 |
 | SourceMap 还原源 | §6 要求还原后源码进入检测层，但早期实现跳过危险 API 检测 | `sourcesContent` 还原源与明文源码走同一检测流水线，含危险 API、密钥与接口线索检测 |
@@ -31,4 +31,4 @@
 | SBOM 哈希 | §5.3 / SLSA 溯源要求哈希可信 | lockfile SRI 必须能通过算法与长度校验才写入 CycloneDX `hashes`；`fake` 等占位值标为 `invalid-or-placeholder` 且不输出为 SHA 哈希 |
 | `remediation` 结构 | §12.4 / F.5 要求五段式，早期规则为字符串 | 规则库升级为对象，代码兼容旧字符串；SARIF `properties.sarifEx` 与 Markdown 五段渲染 |
 | SaaS 多租户 / OTel | §20 / §21 要求租户隔离、OTel 追踪 | CLI 形态默认源码不出机器；未实现 SaaS 租户隔离与 OTel，仅提供 SaaSBOM 与审计 JSONL |
-| 性能预算 | §17 写 10MB 混淆 JS <5s（Rust 路径），G10 写 10MB <30s（Python） | Rust 路径未实现，5s 目标不可验证；当前以 G10 的 10MB <30s（Python）为验收口径，Rust 5s 目标保留为未来门槛 |
+| 性能预算 | §17 写 10MB 混淆 JS <5s（Rust 路径），G10 写 10MB <30s（Python） | Rust/pyO3 路径已实现（tree-sitter + Aho-Corasick 预筛 + 熵）；9.61MB 样本跑完 9 条 AST 规则实测 1.675s（<5s）。Python 路径仍按 G10 的 10MB <30s 单独验收，不因 Rust 达标而外推 |

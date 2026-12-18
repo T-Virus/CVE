@@ -1,10 +1,21 @@
 {
+  "$schema": "https://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
-  "specVersion": "1.5",
-  "serialNumber": "urn:uuid:b23378ee-1ae9-537f-8858-e812a70ea69d",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:a144bb80-4410-59fe-ae0d-7380ffc6abf0",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-18T12:49:12.437214+00:00",
+    "timestamp": "2026-12-18T14:48:33.706921+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "scanner-cli",
+          "name": "frontend-source-security-scanner",
+          "version": "4.0.0"
+        }
+      ]
+    },
     "component": {
       "type": "application",
       "bom-ref": "scanner",
@@ -22,7 +33,7 @@
       "properties": [
         {
           "name": "scanner:engine",
-          "value": "tree-sitter"
+          "value": "rust"
         }
       ]
     },
@@ -30,10 +41,10 @@
       "bom-ref": "rules-library",
       "name": "scanner-rules",
       "version": "4.0.0",
-      "hashes": [
+      "properties": [
         {
-          "alg": "SHA-256",
-          "content": "6b361f93764042bb80032ef5f31bf5ade67c82a5770c9f649291a64bc7772b7e"
+          "name": "scanner:rulesHash",
+          "value": "1970d7ecb06333aedb53c2bf6a6c1d8c276e42dc9c9d8a5973160a372216be31"
         }
       ]
     },

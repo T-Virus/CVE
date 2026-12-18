@@ -3,7 +3,9 @@
 The default path is a deterministic Python token/AST-equivalent matcher, the
 original regex path remains available as the degraded fallback, and an
 optional tree-sitter grammar path provides cross-language syntax differential
-when the vendored ``tree_sitter`` dependencies are installed.
+when the vendored ``tree_sitter`` dependencies are installed. An optional
+Rust/pyO3 extension runs the same grammar-backed matcher natively; the Python
+paths remain fully functional when it is not built.
 """
 
 from __future__ import annotations
@@ -12,13 +14,16 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from .recover import _js_segments
 
-_VENDOR = Path(__file__).resolve().parents[1] / "vendor"
-if _VENDOR.exists() and str(_VENDOR) not in sys.path:
-    sys.path.insert(0, str(_VENDOR))
+_SKILL_ROOT = Path(__file__).resolve().parents[1]
+_VENDOR = _SKILL_ROOT / "vendor"
+_RUST_EXT_DIR = _SKILL_ROOT / "rust_ext"
+for _optional_dir in (_VENDOR, _RUST_EXT_DIR):
+    if _optional_dir.exists() and str(_optional_dir) not in sys.path:
+        sys.path.insert(0, str(_optional_dir))
 
 try:
     import tree_sitter_javascript as _ts_js
@@ -29,6 +34,13 @@ except Exception:  # optional dependency
     _TS_PARSER = None
 
 TREE_SITTER_AVAILABLE = _TS_PARSER is not None
+
+try:
+    import scanner_rust_ext as _rust
+except Exception:  # optional native extension
+    _rust = None
+
+RUST_AVAILABLE = _rust is not None
 
 _TOKEN_RE = re.compile(
     r"[A-Za-z_$][\w$-]*|\d+(?:\.\d+)?|=>|===|!==|==|!=|<=|>=|\+=|-=|\*=|/=|&&|\|\||\.\.\.|\S"
@@ -286,3 +298,26 @@ def tree_sitter_matches(rule_id: str, text: str) -> Iterator[Tuple[int, str]]:
     walk(tree.root_node)
     for item in sorted(set(found)):
         yield item
+
+
+def rust_matches(rule_id: str, text: str) -> Iterator[Tuple[int, str]]:
+    """Yield (line, evidence) using the Rust/pyO3 tree-sitter extension."""
+    if _rust is None:
+        raise RuntimeError(
+            "Rust/pyO3 extension is unavailable; build it with "
+            "`python rust_ext/build.py` or allow Python fallback"
+        )
+    for item in _rust.ast_matches(rule_id, text):
+        yield int(item[0]), str(item[1])
+
+
+def rust_entropy(value: str) -> float:
+    """Shannon entropy from the native extension (Python fallback in callers)."""
+    if _rust is None:
+        raise RuntimeError("Rust/pyO3 extension is unavailable")
+    return float(_rust.entropy(value))
+
+
+def rust_metadata() -> Dict[str, str]:
+    """Build metadata reported in scan notes and G5 evidence."""
+    return dict(_rust.metadata()) if _rust is not None else {}

@@ -16,12 +16,14 @@
 python -m scanner scan tests/fixtures/vulnerable-legacy \
   --report sarif,markdown,json,cyclonedx \
   --sbom saasbom \
-  --tree-sitter \
+  --rust --tree-sitter \
   --out ../../../scan-report
-python -m scanner diff tests/fixtures/vulnerable-legacy --tree-sitter
+python -m scanner diff tests/fixtures/vulnerable-legacy --rust --tree-sitter
 python -m scanner eval --out ../../../scan-report/eval.json
 python -m scanner eval --dataset tests/fixtures/independent/cases.jsonl
 ```
+
+Rust/pyO3 扩展需先构建：`python rust_ext/build.py`（已缓存依赖可用 `--offline`）。未构建时 `--rust` 会回退到 Python 路径，`engine.requireRust: true` 则按退出码 4 报错。
 
 `audit.jsonl` 为追加写。若要保持“单次扫描证据”，重新生成前先清空该文件。
 
@@ -32,7 +34,7 @@ cd .codebuddy/skills/frontend-source-security-scanner
 python -m unittest discover -s tests
 python -m scanner rules --verify
 python -m scanner validate ../../../scan-report/results.sarif
-python -m scanner diff tests/fixtures/vulnerable-legacy --tree-sitter
+python -m scanner diff tests/fixtures/vulnerable-legacy --rust --tree-sitter
 python -m scanner eval
 ```
 
@@ -40,7 +42,7 @@ python -m scanner eval
 
 ## 已知限制
 
-- G5：已执行 Python AST / tree-sitter grammar / 降级正则三路差分；`--tree-sitter` 模式 SARIF 标记 `properties.gateStatus.G5=passed`。Rust/pyO3 扩展未构建，不宣称 Rust 绑定已验收。
+- G5：已执行 Rust/pyO3 tree-sitter / Python AST / tree-sitter grammar / 降级正则四路差分；`--rust` 与 `--tree-sitter` 模式 SARIF 标记 `properties.gateStatus.G5=passed`。Rust 扩展未构建时回退 Python 路径，不宣称原生路径已验收。
 - G7：`eval.json` 包含开发/回归 fixtures 与独立构造样例，但不是独立人工标注集；100% 指标不外推为真实场景准确率，可用 `eval --dataset` 接入外部标注集。
 - 离线复核下，未达到 `confirmed + confidence>=0.85` 的高危 finding 会降为 `note` 且不阻断；`--fail-on` 只对可阻断 finding 生效。
 - 示例 lockfile 的 integrity 为占位值，SBOM 中标记 `scanner:hashStatus=invalid-or-placeholder`，不作为完整性证据。

@@ -1,4 +1,4 @@
-"""SARIF 2.1.0 / Markdown / JSON / CycloneDX 1.5 reporters."""
+"""SARIF 2.1.0 / Markdown / JSON / CycloneDX 1.6 reporters."""
 
 from __future__ import annotations
 
@@ -66,8 +66,24 @@ _NOTE_PATTERNS = (
         r"CWE-1321 is not in the official OWASP Top 10 2025 mapped-CWE list; A08:2025 is a derived data-integrity classification for triage only.",
     ),
     (
-        re.compile(r"^Rust/tree-sitter 扩展不可用，已启用 Python 结构化 AST 路径；与降级正则路径的差分见 `python -m scanner diff`$"),
-        r"Rust/tree-sitter extension unavailable; Python structural AST path enabled; differential check: `python -m scanner diff`",
+        re.compile(r"^Rust/tree-sitter 扩展(?:不可用|未启用)，已启用 Python 结构化 AST 路径；与降级正则路径的差分见 `python -m scanner diff`$"),
+        r"Rust/tree-sitter extension not enabled; Python structural AST path enabled; differential check: `python -m scanner diff`",
+    ),
+    (
+        re.compile(r"^Rust/pyO3 扩展不可用，已降级到 Python 路径$"),
+        r"Rust/pyO3 extension unavailable; degraded to the Python path",
+    ),
+    (
+        re.compile(r"^tree-sitter 依赖不可用，已回退到 Python 结构化 AST 路径$"),
+        r"tree-sitter dependency unavailable; fell back to the Python structural AST path",
+    ),
+    (
+        re.compile(r"^Rust/pyO3 扩展已启用（tree-sitter JavaScript grammar.*）；差分见 `python -m scanner diff --rust --tree-sitter`$"),
+        r"Rust/pyO3 extension enabled (tree-sitter JavaScript grammar); differential check: `python -m scanner diff --rust --tree-sitter`",
+    ),
+    (
+        re.compile(r"^AST 类规则使用 vendored tree-sitter JavaScript grammar 路径，差分见 `python -m scanner diff --tree-sitter`$"),
+        r"AST-class rules use the vendored tree-sitter JavaScript grammar path; differential check: `python -m scanner diff --tree-sitter`",
     ),
     (
         re.compile(r"^部分高危 finding 因离线复核未达到 `confirmed \+ confidence>=0\.85`，已降为 note 且不参与 `--fail-on` 卡点；可用在线/插件 reviewer 复核后再阻断。$"),
@@ -263,12 +279,19 @@ class SarifReporter(Reporter):
                         "gateStatus": (
                             {
                                 "G5": "passed",
-                                "detail": "Python AST, tree-sitter grammar and degraded regex differential passed; Rust/pyO3 extension is not built.",
+                                "detail": (
+                                    "Rust/pyO3 tree-sitter extension, Python AST and degraded regex differential passed."
+                                    if report["scan"].get("engine") == "rust"
+                                    else "Python AST, tree-sitter grammar and degraded regex differential passed."
+                                ),
                             }
-                            if report["scan"].get("engine") == "tree-sitter"
+                            if report["scan"].get("engine") in ("rust", "tree-sitter")
                             else {
                                 "G5": "limited",
-                                "detail": "Python AST vs degraded regex differential passed; run with --tree-sitter and `python -m scanner diff --tree-sitter` for grammar differential.",
+                                "detail": (
+                                    "Python AST vs degraded regex differential passed; run with --rust/--tree-sitter "
+                                    "and `python -m scanner diff --rust --tree-sitter` for native/grammar differential."
+                                ),
                             }
                         ),
                         "saf-t": {
@@ -304,6 +327,7 @@ class MarkdownReporter(Reporter):
         quality = scan.get("recoveryQuality") or {}
         lang = scan.get("lang", "zh-CN")
         zh = lang.startswith("zh")
+        engine = scan.get("engine")
 
         def tr(zh_text: str, en_text: str) -> str:
             return zh_text if zh else en_text
@@ -432,11 +456,23 @@ class MarkdownReporter(Reporter):
                     "DAST, IAST, server-side authorization and license compliance are not covered.",
                 ),
                 tr(
-                    "- 默认引擎为 Python 结构化 AST，与降级路径差分一致；Rust/tree-sitter 交叉语言差分未执行（G5 受限）。"
-                    "AI 复核已建立标注评测集，量化指标以 `python -m scanner eval` 输出为准（G7）。",
-                    "- Default engine is Python structural AST with a matching degraded-path differential; "
-                    "Rust/tree-sitter cross-language differential not executed (G5 limited). "
-                    "AI review uses a labeled evaluation set; metrics are reported by `python -m scanner eval` (G7).",
+                    (
+                        "- Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。"
+                        if engine == "rust"
+                        else "- tree-sitter JavaScript grammar 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。"
+                        if engine == "tree-sitter"
+                        else "- 默认引擎为 Python 结构化 AST，与降级路径差分一致；未启用 Rust/tree-sitter 差分（G5 受限）。"
+                    )
+                    + "AI 复核已建立标注评测集，量化指标以 `python -m scanner eval` 输出为准（G7）。",
+                    (
+                        "- Rust/pyO3 tree-sitter path is enabled and matches the Python AST and degraded regex paths (G5 passed)."
+                        if engine == "rust"
+                        else "- tree-sitter JavaScript grammar path is enabled and matches the Python AST and degraded regex paths (G5 passed)."
+                        if engine == "tree-sitter"
+                        else "- Default engine is Python structural AST with a matching degraded-path differential; "
+                        "Rust/tree-sitter differential not enabled (G5 limited)."
+                    )
+                    + " AI review uses a labeled evaluation set; metrics are reported by `python -m scanner eval` (G7).",
                 ),
                 tr(
                     "- 强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。",
@@ -486,18 +522,32 @@ class CycloneDxReporter(Reporter):
                 "bom-ref": "scanner-rules",
                 "name": "scanner-rules",
                 "version": scan["rulesVersion"],
-                "hashes": [{"alg": "SHA-256", "content": scan["rulesHash"]}] if scan["rulesHash"] else None,
+                "properties": (
+                    [{"name": "scanner:rulesHash", "value": scan["rulesHash"]}]
+                    if scan["rulesHash"]
+                    else []
+                ),
             },
         ]
         services = [{key: value for key, value in item.items() if value is not None} for item in services]
         bom = {
+            "$schema": "https://cyclonedx.org/schema/bom-1.6.schema.json",
             "bomFormat": "CycloneDX",
-            "specVersion": "1.5",
+            "specVersion": "1.6",
             "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, scan['id'])}",
             "version": 1,
             "metadata": {
                 "timestamp": scan["finishedAt"],
-                "tools": [{"vendor": "OWASP-aligned", "name": "frontend-source-security-scanner", "version": __version__}],
+                "tools": {
+                    "components": [
+                        {
+                            "type": "application",
+                            "bom-ref": "scanner-cli",
+                            "name": "frontend-source-security-scanner",
+                            "version": __version__,
+                        }
+                    ]
+                },
                 "component": {"type": "application", "bom-ref": "root", "name": scan["target"]},
             },
             "components": components,
@@ -508,19 +558,30 @@ class CycloneDxReporter(Reporter):
 
 
 class SaasBomReporter(Reporter):
-    """CycloneDX 1.5 services-only BOM describing the scanning platform (§5.3/§20.2)."""
+    """CycloneDX 1.6 services-only BOM describing the scanning platform (§5.3/§20.2)."""
 
     format = "saasbom"
 
     def render(self, report: Dict[str, Any]) -> str:
         scan = report["scan"]
         bom = {
+            "$schema": "https://cyclonedx.org/schema/bom-1.6.schema.json",
             "bomFormat": "CycloneDX",
-            "specVersion": "1.5",
+            "specVersion": "1.6",
             "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, scan['id'] + '-saas')}",
             "version": 1,
             "metadata": {
                 "timestamp": scan["finishedAt"],
+                "tools": {
+                    "components": [
+                        {
+                            "type": "application",
+                            "bom-ref": "scanner-cli",
+                            "name": "frontend-source-security-scanner",
+                            "version": __version__,
+                        }
+                    ]
+                },
                 "component": {"type": "application", "bom-ref": "scanner", "name": "frontend-source-security-scanner"},
             },
             "services": [
@@ -535,7 +596,11 @@ class SaasBomReporter(Reporter):
                     "bom-ref": "rules-library",
                     "name": "scanner-rules",
                     "version": scan["rulesVersion"],
-                    "hashes": [{"alg": "SHA-256", "content": scan["rulesHash"]}] if scan["rulesHash"] else None,
+                    "properties": (
+                        [{"name": "scanner:rulesHash", "value": scan["rulesHash"]}]
+                        if scan["rulesHash"]
+                        else []
+                    ),
                 },
                 {
                     "bom-ref": "review-model",

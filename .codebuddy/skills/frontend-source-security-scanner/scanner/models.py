@@ -57,6 +57,7 @@ class Finding:
             "cwe": self.standards.get("cwe", []),
             "owasp2025": self.standards.get("owasp2025", []),
             "asvs": self.standards.get("asvs", []),
+            "asvs5": self.standards.get("asvs5", []),
             "confidence": round(self.confidence, 3),
             "blocks": self.blocks,
             "aiVerdict": self.ai_verdict,

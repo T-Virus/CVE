@@ -4,16 +4,18 @@
 
 | 标准 | 版本 | 角色 |
 | --- | --- | --- |
-| OWASP ASVS | 4.0.3 | 验证需求基准，决定“该不该报” |
+| OWASP ASVS | 4.0.3 + 5.0.0 | 验证需求基准，决定“该不该报”；规则同时保留旧版 `asvs` 与当前版 `asvs5` 编号 |
 | OWASP Top 10 | 2025 | 风险分类标签；供应链失效归入 A03（Software Supply Chain Failures） |
-| CWE | 4.x (2024) | 弱点唯一编号，每条规则必挂 |
-| SARIF | 2.1.0 | 报告输出，taxa 挂三套标准编号 |
-| CycloneDX | 1.5 | SBOM 输出 |
+| CWE | 5.1 | 弱点唯一编号，每条规则必挂 |
+| SARIF | 2.1.0 | 报告输出，taxa 挂 CWE / OWASP / ASVS 两版编号 |
+| CycloneDX | 1.6（ECMA-424） | SBOM 输出；1.7 已发布但未作为默认输出 |
 | NIST SSDF | SP 800-218 | 开发过程安全实践 |
 | NIST AI RMF | 1.0 | AI 复核层治理 |
 | CSAF/VEX | 2.0 | 漏洞可利用性处置声明 |
 
-标准编号单点维护：`scanner/rules.yaml` 存每条规则的三套编号，共用映射（严重度到 SARIF level、置信度公式、CWE 默认 CVSS、taxa URL）只在 `scanner/standards.py` 中定义。检测器不得自建编号。
+标准编号单点维护：`scanner/rules.yaml` 存每条规则的 CWE、OWASP、ASVS 4.0.3 与 ASVS 5.0.0 编号，共用映射（严重度到 SARIF level、置信度公式、CWE 默认 CVSS、taxa URL）只在 `scanner/standards.py` 中定义。检测器不得自建编号。
+
+ASVS 5.0.0 于 2025-05 发布，重排为 17 章并重新编号；`asvs` 保留 4.0.3 旧编号用于兼容历史基线与报告，`asvs5` 为当前编号，SARIF taxa ID 前缀分别为 `Vx.y` 与 `ASVS5:Vx.y`，helpUri 分别锁定 `v4.0.3` / `v5.0.0` tag。新增规则必须同时填写两组编号，`load_rules()` 缺任一即拒绝加载。
 
 ## OWASP Top 10 2025 官方名称
 
@@ -45,11 +47,11 @@
 | CWE-16 | A02:2025 |
 | CWE-942 | A02:2025 |
 
-供应链失效仍归 A03；不得把 A03 写成 2021 的“易受攻击和过时的组件”名称。
+供应链失效仍归 A03；不得把 A03 写成 2021 的“易受攻击和过时的组件”名称。CWE-1321 未列入 OWASP Top 10 2025 官方映射清单；此处 A08 是依据其子弱点 CWE-915（动态确定对象属性修改不当，官方列入 A08）的派生归类，规则 `proto-write` 已用 `mapping_note` 标记，仅供排序参考，不宣称官方直接映射。
 
 ## 规则元模型
 
-`id`（小写短横线，全局唯一且废弃后不复用）、`version`（SemVer）、`status`（stable / experimental / deprecated）、`severity`、`type`（regex / entropy / ast / cpe-version）、`category`、`automatable`（A/B/C）、`confidence_base`、`standards`（cwe / owasp2025 / asvs）、`context_deny`、`remediation`、`references`。缺任一标准编号时 `load_rules()` 直接拒绝加载；`severity` 不属于 `info/low/medium/high/critical` 时同样加载报错。
+`id`（小写短横线，全局唯一且废弃后不复用）、`version`（SemVer）、`status`（stable / experimental / deprecated）、`severity`、`type`（regex / entropy / ast / cpe-version）、`category`、`automatable`（A/B/C）、`confidence_base`、`standards`（cwe / owasp2025 / asvs / asvs5）、`context_deny`、`remediation`、`references`。缺任一标准编号时 `load_rules()` 直接拒绝加载；`severity` 不属于 `info/low/medium/high/critical` 时同样加载报错。
 
 生命周期：`experimental → stable → deprecated`；回归失败回退到 experimental。实验态、废弃态与可判定性 C 的规则只出 note，不参与 `--fail-on`。废弃态保留编号不复用。检测器启停按 `config_key` 对应 `detectors.<config_key>.enabled`（`secrets`/`dangerousApi`/`endpoint`/`deps`）生效。
 

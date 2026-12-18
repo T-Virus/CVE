@@ -20,7 +20,10 @@ SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL))
 
 from scanner import __version__  # noqa: E402
-from scanner.ast import TREE_SITTER_AVAILABLE, structural_matches, tree_sitter_matches  # noqa: E402
+from scanner.ast import (  # noqa: E402
+    RUST_AVAILABLE, TREE_SITTER_AVAILABLE, rust_entropy, rust_matches,
+    structural_matches, tree_sitter_matches,
+)
 from scanner.cli import Draft7Validator, main  # noqa: E402
 from scanner.config import load_config  # noqa: E402
 from scanner.cvss4 import score_vector  # noqa: E402
@@ -34,7 +37,7 @@ from scanner.recover import beautify, collect_files, shannon_entropy, strip_code
 from scanner.report import build_report, render_reports  # noqa: E402
 from scanner.review import HeuristicReviewer, prepare_context, review_findings  # noqa: E402
 from scanner.rules import Rule, build_manifest, load_rules, verify_rules  # noqa: E402
-from scanner.standards import OWASP_NAMES, asvs_url  # noqa: E402
+from scanner.standards import OWASP_NAMES, asvs5_url, asvs_url  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
 VULN = FIXTURES / "vulnerable-legacy"
@@ -147,10 +150,14 @@ class DetectorTests(unittest.TestCase):
         self.assertTrue(sarif["runs"][0]["tool"]["driver"]["taxa"])
         for result in sarif["runs"][0]["results"]:
             props = result["properties"]
-            for key in ("cwe", "owasp2025", "asvs", "confidence"):
+            for key in ("cwe", "owasp2025", "asvs", "asvs5", "confidence"):
                 self.assertIn(key, props)
+        taxa = sarif["runs"][0]["tool"]["driver"]["taxa"]
+        self.assertTrue(any(item["id"] == "ASVS5:V1.2" for item in taxa))
         bom = json.loads(render_reports(report, ["cyclonedx"])["cyclonedx"])
-        self.assertEqual(bom["specVersion"], "1.5")
+        self.assertEqual(bom["specVersion"], "1.6")
+        self.assertIsInstance(bom["metadata"]["tools"], dict)
+        self.assertTrue(all("hashes" not in service for service in bom["services"]))
         self.assertTrue(any(component["name"] == "lodash" for component in bom["components"]))
         markdown = render_reports(report, ["markdown"])["markdown"]
         self.assertIn("前端源码安全扫描报告", markdown)
@@ -272,7 +279,7 @@ class ContractRegressionTests(EnvIsolation):
             category="secrets",
             automatable="B",
             confidence_base=0.6,
-            standards={"cwe": ["CWE-798"], "owasp2025": ["A02:2025"], "asvs": ["V2.10"]},
+            standards={"cwe": ["CWE-798"], "owasp2025": ["A02:2025"], "asvs": ["V2.10"], "asvs5": ["V13.3"]},
             pattern=pattern,
             regex=re.compile(pattern),
             context_allow=list(context_allow or []),
@@ -452,7 +459,7 @@ class ContractRegressionTests(EnvIsolation):
                 "    def scan(self, ctx):\n"
                 "        return [Finding(rule_id='unit-rule', name='unit', level='error', "
                 "severity='critical', automatable='B', standards={'cwe':['CWE-1'],"
-                "'owasp2025':['A01:2025'],'asvs':['V1.1']}, path='virtual', line=1, snippet='x')]\n",
+                "'owasp2025':['A01:2025'],'asvs':['V1.1'],'asvs5':['V1.3']}, path='virtual', line=1, snippet='x')]\n",
                 encoding="utf-8",
             )
             os.environ["SCANNER_PLUGIN_KEY"] = "unit-key"
@@ -495,7 +502,7 @@ class ContractRegressionTests(EnvIsolation):
         ctx = ScanContext(target="mem", root="mem", config=config, engine="python-degraded", started_at=started)
         finding = Finding(
             rule_id="known-cve", name="cve", level="error", severity="critical", automatable="B",
-            standards={"cwe": ["CWE-1104"], "owasp2025": ["A03:2025"], "asvs": ["V14.2"]},
+            standards={"cwe": ["CWE-1104"], "owasp2025": ["A03:2025"], "asvs": ["V14.2"], "asvs5": ["V15.2"]},
             path="lock", line=1, snippet="x", cvss=9.8, ai_verdict="confirmed", tags=["category:deps"],
         )
         apply_risk([finding], config)
@@ -508,7 +515,9 @@ class ContractRegressionTests(EnvIsolation):
         with tempfile.TemporaryDirectory() as out:
             self.assertEqual(main(["scan", str(SAFE), "--report", "json", "--sbom", "saasbom", "--out", out]), 0)
             bom = json.loads((Path(out) / "saasbom.cdx.json").read_text(encoding="utf-8"))
-            self.assertEqual(bom["specVersion"], "1.5")
+            self.assertEqual(bom["specVersion"], "1.6")
+            self.assertIsInstance(bom["metadata"]["tools"], dict)
+            self.assertTrue(all("hashes" not in item for item in bom["services"]))
             self.assertIn("scanner-api", [item["name"] for item in bom["services"]])
             lines = (Path(out) / "audit.jsonl").read_text(encoding="utf-8").splitlines()
             self.assertTrue(any(json.loads(line)["event"] == "scan.trigger" for line in lines))
@@ -726,7 +735,7 @@ class PostFixRegressionTests(EnvIsolation):
                 "  - id: invalid-severity\n    version: 1.0.0\n    status: stable\n"
                 "    severity: catastrophic\n    type: regex\n    category: secrets\n"
                 "    automatable: B\n    confidence_base: 0.5\n"
-                "    standards:\n      cwe: [CWE-798]\n      owasp2025: [A07:2025]\n      asvs: [V2.10]\n"
+                "    standards:\n      cwe: [CWE-798]\n      owasp2025: [A07:2025]\n      asvs: [V2.10]\n      asvs5: [V13.3]\n"
                 "    pattern: TOKEN=([A-Za-z0-9]{12})\n",
                 encoding="utf-8",
             )
@@ -794,7 +803,10 @@ class FullFixRegressionTests(EnvIsolation):
         taxa = sarif["runs"][0]["tool"]["driver"]["taxa"]
         auth = next(t for t in taxa if t["id"] == "V5.2")
         self.assertIn("V5-Validation", auth["helpUri"])
+        current = next(t for t in taxa if t["id"] == "ASVS5:V1.2")
+        self.assertIn("v5.0.0", current["helpUri"])
         self.assertIn("V2-Authentication", asvs_url("V2.10"))
+        self.assertIn("v5.0.0", asvs5_url("V13.3"))
         started = datetime.fromisoformat(data["scan"]["startedAt"])
         finished = datetime.fromisoformat(data["scan"]["finishedAt"])
         self.assertLessEqual(abs(int((finished - started).total_seconds() * 1000) - data["scan"]["durationMs"]), 5)
@@ -913,6 +925,67 @@ class FullFixRegressionTests(EnvIsolation):
             data = json.loads((out / "results.json").read_text(encoding="utf-8"))
             self.assertEqual(data["scan"]["engine"], "tree-sitter")
             self.assertTrue(any("tree-sitter JavaScript grammar" in note for note in data["scan"]["notes"]))
+
+    @unittest.skipUnless(RUST_AVAILABLE, "Rust/pyO3 extension is not built")
+    def test_rust_matches_python_ast_on_all_ast_fixtures(self):
+        for rule in sorted(AST_RULES):
+            folder = FIXTURES / "rules" / rule
+            if not folder.exists():
+                continue
+            for path in sorted(folder.glob("*/*.js")):
+                text = path.read_text(encoding="utf-8")
+                self.assertEqual(
+                    sorted(rust_matches(rule, text)),
+                    sorted(structural_matches(rule, text)),
+                    f"Rust differential failed for {rule}: {path.name}",
+                )
+
+    @unittest.skipUnless(RUST_AVAILABLE, "Rust/pyO3 extension is not built")
+    def test_rust_entropy_matches_python(self):
+        for value in ("", "a", "abcd", "AW junk $%^&*", "中文测试字符串"):
+            self.assertAlmostEqual(rust_entropy(value), shannon_entropy(value), places=12)
+
+    @unittest.skipUnless(RUST_AVAILABLE, "Rust/pyO3 extension is not built")
+    def test_diff_command_supports_rust_and_tree_sitter(self):
+        result = subprocess.run(
+            [
+                sys.executable, "-B", "-m", "scanner", "diff", "tests/fixtures/vulnerable-legacy",
+                "--tree-sitter", "--rust",
+            ],
+            cwd=SKILL, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("rust: 5 findings", result.stdout)
+        self.assertIn("tree-sitter: 5 findings", result.stdout)
+        self.assertIn("differential match: OK", result.stdout)
+
+    @unittest.skipUnless(RUST_AVAILABLE, "Rust/pyO3 extension is not built")
+    def test_scan_can_use_rust_engine_and_marks_g5(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "src"
+            source.mkdir()
+            (source / "a.js").write_text("eval(userInput);\n", encoding="utf-8")
+            out = Path(tmp) / "out"
+            code = main(["scan", str(source), "--rust", "--report", "json,sarif", "--out", str(out)])
+            self.assertEqual(code, 0)
+            data = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            sarif = json.loads((out / "results.sarif").read_text(encoding="utf-8"))
+            self.assertEqual(data["scan"]["engine"], "rust")
+            self.assertTrue(any("Rust/pyO3 扩展已启用" in note for note in data["scan"]["notes"]))
+            gate = sarif["runs"][0]["properties"]["gateStatus"]["G5"]
+            self.assertEqual(gate, "passed")
+            self.assertIn("Rust/pyO3", sarif["runs"][0]["properties"]["gateStatus"]["detail"])
+
+    def test_require_rust_without_extension_returns_dependency_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config_path = Path(tmp) / ".scanner.yml"
+            config_path.write_text("version: 1\nengine:\n  requireRust: true\n", encoding="utf-8")
+            with patch("scanner.cli.RUST_AVAILABLE", False):
+                code = main([
+                    "scan", "tests/fixtures/safe", "--config", str(config_path),
+                    "--report", "sarif",
+                ])
+            self.assertEqual(code, 4)
 
     def test_unknown_report_format_is_argument_error(self):
         with tempfile.TemporaryDirectory() as tmp:
