@@ -505,13 +505,18 @@ _HTML_CSS = """
   --medium: #8a6d0b;
   --low: #1d4ed8;
   --info: #475569;
+  --page-width: 1400px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
+html, body { height: 100%; }
 body {
   margin: 0;
   overflow-x: hidden;
+  overflow-y: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--bg);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
@@ -521,7 +526,7 @@ body {
 .skip-link { position: absolute; left: -9999px; top: 0; }
 .skip-link:focus { left: 12px; top: 12px; z-index: 30; padding: 8px 14px; background: #fff; border: 2px solid var(--accent); }
 .report-header { background: linear-gradient(135deg, #16324f, #24547d); color: #fff; }
-.header-inner { max-width: 1360px; margin: 0 auto; padding: 18px 24px 16px; }
+.header-inner { width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px 16px; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; opacity: .8; margin: 0 0 4px; }
 .report-header h1 { margin: 0; font-size: 23px; line-height: 1.3; }
 .meta-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 12px; }
@@ -529,11 +534,10 @@ body {
 .meta-strip dt { display: inline; opacity: .72; margin-right: 5px; }
 .meta-strip dd { display: inline; margin: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
 .meta-strip code { background: none; padding: 0; color: inherit; }
-.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto; padding: 22px 24px 56px; align-items: stretch; }
-.sidebar { align-self: stretch; }
-.sidebar-inner { position: sticky; top: 14px; height: fit-content; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 32, 50, .04); }
-.sidebar-inner::-webkit-scrollbar { display: none; }
-.nav-heading { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; display: flex; justify-content: space-between; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px 18px; min-height: 0; overflow: hidden; align-items: stretch; }
+.sidebar { align-self: stretch; min-height: 0; }
+.sidebar-inner { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 32, 50, .04); }
+.nav-heading { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; display: flex; justify-content: space-between; }
 .nav-count { font-variant-numeric: tabular-nums; color: var(--accent-2); }
 .search { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; }
 .search:focus { border-color: var(--accent-2); outline: 2px solid rgba(36,84,125,.18); }
@@ -547,48 +551,62 @@ body {
 .tab.high.active { background: var(--high); border-color: var(--high); }
 .tab.medium.active { background: var(--medium); border-color: var(--medium); }
 .tab.low.active { background: var(--low); border-color: var(--low); }
-.toc { margin: 0; padding: 0; list-style: none; }
-.toc-group { margin-bottom: 6px; }
-.toc-group h3 { margin: 0 0 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; justify-content: space-between; }
-.toc-group h3 .dot { margin-right: 5px; }
-.dot.critical { color: var(--critical); }
-.dot.high { color: var(--high); }
-.dot.medium { color: var(--medium); }
-.dot.low { color: var(--low); }
-.dot.info { color: var(--info); }
-.toc-item { display: block; border-left: 3px solid transparent; padding: 1px 5px; border-radius: 0 4px 4px 0; }
-.toc-item:hover { background: var(--soft); }
-.toc-item a { color: var(--ink); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toc-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
-.toc-loc { font-size: 10px; color: var(--muted); margin-left: 6px; }
-.toc-item.critical { border-left-color: var(--critical); }
-.toc-item.high { border-left-color: var(--high); }
-.toc-item.medium { border-left-color: var(--medium); }
-.toc-item.low { border-left-color: var(--low); }
-.toc-item.active { background: var(--soft); font-weight: 600; }
-.toc-item.active .toc-id { color: var(--accent-2); }
-.index-table tr.active { background: var(--soft); }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c7d2de transparent; padding-right: 2px; }
+.tree::-webkit-scrollbar, main::-webkit-scrollbar { width: 8px; }
+.tree::-webkit-scrollbar-thumb, main::-webkit-scrollbar-thumb { background: #c7d2de; border-radius: 8px; }
+.tree ul { padding-left: 13px; border-left: 1px solid var(--line); margin-left: 7px; }
+.tree-node { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: inherit; font-size: 11px; padding: 4px 6px; text-align: left; cursor: pointer; }
+.tree-node:hover { background: var(--soft); }
+.tree-node.active { background: var(--accent); color: #fff; font-weight: 600; }
+.tree-node.current:not(.active) { background: var(--soft); }
+.tree-node.all { margin-bottom: 6px; font-weight: 600; }
+.tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.tree-node .n { font-size: 10px; opacity: .8; }
+.tree-counts { display: inline-flex; gap: 2px; flex: none; }
+.tree-counts i { font-style: normal; font-size: 9px; min-width: 14px; text-align: center; border-radius: 7px; padding: 0 3px; background: var(--soft); color: var(--muted); }
+.tree-counts i.critical { background: #fdeceb; color: var(--critical); }
+.tree-counts i.high { background: #fff1e5; color: var(--high); }
+.tree-counts i.medium { background: #fdf6d8; color: var(--medium); }
+.tree-counts i.low { background: #e8efff; color: var(--low); }
+.tree-dir > summary { cursor: pointer; list-style: none; font-size: 11px; color: var(--muted); padding: 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tree-dir > summary::-webkit-details-marker { display: none; }
+.tree-dir > summary::before { content: "▾"; font-size: 9px; }
+.tree-dir:not([open]) > summary::before { content: "▸"; }
+.tree-dir > summary .tree-label { flex: 1 1 auto; }
+.workspace-toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 6px rgba(16, 32, 50, .06); }
+.workspace-toolbar .search { flex: 1 1 220px; width: auto; }
+.workspace-toolbar .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 0; }
+.workspace-toolbar .tab { padding: 5px 10px; }
+.toolbar-count { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; font-variant-numeric: tabular-nums; }
+.index-table thead th { position: sticky; top: 64px; z-index: 3; }
+.index-table tr.active { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent-2); }
 .filter-row { cursor: pointer; }
 .filter-row:hover td, .filter-row.active td { background: var(--soft); }
 .filter-row.active td:first-child { font-weight: 700; color: var(--accent-2); }
 mark.hit { background: #fff2a8; color: inherit; padding: 0 1px; border-radius: 2px; }
-.hint { font-size: 10px; color: var(--muted); margin: 8px 0 0; }
+.hint { flex: none; font-size: 10px; color: var(--muted); margin: 8px 0 0; }
 kbd { font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
-.side-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.side-actions { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .link-btn { font: inherit; font-size: 11px; color: var(--accent-2); background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; cursor: pointer; text-decoration: none; }
 .link-btn:hover { border-color: var(--accent-2); }
-main { min-width: 0; }
-main > section { margin-bottom: 22px; }
-h2 { font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
-h2 .count { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+main { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #c7d2de transparent; }
+main > section { margin-bottom: 22px; scroll-margin-top: 72px; }
+h2 { display: flex; align-items: baseline; gap: 8px; font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+h2 .count { font-size: 11px; color: var(--muted); font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--soft); font-variant-numeric: tabular-nums; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; }
+.card { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; }
+.card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--line); }
 .card .num { display: block; font-size: 22px; font-weight: 700; line-height: 1.2; }
 .card .cap { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .card.critical .num { color: var(--critical); }
 .card.high .num { color: var(--high); }
 .card.medium .num { color: var(--medium); }
 .card.low .num { color: var(--low); }
+.card.critical::before { background: var(--critical); }
+.card.high::before { background: var(--high); }
+.card.medium::before { background: var(--medium); }
+.card.low::before { background: var(--low); }
 .tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -616,78 +634,107 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sortable.sorted .arrow { opacity: 1; }
 .sort-note { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
 .finding-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.finding { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--info); border-radius: 10px; margin-bottom: 12px; scroll-margin-top: 14px; transition: border-color .12s ease, box-shadow .12s ease; }
-.finding:hover { border-color: #c6d2df; }
-.finding[open]:hover { box-shadow: 0 2px 8px rgba(16, 32, 50, .05); }
-.finding > summary { cursor: pointer; list-style: none; padding: 14px 16px 10px; }
-.finding > summary::-webkit-details-marker { display: none; }
-.finding > summary::after { content: "▾"; float: right; color: var(--muted); font-size: 12px; transition: transform .15s ease; }
-.finding:not([open]) > summary::after { transform: rotate(-90deg); }
-.finding > summary:hover { background: var(--soft); }
-.finding:target { box-shadow: 0 0 0 3px rgba(36,84,125,.28); }
-.finding-body { padding: 0 16px 14px; }
-.finding.critical { border-left-color: var(--critical); }
-.finding.high { border-left-color: var(--high); }
-.finding.medium { border-left-color: var(--medium); }
-.finding.low { border-left-color: var(--low); }
-.finding-head { display: flex; align-items: flex-start; gap: 10px; }
-.seq { font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); padding-top: 2px; }
+.finding { margin-bottom: 0; scroll-margin-top: 72px; }
+.finding > summary { cursor: default; list-style: none; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.finding > summary::-webkit-details-marker, .finding > summary::after { display: none; }
+.finding-head { display: flex; align-items: flex-start; gap: 12px; }
+.seq { flex: none; font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); padding-top: 2px; }
 .title-block { flex: 1 1 auto; min-width: 0; }
-.title-block h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
-.title-block h3 span { font-weight: 400; color: var(--muted); }
-.finding-loc { font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--soft); color: var(--info); white-space: nowrap; }
+.title-block h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.rule-pill { font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; background: #16324f; color: #fff; border-radius: 4px; padding: 2px 7px; }
+.finding-name { font-weight: 600; }
+.finding-loc { font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+.std-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.std-chip { font-size: 10px; font-weight: 600; color: #415a72; background: #e7eef6; border-radius: 4px; padding: 2px 6px; }
+.badge { display: inline-block; flex: none; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--soft); color: var(--info); white-space: nowrap; }
 .badge.critical { background: #fdeceb; color: var(--critical); }
 .badge.high { background: #fff1e5; color: var(--high); }
 .badge.medium { background: #fdf6d8; color: var(--medium); }
 .badge.low { background: #e8efff; color: var(--low); }
-.finding-strip { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; padding: 7px 10px; background: var(--soft); border-radius: 5px; font-size: 11px; }
-.finding-strip span { color: var(--muted); }
-.finding-strip b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.finding-strip .overdue { color: var(--critical); font-weight: 700; }
-.finding-body h4:first-child { margin-top: 0; }
-h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 10px 0 4px; }
+.metric-grid { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.metric { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; padding: 0; }
+.metric-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.metric-value { font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-value small { font-size: 10px; font-weight: 600; color: var(--muted); }
+.metric-value.risk { color: var(--critical); font-size: 13px; }
+.metric-value .overdue { color: var(--critical); font-size: 10px; }
+.finding-body { padding: 14px 0 16px; }
+.finding-body h4 { display: flex; align-items: center; gap: 7px; margin: 18px 0 9px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.finding-body h4::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--accent-2); }
 code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; }
 code { background: var(--soft); padding: 1px 4px; border-radius: 3px; font-size: .92em; }
-pre { margin: 0; padding: 9px 11px; background: #0f1b27; color: #e8eef5; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; }
+pre { margin: 0; padding: 10px 12px; background: #0f1b27; color: #e8eef5; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; }
 pre code { background: none; padding: 0; color: inherit; }
-.remediation { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfe; }
-.remediation-summary { padding: 8px 10px; font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
-.remediation-body { padding: 0 12px 10px; }
-.remediation-body p { margin: 4px 0; font-size: 12px; }
-.code-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.finding-nav { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; font-size: 11px; }
-.finding-nav a { color: var(--accent-2); text-decoration: none; }
-.finding-nav a:hover { text-decoration: underline; }
+.code-frame { overflow: hidden; }
+.code-frame-head { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; background: #1b2a3a; color: #93a9bf; font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.code-frame pre { border-radius: 0; }
+.fix-callout { padding: 10px 12px; background: #eef7f1; border-left: 3px solid #2f855a; font-size: 13px; line-height: 1.65; color: #1c4532; overflow-wrap: anywhere; }
+.detail-rows { margin-top: 8px; }
+.detail-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.detail-row:last-child { border-bottom: 0; }
+.row-label { font-size: 11px; font-weight: 700; color: var(--muted); padding-top: 2px; }
+.detail-row p { margin: 0; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.code-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.code-card { overflow: hidden; }
+.code-card-head { padding: 5px 10px; font-size: 11px; font-weight: 700; }
+.code-card.before .code-card-head { background: #fdeceb; color: #b91c1c; }
+.code-card.after .code-card-head { background: #e8f5ee; color: #1b7a43; }
+.code-card pre { border-radius: 0; font-size: 11px; }
+.drawer-foot { flex: none; display: flex; justify-content: space-between; gap: 8px; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--line); font-size: 11px; }
+.drawer-foot a { color: var(--accent-2); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+.drawer-foot a:hover { border-color: var(--accent-2); background: var(--soft); }
+.drawer-foot .nav-disabled { color: #aab6c3; padding: 5px 10px; }
+.drawer-backdrop { position: fixed; inset: 0; z-index: 28; background: rgba(16, 32, 50, .38); opacity: 0; transition: opacity .18s ease; }
+.drawer-backdrop.open { opacity: 1; }
+.drawer { position: fixed; top: 0; right: 0; z-index: 29; display: flex; flex-direction: column; width: min(720px, 94vw); height: 100vh; min-height: 0; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(16, 32, 50, .18); transform: translateX(100%); transition: transform .2s ease; }
+.drawer.open { transform: translateX(0); }
+.drawer-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.drawer-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; }
+.drawer-close { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; color: var(--accent-2); cursor: pointer; }
+.drawer-close:hover { border-color: var(--accent-2); }
+.drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 22px; }
+.drawer-body .finding { margin-bottom: 0; }
 .callout { border-left: 4px solid var(--medium); background: #fffbeb; padding: 10px 13px; border-radius: 4px; font-size: 12px; }
-ul.notes { margin: 0; padding-left: 20px; font-size: 12px; }
-footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 12px; color: var(--muted); font-size: 11px; }
+ul.notes { margin: 0; padding: 12px 14px 12px 30px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+footer.report-footer { border-top: 1px solid var(--line); background: var(--surface); padding: 6px 0; color: var(--muted); font-size: 11px; box-shadow: 0 -1px 3px rgba(16, 32, 50, .04); }
+footer.report-footer .header-inner { padding: 6px 24px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 @media (max-width: 980px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar-inner { position: static; }
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .sidebar-inner { height: auto; max-height: 168px; }
 }
 @media (max-width: 760px) {
   .index-table th:nth-child(6), .index-table td:nth-child(6),
   .index-table th:nth-child(7), .index-table td:nth-child(7) { display: none; }
 }
 @media (max-width: 620px) {
-  .layout { padding: 14px 12px 40px; }
-  .header-inner { padding: 14px 12px; }
+  .layout { padding: 10px 12px; }
+  .header-inner, footer.report-footer .header-inner { padding: 14px 12px; }
   .report-header h1 { font-size: 19px; }
   .finding-head { flex-wrap: wrap; }
+  .drawer { width: 100vw; }
+  .detail-row { grid-template-columns: 1fr; gap: 2px; }
 }
 @media print {
   @page { size: A4; margin: 14mm; }
+  html, body { height: auto; overflow: visible; display: block; }
   body { background: #fff; font-size: 9.5pt; }
   .report-header { background: none !important; color: #000; border-bottom: 2pt solid #000; }
   .header-inner, .layout { max-width: none; padding: 0; }
-  .sidebar, .finding-toolbar, .finding-nav, .skip-link, .search, .tabs, .side-actions, .hint { display: none !important; }
-  .layout { display: block; }
-  .finding, .panel, .card, .remediation { break-inside: avoid; page-break-inside: avoid; }
+  .sidebar, .workspace-toolbar, .finding-toolbar, .drawer-foot, .skip-link, .search, .tabs, .side-actions, .hint { display: none !important; }
+  .drawer-backdrop, .drawer-head { display: none !important; }
+  .drawer { position: static !important; display: block !important; width: auto !important; height: auto !important; max-height: none !important; transform: none !important; box-shadow: none; border-left: 0; overflow: visible; }
+  .drawer-body { overflow: visible; padding: 0; }
+  .drawer-body .finding[hidden] { display: block !important; }
+  .layout { display: block; overflow: visible; }
+  main { overflow: visible; height: auto; padding-right: 0; }
+  .workspace-toolbar { position: static; box-shadow: none; }
+  .index-table thead th { position: static; }
+  .finding, .panel, .card { break-inside: avoid; page-break-inside: avoid; }
   details.finding:not([open]) > *:not(summary) { display: block !important; }
   pre { background: #f3f4f6 !important; color: #111 !important; border: 1px solid #ccc; }
+  .code-frame-head { background: #f3f4f6 !important; color: #111 !important; border-bottom: 1px solid #ccc; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 """
@@ -698,18 +745,37 @@ _HTML_SCRIPT = """
   var count = document.getElementById('visible-count');
   var empty = document.getElementById('no-match');
   var findingsCount = document.getElementById('findings-count');
+  var detailsCount = document.getElementById('details-count');
   var reset = document.getElementById('reset-filters');
-  var sidebar = document.querySelector('.sidebar-inner');
-  var items = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
+  var scopeLabel = document.getElementById('scope-label');
+  var summary = document.getElementById('summary');
+  var notes = document.getElementById('notes');
+  var boundaries = document.getElementById('boundaries');
+  var backToSummary = document.getElementById('back-to-summary');
+  var findings = document.getElementById('findings');
+  var backdrop = document.getElementById('drawer-backdrop');
+  var drawerClose = document.getElementById('drawer-close');
+  var drawerBody = document.querySelector('.drawer-body');
+  var drawerPrev = document.getElementById('drawer-prev');
+  var drawerNext = document.getElementById('drawer-next');
+  var main = document.querySelector('main');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('tr.index-row'));
   var cards = Array.prototype.slice.call(document.querySelectorAll('details.finding'));
-  var groups = Array.prototype.slice.call(document.querySelectorAll('.toc-group'));
+  var items = rows;
+  var drawerOpen = false;
+  var treeNodes = Array.prototype.slice.call(document.querySelectorAll('.tree-node'));
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var filterRows = Array.prototype.slice.call(document.querySelectorAll('.filter-row'));
   var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('.sortable'));
   var indexBody = document.querySelector('.index-table tbody');
-  var state = { q: '', sev: 'all', verdict: 'all', vex: 'all' };
+  var state = { q: '', file: 'all', sev: 'all', verdict: 'all', vex: 'all' };
   var sortState = { key: null, dir: 1 };
-  var total = cards.length;
+  var currentRow = null;
+  var total = rows.length;
+
+  function scrollMainTop() {
+    if (main) main.scrollTop = 0;
+  }
 
   function clearHighlights() {
     Array.prototype.slice.call(document.querySelectorAll('mark.hit')).forEach(function (mark) {
@@ -717,10 +783,7 @@ _HTML_SCRIPT = """
     });
   }
 
-  function highlight(query) {
-    if (!query) return;
-    var root = document.getElementById('findings');
-    if (!root) return;
+  function highlightIn(root, query) {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         var parent = node.parentElement;
@@ -750,12 +813,21 @@ _HTML_SCRIPT = """
     });
   }
 
-  function visibleCards() {
-    return cards.filter(function (card) { return !card.hidden; });
+  function highlight(query) {
+    if (!query) return;
+    ['index', 'findings'].forEach(function (id) {
+      var root = document.getElementById(id);
+      if (root) highlightIn(root, query);
+    });
+  }
+
+  function visibleRows() {
+    return rows.filter(function (row) { return !row.hidden; });
   }
 
   function hasFilters() {
-    return state.sev !== 'all' || state.verdict !== 'all' || state.vex !== 'all' || !!state.q;
+    return state.file !== 'all' || state.sev !== 'all' ||
+      state.verdict !== 'all' || state.vex !== 'all' || !!state.q;
   }
 
   function syncControls() {
@@ -769,32 +841,37 @@ _HTML_SCRIPT = """
       var kind = row.getAttribute('data-filter-kind');
       row.classList.toggle('active', state[kind] === row.getAttribute('data-filter-value'));
     });
+    treeNodes.forEach(function (node) {
+      node.classList.toggle('active', node.getAttribute('data-file') === state.file);
+    });
+    if (scopeLabel) {
+      scopeLabel.textContent = state.file === 'all'
+        ? (scopeLabel.getAttribute('data-all') || 'All files')
+        : state.file;
+    }
+    var specificFile = state.file !== 'all';
+    if (summary) summary.hidden = specificFile;
+    if (notes) notes.hidden = specificFile;
+    if (boundaries) boundaries.hidden = specificFile;
     if (reset) reset.hidden = !hasFilters();
   }
 
-  function markActive(card) {
-    document.querySelectorAll('.toc-item').forEach(function (li) {
-      var link = li.querySelector('a');
-      li.classList.toggle('active', !!card && !!link && link.getAttribute('href') === '#' + card.id);
+  function markActive(row) {
+    currentRow = row;
+    rows.forEach(function (item) {
+      item.classList.toggle('active', item === row);
     });
-    document.querySelectorAll('.index-row').forEach(function (row) {
-      row.classList.toggle('active', !!card && row.getAttribute('data-target') === '#' + card.id);
+    treeNodes.forEach(function (node) {
+      node.classList.toggle('current', !!row && node.getAttribute('data-file') === row.getAttribute('data-file'));
     });
-    var activeToc = document.querySelector('.toc-item.active');
-    if (activeToc && sidebar) {
-      var box = sidebar.getBoundingClientRect();
-      var rect = activeToc.getBoundingClientRect();
-      if (rect.top < box.top + 8) sidebar.scrollTop -= (box.top + 8 - rect.top);
-      else if (rect.bottom > box.bottom - 8) sidebar.scrollTop += (rect.bottom - box.bottom + 8);
-    }
   }
 
   function updateActive() {
-    var visible = visibleCards();
-    if (!visible.length) { markActive(null); return; }
-    var active = visible[0];
-    visible.forEach(function (card) {
-      if (card.getBoundingClientRect().top <= 170) active = card;
+    var pool = visibleRows();
+    if (!pool.length) { markActive(null); return; }
+    var active = pool[0];
+    pool.forEach(function (item) {
+      if (item.getBoundingClientRect().top <= 170) active = item;
     });
     markActive(active);
   }
@@ -804,41 +881,104 @@ _HTML_SCRIPT = """
     var shown = 0;
     items.forEach(function (el) {
       var ok = true;
-      ['sev', 'verdict', 'vex'].forEach(function (key) {
+      ['file', 'sev', 'verdict', 'vex'].forEach(function (key) {
         var wanted = state[key];
         if (wanted !== 'all' && el.getAttribute('data-' + key) !== wanted) ok = false;
       });
       if (state.q && (el.getAttribute('data-search') || '').indexOf(state.q) === -1) ok = false;
       el.hidden = !ok;
-      if (!el.hidden && el.tagName === 'DETAILS') shown += 1;
-    });
-    groups.forEach(function (group) {
-      var visible = group.querySelectorAll('.toc-item:not([hidden])').length;
-      group.hidden = visible === 0;
-      var badge = group.querySelector('.group-count');
-      if (badge) badge.textContent = visible;
+      if (!el.hidden && el.tagName === 'TR') shown += 1;
     });
     if (count) count.textContent = shown + ' / ' + total;
     if (findingsCount) findingsCount.textContent = shown;
+    if (detailsCount) detailsCount.textContent = shown;
     if (empty) empty.hidden = shown !== 0 || total === 0;
     syncControls();
     clearHighlights();
     highlight(state.q);
+    if (drawerOpen && currentRow && currentRow.hidden) closeDrawer();
     updateActive();
   }
 
-  function goTo(card) {
-    if (!card) return;
-    card.open = true;
-    if (window.location.hash === '#' + card.id) card.scrollIntoView({ block: 'start' });
-    else window.location.hash = card.id;
+  function setDrawerNav(link, targetRow) {
+    if (!link) return;
+    link.textContent = link.getAttribute('data-label') || '';
+    if (targetRow) {
+      var target = targetRow.getAttribute('data-target');
+      link.href = target;
+      link.setAttribute('data-goto', target.replace('#finding-', ''));
+      link.classList.remove('nav-disabled');
+    } else {
+      link.removeAttribute('href');
+      link.removeAttribute('data-goto');
+      link.classList.add('nav-disabled');
+    }
   }
+
+  function openDrawer(row) {
+    if (!row) return;
+    var target = row.getAttribute('data-target');
+    var card = target && document.getElementById(target.slice(1));
+    if (!card) return;
+    markActive(row);
+    var pool = visibleRows();
+    var at = pool.indexOf(row);
+    setDrawerNav(drawerPrev, at > 0 ? pool[at - 1] : null);
+    setDrawerNav(drawerNext, at >= 0 && at < pool.length - 1 ? pool[at + 1] : null);
+    cards.forEach(function (item) {
+      item.hidden = item !== card;
+      item.open = true;
+    });
+    if (drawerBody) drawerBody.scrollTop = 0;
+    if (findings) {
+      findings.hidden = false;
+      void findings.offsetWidth;
+      findings.classList.add('open');
+      findings.setAttribute('aria-hidden', 'false');
+    }
+    if (backdrop) {
+      backdrop.hidden = false;
+      void backdrop.offsetWidth;
+      backdrop.classList.add('open');
+    }
+    drawerOpen = true;
+    if (drawerClose) drawerClose.focus();
+  }
+
+  function closeDrawer() {
+    if (!drawerOpen) return;
+    drawerOpen = false;
+    if (findings) {
+      findings.classList.remove('open');
+      findings.setAttribute('aria-hidden', 'true');
+      findings.hidden = true;
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.hidden = true;
+    }
+    if (currentRow && currentRow.focus) currentRow.focus();
+  }
+
+  function goTo(row) {
+    openDrawer(row);
+  }
+
+  treeNodes.forEach(function (node) {
+    node.addEventListener('click', function () {
+      var value = node.getAttribute('data-file') || 'all';
+      state.file = state.file === value ? 'all' : value;
+      apply();
+      scrollMainTop();
+    });
+  });
 
   tabs.forEach(function (tab, index) {
     tab.addEventListener('click', function () {
       var value = tab.getAttribute('data-sev') || 'all';
       state.sev = state.sev === value ? 'all' : value;
       apply();
+      scrollMainTop();
     });
     tab.addEventListener('keydown', function (event) {
       if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(event.key) === -1) return;
@@ -860,6 +1000,7 @@ _HTML_SCRIPT = """
       var value = row.getAttribute('data-filter-value');
       state[kind] = state[kind] === value ? 'all' : value;
       apply();
+      scrollMainTop();
     }
     row.addEventListener('click', toggle);
     row.addEventListener('keydown', function (event) {
@@ -869,16 +1010,26 @@ _HTML_SCRIPT = """
 
   if (reset) {
     reset.addEventListener('click', function () {
-      state = { q: '', sev: 'all', verdict: 'all', vex: 'all' };
+      state = { q: '', file: 'all', sev: 'all', verdict: 'all', vex: 'all' };
       input.value = '';
       apply();
+      scrollMainTop();
+    });
+  }
+
+  if (backToSummary) {
+    backToSummary.addEventListener('click', function (event) {
+      event.preventDefault();
+      state.file = 'all';
+      apply();
+      scrollMainTop();
     });
   }
 
   input.addEventListener('input', apply);
   input.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
-      var visible = visibleCards();
+      var visible = visibleRows();
       if (visible.length) { event.preventDefault(); goTo(visible[0]); }
     }
   });
@@ -927,44 +1078,64 @@ _HTML_SCRIPT = """
 
   if (indexBody) {
     indexBody.addEventListener('click', function (event) {
-      if (event.target.closest('a')) return;
+      var row = event.target.closest('tr.index-row');
+      if (row) goTo(row);
+    });
+    indexBody.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
       var row = event.target.closest('tr.index-row');
       if (!row) return;
-      var target = row.getAttribute('data-target');
-      if (!target) return;
-      var card = document.getElementById(target.slice(1));
-      goTo(card);
+      event.preventDefault();
+      goTo(row);
     });
   }
+
+  if (findings) {
+    findings.addEventListener('click', function (event) {
+      if (event.target.closest('details.finding > summary')) { event.preventDefault(); return; }
+      var nav = event.target.closest('[data-goto]');
+      if (nav) {
+        event.preventDefault();
+        var next = rows.filter(function (item) { return item.getAttribute('data-target') === '#finding-' + nav.getAttribute('data-goto'); })[0];
+        goTo(next);
+        return;
+      }
+      var card = event.target.closest('details.finding');
+      if (!card) return;
+      var row = rows.filter(function (item) { return item.getAttribute('data-target') === '#' + card.id; })[0];
+      if (row) markActive(row);
+    });
+  }
+  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+  if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
 
   document.addEventListener('keydown', function (event) {
     var typing = document.activeElement === input;
     if (event.key === '/' && !typing) { event.preventDefault(); input.focus(); return; }
-    if (event.key === 'Escape' && typing) { input.value = ''; apply(); input.blur(); return; }
+    if (event.key === 'Escape') {
+      if (drawerOpen) { event.preventDefault(); closeDrawer(); return; }
+      if (typing) { input.value = ''; apply(); input.blur(); return; }
+    }
     if ((event.key === 'j' || event.key === 'k') && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      var visible = visibleCards();
+      var visible = visibleRows();
       if (!visible.length) return;
       event.preventDefault();
-      var activeLink = document.querySelector('.toc-item.active a');
-      var current = -1;
-      if (activeLink) {
-        current = visible.indexOf(document.getElementById((activeLink.getAttribute('href') || '').slice(1)));
-      }
+      var at = visible.indexOf(currentRow);
       var step = event.key === 'j' ? 1 : -1;
-      goTo(visible[Math.max(0, Math.min(visible.length - 1, current + step))]);
+      var next = visible[Math.max(0, Math.min(visible.length - 1, at + step))];
+      if (drawerOpen) {
+        goTo(next);
+      } else {
+        markActive(next);
+        next.scrollIntoView({ block: 'center' });
+      }
     }
   });
 
-  function openTarget() {
-    var target = document.getElementById((window.location.hash || '').slice(1));
-    if (target && target.tagName === 'DETAILS') target.open = true;
-  }
-  window.addEventListener('hashchange', openTarget);
-  window.addEventListener('scroll', updateActive, { passive: true });
-  openTarget();
   apply();
 })();
 """
+
 
 
 
@@ -994,6 +1165,13 @@ _HTML_SEVERITY_ZH = {
 
 def _html_severity_name(value: str, zh: bool) -> str:
     return _HTML_SEVERITY_ZH.get(value, str(value).title()) if zh else str(value).title()
+
+
+def _html_file_path(value: str) -> str:
+    """Strip the trailing line number from a finding location."""
+    text = str(value or "")
+    match = re.match(r"^(.*):\d+$", text)
+    return (match.group(1) if match else text) or "—"
 
 
 class HtmlReporter(Reporter):
@@ -1051,7 +1229,62 @@ class HtmlReporter(Reporter):
                 "overdue": bool(sla.get("overdue")),
                 "verdict": _html_text(props.get("aiVerdict")),
                 "vex": _html_text(props.get("vexStatus")),
+                "file": _html_file_path(finding_location),
             })
+
+        file_entries: Dict[str, List[Dict[str, Any]]] = {}
+        for entry in entries:
+            file_entries.setdefault(entry["file"], []).append(entry)
+        file_tree: Dict[str, Any] = {}
+        for path in file_entries:
+            parts = [part for part in re.split(r"[/\\:]", path) if part] or [path]
+            node = file_tree
+            for part in parts[:-1]:
+                node = node.setdefault(part, {})
+            node.setdefault("__files__", []).append(path)
+
+        def tree_counts(paths: List[str]) -> str:
+            counts = Counter(
+                finding["sev_class"]
+                for path in paths
+                for finding in file_entries[path]
+            )
+            chips = "".join(
+                f'<i class="{sev}" title="{esc(_html_severity_name(sev, zh))} {counts[sev]}">'
+                f'{counts[sev]}</i>'
+                for sev in _HTML_SEVERITIES
+                if counts[sev]
+            )
+            return f'<span class="tree-counts">{chips}</span>'
+
+        def render_tree_children(node: Dict[str, Any]) -> List[str]:
+            tree_parts: List[str] = []
+            for name, child in sorted(node.items()):
+                if name == "__files__":
+                    for path in child:
+                        short = path.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
+                        tree_parts.append(
+                            f'<li><button type="button" class="tree-node file" '
+                            f'data-file="{esc(path)}" title="{esc(path)}">'
+                            f'<span class="tree-label">{esc(short)}</span>'
+                            f'{tree_counts([path])}</button></li>'
+                        )
+                else:
+                    paths = collect_paths(child)
+                    tree_parts.append(
+                        f'<li><details class="tree-dir" open><summary>'
+                        f'<span class="tree-label">{esc(name)}</span>{tree_counts(paths)}'
+                        f'</summary><ul>{ "".join(render_tree_children(child)) }</ul>'
+                        f'</details></li>'
+                    )
+            return tree_parts
+
+        def collect_paths(node: Dict[str, Any]) -> List[str]:
+            found: List[str] = list(node.get("__files__", []))
+            for key, child in node.items():
+                if key != "__files__":
+                    found.extend(collect_paths(child))
+            return found
 
         parts: List[str] = [
             "<!DOCTYPE html>",
@@ -1080,11 +1313,35 @@ class HtmlReporter(Reporter):
             parts.append(f"<div><dt>{label(key)}</dt><dd><code>{esc(value)}</code></dd></div>")
         parts.extend(["</dl>", "</div></header>", '<div class="layout">'])
 
-        # Sticky navigation for fast issue location.
+        # File tree navigation.
         parts.extend([
-            '<aside class="sidebar" aria-label="report navigation"><div class="sidebar-inner">',
+            '<aside class="sidebar" aria-label="scan file tree"><div class="sidebar-inner">',
+            f'<div class="nav-heading"><span>{label("scanTree")}</span>'
+            f'<span class="nav-count" id="visible-count">{len(entries)} / {len(entries)}</span></div>',
+            '<nav class="tree" aria-label="scan file tree">',
+            f'<button type="button" class="tree-node all active" data-file="all">'
+            f'<span class="tree-label">{label("allFiles")}</span>'
+            f'<span class="n">{len(entries)}</span></button>',
+            "<ul>",
+        ])
+        parts.extend(render_tree_children(file_tree))
+        parts.extend([
+            "</ul></nav>",
+            '<div class="side-actions">',
+            f'<a class="link-btn" id="back-to-summary" href="#summary">{label("backToTop")}</a>',
+            f'<button type="button" class="link-btn" id="reset-filters" hidden>{label("resetFilters")}</button>',
+            "</div>",
+            f'<p class="hint">{labels["keyboardHint"]}</p>',
+            "</div></aside>",
+            '<main id="main">',
+        ])
+
+        # Severity tabs and scope toolbar sit directly above the result lists.
+        parts.extend([
+            '<div class="workspace-toolbar">',
             f'<label class="sr-only" for="report-filter">{label("searchLabel")}</label>',
-            f'<input class="search" id="report-filter" type="search" autocomplete="off" placeholder="{label("searchHint")}">',
+            f'<input class="search" id="report-filter" type="search" autocomplete="off" '
+            f'placeholder="{label("searchHint")}">',
             '<div class="tabs" role="tablist" aria-label="severity filter">',
             f'<button type="button" class="tab active" data-sev="all" role="tab" '
             f'aria-selected="true">{label("filterAll")}<span class="n">{len(entries)}</span></button>',
@@ -1099,42 +1356,9 @@ class HtmlReporter(Reporter):
             )
         parts.extend([
             "</div>",
-            f'<div class="nav-heading"><span>{label("quickNav")}</span>'
-            f'<span class="nav-count" id="visible-count">{len(entries)} / {len(entries)}</span></div>',
-            '<nav class="toc" aria-label="findings navigation">',
-        ])
-        for sev in _HTML_SEVERITIES:
-            group = [
-                (index, entry)
-                for index, entry in enumerate(entries, 1)
-                if entry["sev_class"] == sev
-            ]
-            if not group:
-                continue
-            parts.append(
-                f'<section class="toc-group"><h3><span><span class="dot {sev}">●</span>'
-                f'{esc(_html_severity_name(sev, zh))}</span>'
-                f'<span class="group-count">{len(group)}</span></h3><ul class="toc">'
-            )
-            for index, entry in group:
-                item = entry["item"]
-                parts.append(
-                    f'<li class="toc-item {entry["sev_class"]}" data-sev="{entry["sev_class"]}" '
-                    f'data-verdict="{esc(entry["verdict"])}" data-vex="{esc(entry["vex"])}" '
-                    f'data-search="{entry["search"]}">'
-                    f'<a href="#finding-{index}"><span class="toc-id">{esc(item["ruleId"])}</span>'
-                    f'<span class="toc-loc">{esc(entry["finding_location"])}</span></a></li>'
-                )
-            parts.append("</ul></section>")
-        parts.extend([
-            "</nav>",
-            '<div class="side-actions">',
-            f'<a class="link-btn" href="#summary">{label("backToTop")}</a>',
-            f'<button type="button" class="link-btn" id="reset-filters" hidden>{label("resetFilters")}</button>',
+            f'<span class="toolbar-count" id="scope-label" data-all="{label("allFiles")}">'
+            f'{label("allFiles")}</span>',
             "</div>",
-            f'<p class="hint">{labels["keyboardHint"]}</p>',
-            "</div></aside>",
-            '<main id="main">',
         ])
 
         # Executive summary.
@@ -1197,12 +1421,13 @@ class HtmlReporter(Reporter):
         parts.append(f'<p class="sort-note">{label("filterHint")}</p>')
         parts.append("</section>")
 
-        # Sortable-looking, scannable issue index. Clicking a row jumps to the finding.
+        # Sortable, scannable issue index. No expanded finding cards are rendered.
         parts.extend([
             '<section id="index" aria-labelledby="index-h">',
             f'<h2 id="index-h">{label("indexTitle")}'
-            f'<span class="count">{len(entries)}</span></h2>',
+            f'<span class="count" id="findings-count">{len(entries)}</span></h2>',
             f'<p class="sort-note">{label("sortNote")}</p>',
+            f'<p class="panel" id="no-match" hidden>{label("noMatch")}</p>',
             '<div class="panel"><table class="index-table">',
             "<thead><tr>",
             f'<th scope="col">#</th>'
@@ -1230,14 +1455,15 @@ class HtmlReporter(Reporter):
                 sla_hours = int(sla_match.group(1)) * (24 if sla_match.group(2).lower() == "d" else 1)
             parts.append(
                 f'<tr class="index-row" data-sev="{entry["sev_class"]}" '
+                f'data-file="{esc(entry["file"])}" '
                 f'data-sev-rank="{sev_rank.get(entry["sev_class"], len(_HTML_SEVERITIES))}" '
                 f'data-risk="{esc(props.get("riskScore", 0))}" data-sla="{sla_hours}" '
                 f'data-target="#finding-{index}" '
                 f'data-verdict="{esc(entry["verdict"])}" data-vex="{esc(entry["vex"])}" '
-                f'data-search="{entry["search"]}">'
+                f'data-search="{entry["search"]}" tabindex="0">'
                 f'<td>{index:02d}</td>'
                 f'<td><span class="badge {entry["sev_class"]}">{esc(_html_severity_name(entry["sev"], zh))}</span></td>'
-                f'<td><a class="rule" href="#finding-{index}">{esc(item["ruleId"])}</a></td>'
+                f'<td><span class="rule">{esc(item["ruleId"])}</span></td>'
                 f'<td class="where">{esc(entry["finding_location"])}</td>'
                 f'<td class="num">{esc(props.get("riskScore", 0))}</td>'
                 f'<td>{esc(entry["sla"].get("sla", "n/a"))}{" !" if entry["overdue"] else ""}</td>'
@@ -1245,14 +1471,17 @@ class HtmlReporter(Reporter):
             )
         parts.extend(["</tbody></table></div></section>"])
 
-        # Finding cards: severity first, risk second; evidence before remediation.
-        colon = "：" if zh else ": "
+        # Finding cards are rendered once and revealed in a right-side drawer on row click.
         parts.extend([
-            '<section id="findings" aria-labelledby="findings-h">',
+            '<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>',
+            '<section id="findings" class="drawer" aria-labelledby="findings-h" aria-hidden="true" hidden>',
+            '<div class="drawer-head">',
             f'<h2 id="findings-h">{label("details")}'
-            f'<span class="count" id="findings-count">{len(entries)}</span></h2>',
-            f'<p class="sort-note">{label("sortNote")}</p>',
-            f'<p class="panel" id="no-match" hidden>{label("noMatch")}</p>',
+            f'<span class="count" id="details-count">{len(entries)}</span></h2>',
+            f'<button type="button" class="drawer-close" id="drawer-close" aria-label="{label("close")}">'
+            f'{label("close")}</button>',
+            "</div>",
+            '<div class="drawer-body">',
         ])
         if not entries:
             parts.append(f'<p class="panel">{label("noFindings")}</p>')
@@ -1264,35 +1493,56 @@ class HtmlReporter(Reporter):
             sev_class = entry["sev_class"]
             ssvc = props.get("ssvc") or {}
             overdue = f' <span class="overdue">({label("overdue")})</span>' if entry["overdue"] else ""
+            std_chips = (
+                "".join(
+                    f'<span class="std-chip">{esc(part.strip())}</span>'
+                    for part in entry["standards"].split(",")
+                    if part.strip()
+                )
+                if entry["standards"] != "—"
+                else '<span class="std-chip">—</span>'
+            )
             parts.extend([
                 f'<details class="finding {sev_class}" id="finding-{index}" open '
-                f'data-sev="{sev_class}" data-verdict="{esc(entry["verdict"])}" '
+                f'data-sev="{sev_class}" data-file="{esc(entry["file"])}" '
+                f'data-verdict="{esc(entry["verdict"])}" '
                 f'data-vex="{esc(entry["vex"])}" data-search="{entry["search"]}">',
                 "<summary>",
                 '<div class="finding-head">',
                 f'<span class="seq">{index:02d}</span>',
                 '<div class="title-block">',
-                f'<h3>{esc(item["ruleId"])} <span>— {esc(item["name"])}</span></h3>',
-                f'<div class="finding-loc">{esc(entry["finding_location"])} · {esc(entry["standards"])}</div>',
+                f'<h3><span class="rule-pill">{esc(item["ruleId"])}</span>'
+                f'<span class="finding-name">{esc(item["name"])}</span></h3>',
+                f'<div class="finding-loc">{esc(entry["finding_location"])}</div>',
+                f'<div class="std-chips">{std_chips}</div>',
                 "</div>",
                 f'<span class="badge {sev_class}">{esc(_html_severity_name(sev, zh))}</span>',
                 "</div>",
-                '<div class="finding-strip">',
-                f'<span>{label("risk")} <b>{esc(props.get("riskScore", 0))}</b></span>',
-                f'<span>{label("aiVerdict")} <b>{esc(props.get("aiVerdict"))} '
-                f'{esc(props.get("confidence"))}</b></span>',
-                f'<span>SSVC <b>{esc(ssvc.get("decision", "defer"))}</b></span>',
-                f'<span>{label("sla")} <b>{esc(entry["sla"].get("sla", "n/a"))}</b>{overdue}</span>',
-                f'<span>VEX <b>{esc(props.get("vexStatus"))}</b></span>',
-                f'<span>{label("severityLevel")} <b>{esc(sev)} / {esc(item.get("level"))}</b></span>',
-                "</div>",
                 "</summary>",
                 '<div class="finding-body">',
-                f'<h4>{label("evidence")}</h4><pre><code>{esc(location.get("snippet"))}</code></pre>',
-                '<section class="remediation">',
-                f'<p class="remediation-summary">{label("remediation")}{colon}'
-                f'{esc(props.get("remediation") or labels["none"])}</p>',
-                '<div class="remediation-body">',
+                '<div class="metric-grid">',
+                f'<div class="metric"><span class="metric-label">{label("risk")}</span>'
+                f'<span class="metric-value risk">{esc(props.get("riskScore", 0))}</span></div>',
+                f'<div class="metric"><span class="metric-label">{label("aiVerdict")}</span>'
+                f'<span class="metric-value">{esc(props.get("aiVerdict"))} '
+                f'<small>{esc(props.get("confidence"))}</small></span></div>',
+                '<div class="metric"><span class="metric-label">SSVC</span>'
+                f'<span class="metric-value">{esc(ssvc.get("decision", "defer"))}</span></div>',
+                f'<div class="metric"><span class="metric-label">{label("sla")}</span>'
+                f'<span class="metric-value">{esc(entry["sla"].get("sla", "n/a"))}{overdue}</span></div>',
+                '<div class="metric"><span class="metric-label">VEX</span>'
+                f'<span class="metric-value">{esc(props.get("vexStatus"))}</span></div>',
+                f'<div class="metric"><span class="metric-label">{label("severityLevel")}</span>'
+                f'<span class="metric-value">{esc(sev)} <small>/ {esc(item.get("level"))}</small></span></div>',
+                "</div>",
+                f'<h4>{label("evidence")}</h4>',
+                '<div class="code-frame">',
+                f'<div class="code-frame-head"><span>{esc(entry["finding_location"])}</span><span>snippet</span></div>',
+                f'<pre><code>{esc(location.get("snippet"))}</code></pre>',
+                "</div>",
+                f'<h4>{label("remediation")}</h4>',
+                f'<div class="fix-callout">{esc(props.get("remediation") or labels["none"])}</div>',
+                '<div class="detail-rows">',
             ])
             sarif_ex = props.get("sarifEx") or {}
             for heading, key in (
@@ -1303,25 +1553,35 @@ class HtmlReporter(Reporter):
             ):
                 value = sarif_ex.get(key)
                 if value:
-                    parts.append(f'<h4>{label(heading)}</h4><p>{esc(value)}</p>')
+                    parts.append(
+                        f'<div class="detail-row"><span class="row-label">{label(heading)}</span>'
+                        f'<p>{esc(value)}</p></div>'
+                    )
             before = sarif_ex.get("before")
             after = sarif_ex.get("after")
             if before or after:
                 parts.append('<div class="code-pair">')
                 for heading, value in (("before", before), ("after", after)):
                     if value:
+                        side = "before" if heading == "before" else "after"
                         parts.append(
-                            f'<div><h4>{label(heading)}</h4><pre><code>{esc(value)}</code></pre></div>'
+                            f'<div class="code-card {side}">'
+                            f'<div class="code-card-head">{label(heading)}</div>'
+                            f'<pre><code>{esc(value)}</code></pre></div>'
                         )
                 parts.append("</div>")
-            parts.extend(["</div></section>", '<nav class="finding-nav" aria-label="finding navigation">'])
-            if index > 1:
-                parts.append(f'<a href="#finding-{index - 1}">← {label("previous")}</a>')
-            parts.append(f'<a href="#index">{label("backToIndex")}</a>')
-            if index < len(entries):
-                parts.append(f'<a href="#finding-{index + 1}">{label("next")} →</a>')
-            parts.extend(["</nav>", "</div>", "</details>"])
-        parts.append("</section>")
+            parts.extend(["</div>", "</details>"])
+        prev_label = f'← {label("previous")}'
+        next_label = f'{label("next")} →'
+        nav_disabled = ' class="nav-disabled"' if len(entries) < 2 else ""
+        parts.extend([
+            "</div>",
+            '<nav class="drawer-foot" aria-label="finding navigation">',
+            f'<a id="drawer-prev" data-label="{prev_label}" href="#finding-1" data-goto="1"{nav_disabled}>{prev_label}</a>',
+            f'<a id="drawer-next" data-label="{next_label}" href="#finding-2" data-goto="2"{nav_disabled}>{next_label}</a>',
+            "</nav>",
+            "</section>",
+        ])
 
         if scan.get("notes"):
             parts.extend([
@@ -1419,14 +1679,17 @@ _HTML_LABELS_ZH = {
     "noMatch": "没有匹配的发现，请调整搜索词或严重度筛选。",
     "backToTop": "返回摘要",
     "indexTitle": "问题清单",
-    "sortNote": "按严重度、风险分从高到低排序；点击卡片标题可展开或收起，点击清单表头可排序，点击规则或目录可直达详情。",
+    "sortNote": "按严重度、风险分从高到低排序；点击清单表头可排序，点击左侧文件树或分级 Tab 可筛选，点击清单行在右侧抽屉查看详情，按 j/k 逐条浏览。",
     "rule": "规则",
     "verdict": "判定",
     "resetFilters": "重置筛选",
+    "scanTree": "扫描文件",
+    "allFiles": "全部文件",
     "previous": "上一条",
     "next": "下一条",
     "backToIndex": "回到清单",
-    "keyboardHint": "<kbd>/</kbd> 搜索 · <kbd>j</kbd>/<kbd>k</kbd> 下一条/上一条 · Esc 清除",
+    "close": "关闭",
+    "keyboardHint": "<kbd>/</kbd> 搜索 · <kbd>j</kbd>/<kbd>k</kbd> 下一条/上一条 · Esc 关闭/清除",
     "filterHint": "点击上方分布表的任意分类可筛选；再次点击取消筛选。",
 }
 
@@ -1491,14 +1754,17 @@ _HTML_LABELS_EN = {
     "noMatch": "No matching findings. Adjust the search term or severity filter.",
     "backToTop": "Back to summary",
     "indexTitle": "Issue index",
-    "sortNote": "Sorted by severity then risk score; click a card header to expand or collapse, click index headers to sort, or a rule / TOC entry to jump to details.",
+    "sortNote": "Sorted by severity then risk score; click index headers to sort, use the file tree or severity tabs to filter, click a row to open its details in the right-hand drawer, and press j/k to browse.",
     "rule": "Rule",
     "verdict": "Verdict",
     "resetFilters": "Reset filters",
+    "scanTree": "Scanned files",
+    "allFiles": "All files",
     "previous": "Previous",
     "next": "Next",
     "backToIndex": "Back to index",
-    "keyboardHint": "<kbd>/</kbd> search · <kbd>j</kbd>/<kbd>k</kbd> next/prev · Esc clears",
+    "close": "Close",
+    "keyboardHint": "<kbd>/</kbd> search · <kbd>j</kbd>/<kbd>k</kbd> next/prev · Esc closes/clears",
     "filterHint": "Click any category in the tables above to filter; click it again to clear.",
 }
 

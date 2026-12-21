@@ -12,7 +12,7 @@
           "type": "application",
           "bom-ref": "scanner-cli",
           "name": "frontend-source-security-scanner",
-          "version": "4.0.0"
+          "version": "5.8.1"
         }
       ]
     },
@@ -70,7 +70,7 @@
     {
       "bom-ref": "scanner-cli",
       "name": "frontend-source-security-scanner",
-      "version": "4.0.0",
+      "version": "5.8.1",
       "provider": {
         "name": "OWASP-aligned"
       },
@@ -84,11 +84,11 @@
     {
       "bom-ref": "scanner-rules",
       "name": "scanner-rules",
-      "version": "4.0.0",
+      "version": "5.8.1",
       "properties": [
         {
           "name": "scanner:rulesHash",
-          "value": "1970d7ecb06333aedb53c2bf6a6c1d8c276e42dc9c9d8a5973160a372216be31"
+          "value": "e95fa41d26b913567aff4b5a7a20d912c7ef78c660d71015d8da0beec24cfe6f"
         }
       ]
     }

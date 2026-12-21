@@ -57,7 +57,7 @@ def run_pipeline(target, overrides=None):
     apply_all(findings, ctx, config)
     apply_risk(findings, config)
     apply_sla(findings, ctx, config)
-    report = build_report(ctx, findings, config, {"version": "4.0.0", "hash": "test"}, "2026-01-01T00:00:00Z", 1)
+    report = build_report(ctx, findings, config, {"version": "5.8.1", "hash": "test"}, "2026-01-01T00:00:00Z", 1)
     return ctx, findings, report
 
 
@@ -186,6 +186,9 @@ class DetectorTests(unittest.TestCase):
         _ctx, _findings, report = run_pipeline(VULN)
         html = render_reports(report, ["html"])["html"]
         self.assertIn('class="sidebar"', html)
+        self.assertIn('class="tree"', html)
+        self.assertIn('data-file="all"', html)
+        self.assertIn("data-file=", html)
         self.assertIn("position: sticky", html)
         self.assertIn('id="report-filter"', html)
         self.assertIn('data-sev="critical"', html)
@@ -197,7 +200,18 @@ class DetectorTests(unittest.TestCase):
         self.assertIn('role="tablist"', html)
         self.assertIn("overflow-x: hidden", html)
         self.assertIn("white-space: pre-wrap", html)
-        self.assertIn("scrollbar-width: none", html)
+        self.assertIn("scrollbar-width: thin", html)
+        self.assertIn("grid-template-rows: auto minmax(0, 1fr) auto", html)
+        self.assertIn("--page-width: 1400px", html)
+        self.assertIn(".layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; width: 100%; max-width: var(--page-width);", html)
+        self.assertIn("padding: 18px 24px 18px;", html)
+        self.assertIn(".sidebar-inner { display: flex; flex-direction: column;", html)
+        self.assertIn(".side-actions { flex: none;", html)
+        self.assertIn(".index-table thead th { position: sticky; top: 64px;", html)
+        self.assertIn(".card.critical::before", html)
+        self.assertNotIn("main.addEventListener('scroll', updateActive", html)
+        self.assertNotIn("sidebar.scrollTop +=", html)
+        self.assertIn("main.scrollTop = 0", html)
         self.assertNotIn(".toc { max-height", html)
         self.assertIn('data-filter-kind="sev"', html)
         self.assertIn('data-verdict="confirmed"', html)
@@ -211,11 +225,38 @@ class DetectorTests(unittest.TestCase):
         self.assertIn('class="hint"', html)
         self.assertNotIn("collapse-all", html)
         self.assertNotIn("折叠修复说明", html)
-        self.assertIn("<summary>", html)
-        first = html.index('<details class="finding')
-        second = html.index('<details class="finding', first + 1)
-        self.assertIn('class="badge critical"', html[first:second])
-        self.assertGreaterEqual(html.count('href="#finding-'), 2 * len(report["results"]))
+        self.assertIn('id="back-to-summary"', html)
+        self.assertIn("summary.hidden = specificFile", html)
+        self.assertIn(
+            '<section id="findings" class="drawer" aria-labelledby="findings-h" aria-hidden="true" hidden>',
+            html,
+        )
+        self.assertIn('id="drawer-backdrop"', html)
+        self.assertIn('id="drawer-close"', html)
+        self.assertIn("function openDrawer", html)
+        self.assertIn("function closeDrawer", html)
+        self.assertNotIn("findings.hidden = !specificFile", html)
+        self.assertIn('<details class="finding', html)
+        self.assertIn('class="metric-grid"', html)
+        self.assertIn('class="code-frame"', html)
+        self.assertIn('class="fix-callout"', html)
+        self.assertIn('class="detail-row"', html)
+        self.assertIn('class="code-card before"', html)
+        self.assertIn('class="code-card after"', html)
+        self.assertIn('href="#finding-', html)
+        self.assertIn('data-goto="', html)
+        self.assertNotIn('data-close-drawer', html)
+        self.assertIn(".drawer-foot .nav-disabled", html)
+        self.assertIn('data-label=', html)
+        self.assertIn("justify-content: space-between; gap: 8px; padding: 10px 18px", html)
+        self.assertIn('id="drawer-prev"', html)
+        self.assertIn('id="drawer-next"', html)
+        self.assertIn('class="index-row"', html)
+        self.assertIn('id="notes"', html)
+        self.assertIn('id="boundaries"', html)
+        self.assertIn("notes.hidden = specificFile", html)
+        self.assertIn("boundaries.hidden = specificFile", html)
+        self.assertIn("v5.8.1", html)
 
     def test_eval_finding_line_and_evidence(self):
         _ctx, findings, _report = run_pipeline(VULN)
@@ -271,8 +312,10 @@ class CliTests(EnvIsolation):
             html = (Path(out) / "results.html").read_text(encoding="utf-8")
             self.assertIn("<!DOCTYPE html>", html)
             self.assertIn("前端源码安全扫描报告", html)
+            self.assertIn("<dt>规则库</dt><dd><code>5.8.1 (", html)
             self.assertIn("修复建议", html)
-            self.assertIn("修复前", html)
+            self.assertIn("问题清单", html)
+            self.assertIn("发现详情", html)
 
     @unittest.skipIf(Draft7Validator is None, "jsonschema not installed")
     def test_sarif_schema_validation_command(self):
@@ -318,7 +361,7 @@ class CliTests(EnvIsolation):
             self.assertTrue(any(f.suppressed for f in findings))
 
     def test_version_and_plugin_registry(self):
-        self.assertEqual(__version__, "4.0.0")
+        self.assertEqual(__version__, "5.8.1")
         from scanner.plugins import registry
         self.assertIn("reviewer", registry())
         self.assertIn("offline", registry()["reviewer"])

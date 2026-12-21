@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "frontend-source-security-scanner",
-          "version": "4.0.0",
+          "version": "5.8.1",
           "informationUri": "https://owasp.org/ASVS/",
           "rules": [
             {
@@ -2579,8 +2579,8 @@
             "ai_rmf": "1.0",
             "csaf_vex": "2.0"
           },
-          "rulesVersion": "4.0.0",
-          "rulesHash": "1970d7ecb06333aedb53c2bf6a6c1d8c276e42dc9c9d8a5973160a372216be31",
+          "rulesVersion": "5.8.1",
+          "rulesHash": "e95fa41d26b913567aff4b5a7a20d912c7ef78c660d71015d8da0beec24cfe6f",
           "stats": {
             "recoveryQuality": {
               "average": 1.0,

@@ -20,13 +20,18 @@
   --medium: #8a6d0b;
   --low: #1d4ed8;
   --info: #475569;
+  --page-width: 1400px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
+html, body { height: 100%; }
 body {
   margin: 0;
   overflow-x: hidden;
+  overflow-y: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--bg);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
@@ -36,7 +41,7 @@ body {
 .skip-link { position: absolute; left: -9999px; top: 0; }
 .skip-link:focus { left: 12px; top: 12px; z-index: 30; padding: 8px 14px; background: #fff; border: 2px solid var(--accent); }
 .report-header { background: linear-gradient(135deg, #16324f, #24547d); color: #fff; }
-.header-inner { max-width: 1360px; margin: 0 auto; padding: 18px 24px 16px; }
+.header-inner { width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px 16px; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; opacity: .8; margin: 0 0 4px; }
 .report-header h1 { margin: 0; font-size: 23px; line-height: 1.3; }
 .meta-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 12px; }
@@ -44,11 +49,10 @@ body {
 .meta-strip dt { display: inline; opacity: .72; margin-right: 5px; }
 .meta-strip dd { display: inline; margin: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
 .meta-strip code { background: none; padding: 0; color: inherit; }
-.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto; padding: 22px 24px 56px; align-items: stretch; }
-.sidebar { align-self: stretch; }
-.sidebar-inner { position: sticky; top: 14px; height: fit-content; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 32, 50, .04); }
-.sidebar-inner::-webkit-scrollbar { display: none; }
-.nav-heading { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; display: flex; justify-content: space-between; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px 18px; min-height: 0; overflow: hidden; align-items: stretch; }
+.sidebar { align-self: stretch; min-height: 0; }
+.sidebar-inner { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 32, 50, .04); }
+.nav-heading { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; display: flex; justify-content: space-between; }
 .nav-count { font-variant-numeric: tabular-nums; color: var(--accent-2); }
 .search { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; }
 .search:focus { border-color: var(--accent-2); outline: 2px solid rgba(36,84,125,.18); }
@@ -62,48 +66,62 @@ body {
 .tab.high.active { background: var(--high); border-color: var(--high); }
 .tab.medium.active { background: var(--medium); border-color: var(--medium); }
 .tab.low.active { background: var(--low); border-color: var(--low); }
-.toc { margin: 0; padding: 0; list-style: none; }
-.toc-group { margin-bottom: 6px; }
-.toc-group h3 { margin: 0 0 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; justify-content: space-between; }
-.toc-group h3 .dot { margin-right: 5px; }
-.dot.critical { color: var(--critical); }
-.dot.high { color: var(--high); }
-.dot.medium { color: var(--medium); }
-.dot.low { color: var(--low); }
-.dot.info { color: var(--info); }
-.toc-item { display: block; border-left: 3px solid transparent; padding: 1px 5px; border-radius: 0 4px 4px 0; }
-.toc-item:hover { background: var(--soft); }
-.toc-item a { color: var(--ink); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toc-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
-.toc-loc { font-size: 10px; color: var(--muted); margin-left: 6px; }
-.toc-item.critical { border-left-color: var(--critical); }
-.toc-item.high { border-left-color: var(--high); }
-.toc-item.medium { border-left-color: var(--medium); }
-.toc-item.low { border-left-color: var(--low); }
-.toc-item.active { background: var(--soft); font-weight: 600; }
-.toc-item.active .toc-id { color: var(--accent-2); }
-.index-table tr.active { background: var(--soft); }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c7d2de transparent; padding-right: 2px; }
+.tree::-webkit-scrollbar, main::-webkit-scrollbar { width: 8px; }
+.tree::-webkit-scrollbar-thumb, main::-webkit-scrollbar-thumb { background: #c7d2de; border-radius: 8px; }
+.tree ul { padding-left: 13px; border-left: 1px solid var(--line); margin-left: 7px; }
+.tree-node { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: inherit; font-size: 11px; padding: 4px 6px; text-align: left; cursor: pointer; }
+.tree-node:hover { background: var(--soft); }
+.tree-node.active { background: var(--accent); color: #fff; font-weight: 600; }
+.tree-node.current:not(.active) { background: var(--soft); }
+.tree-node.all { margin-bottom: 6px; font-weight: 600; }
+.tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.tree-node .n { font-size: 10px; opacity: .8; }
+.tree-counts { display: inline-flex; gap: 2px; flex: none; }
+.tree-counts i { font-style: normal; font-size: 9px; min-width: 14px; text-align: center; border-radius: 7px; padding: 0 3px; background: var(--soft); color: var(--muted); }
+.tree-counts i.critical { background: #fdeceb; color: var(--critical); }
+.tree-counts i.high { background: #fff1e5; color: var(--high); }
+.tree-counts i.medium { background: #fdf6d8; color: var(--medium); }
+.tree-counts i.low { background: #e8efff; color: var(--low); }
+.tree-dir > summary { cursor: pointer; list-style: none; font-size: 11px; color: var(--muted); padding: 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tree-dir > summary::-webkit-details-marker { display: none; }
+.tree-dir > summary::before { content: "▾"; font-size: 9px; }
+.tree-dir:not([open]) > summary::before { content: "▸"; }
+.tree-dir > summary .tree-label { flex: 1 1 auto; }
+.workspace-toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 6px rgba(16, 32, 50, .06); }
+.workspace-toolbar .search { flex: 1 1 220px; width: auto; }
+.workspace-toolbar .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 0; }
+.workspace-toolbar .tab { padding: 5px 10px; }
+.toolbar-count { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; font-variant-numeric: tabular-nums; }
+.index-table thead th { position: sticky; top: 64px; z-index: 3; }
+.index-table tr.active { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent-2); }
 .filter-row { cursor: pointer; }
 .filter-row:hover td, .filter-row.active td { background: var(--soft); }
 .filter-row.active td:first-child { font-weight: 700; color: var(--accent-2); }
 mark.hit { background: #fff2a8; color: inherit; padding: 0 1px; border-radius: 2px; }
-.hint { font-size: 10px; color: var(--muted); margin: 8px 0 0; }
+.hint { flex: none; font-size: 10px; color: var(--muted); margin: 8px 0 0; }
 kbd { font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
-.side-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.side-actions { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .link-btn { font: inherit; font-size: 11px; color: var(--accent-2); background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; cursor: pointer; text-decoration: none; }
 .link-btn:hover { border-color: var(--accent-2); }
-main { min-width: 0; }
-main > section { margin-bottom: 22px; }
-h2 { font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
-h2 .count { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+main { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #c7d2de transparent; }
+main > section { margin-bottom: 22px; scroll-margin-top: 72px; }
+h2 { display: flex; align-items: baseline; gap: 8px; font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+h2 .count { font-size: 11px; color: var(--muted); font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--soft); font-variant-numeric: tabular-nums; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; }
+.card { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; }
+.card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--line); }
 .card .num { display: block; font-size: 22px; font-weight: 700; line-height: 1.2; }
 .card .cap { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .card.critical .num { color: var(--critical); }
 .card.high .num { color: var(--high); }
 .card.medium .num { color: var(--medium); }
 .card.low .num { color: var(--low); }
+.card.critical::before { background: var(--critical); }
+.card.high::before { background: var(--high); }
+.card.medium::before { background: var(--medium); }
+.card.low::before { background: var(--low); }
 .tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -131,78 +149,107 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sortable.sorted .arrow { opacity: 1; }
 .sort-note { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
 .finding-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.finding { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--info); border-radius: 10px; margin-bottom: 12px; scroll-margin-top: 14px; transition: border-color .12s ease, box-shadow .12s ease; }
-.finding:hover { border-color: #c6d2df; }
-.finding[open]:hover { box-shadow: 0 2px 8px rgba(16, 32, 50, .05); }
-.finding > summary { cursor: pointer; list-style: none; padding: 14px 16px 10px; }
-.finding > summary::-webkit-details-marker { display: none; }
-.finding > summary::after { content: "▾"; float: right; color: var(--muted); font-size: 12px; transition: transform .15s ease; }
-.finding:not([open]) > summary::after { transform: rotate(-90deg); }
-.finding > summary:hover { background: var(--soft); }
-.finding:target { box-shadow: 0 0 0 3px rgba(36,84,125,.28); }
-.finding-body { padding: 0 16px 14px; }
-.finding.critical { border-left-color: var(--critical); }
-.finding.high { border-left-color: var(--high); }
-.finding.medium { border-left-color: var(--medium); }
-.finding.low { border-left-color: var(--low); }
-.finding-head { display: flex; align-items: flex-start; gap: 10px; }
-.seq { font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); padding-top: 2px; }
+.finding { margin-bottom: 0; scroll-margin-top: 72px; }
+.finding > summary { cursor: default; list-style: none; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.finding > summary::-webkit-details-marker, .finding > summary::after { display: none; }
+.finding-head { display: flex; align-items: flex-start; gap: 12px; }
+.seq { flex: none; font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); padding-top: 2px; }
 .title-block { flex: 1 1 auto; min-width: 0; }
-.title-block h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
-.title-block h3 span { font-weight: 400; color: var(--muted); }
-.finding-loc { font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--soft); color: var(--info); white-space: nowrap; }
+.title-block h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.rule-pill { font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; background: #16324f; color: #fff; border-radius: 4px; padding: 2px 7px; }
+.finding-name { font-weight: 600; }
+.finding-loc { font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+.std-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.std-chip { font-size: 10px; font-weight: 600; color: #415a72; background: #e7eef6; border-radius: 4px; padding: 2px 6px; }
+.badge { display: inline-block; flex: none; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--soft); color: var(--info); white-space: nowrap; }
 .badge.critical { background: #fdeceb; color: var(--critical); }
 .badge.high { background: #fff1e5; color: var(--high); }
 .badge.medium { background: #fdf6d8; color: var(--medium); }
 .badge.low { background: #e8efff; color: var(--low); }
-.finding-strip { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; padding: 7px 10px; background: var(--soft); border-radius: 5px; font-size: 11px; }
-.finding-strip span { color: var(--muted); }
-.finding-strip b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.finding-strip .overdue { color: var(--critical); font-weight: 700; }
-.finding-body h4:first-child { margin-top: 0; }
-h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 10px 0 4px; }
+.metric-grid { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.metric { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; padding: 0; }
+.metric-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.metric-value { font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-value small { font-size: 10px; font-weight: 600; color: var(--muted); }
+.metric-value.risk { color: var(--critical); font-size: 13px; }
+.metric-value .overdue { color: var(--critical); font-size: 10px; }
+.finding-body { padding: 14px 0 16px; }
+.finding-body h4 { display: flex; align-items: center; gap: 7px; margin: 18px 0 9px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.finding-body h4::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--accent-2); }
 code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; }
 code { background: var(--soft); padding: 1px 4px; border-radius: 3px; font-size: .92em; }
-pre { margin: 0; padding: 9px 11px; background: #0f1b27; color: #e8eef5; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; }
+pre { margin: 0; padding: 10px 12px; background: #0f1b27; color: #e8eef5; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; }
 pre code { background: none; padding: 0; color: inherit; }
-.remediation { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfe; }
-.remediation-summary { padding: 8px 10px; font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
-.remediation-body { padding: 0 12px 10px; }
-.remediation-body p { margin: 4px 0; font-size: 12px; }
-.code-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.finding-nav { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; font-size: 11px; }
-.finding-nav a { color: var(--accent-2); text-decoration: none; }
-.finding-nav a:hover { text-decoration: underline; }
+.code-frame { overflow: hidden; }
+.code-frame-head { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; background: #1b2a3a; color: #93a9bf; font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.code-frame pre { border-radius: 0; }
+.fix-callout { padding: 10px 12px; background: #eef7f1; border-left: 3px solid #2f855a; font-size: 13px; line-height: 1.65; color: #1c4532; overflow-wrap: anywhere; }
+.detail-rows { margin-top: 8px; }
+.detail-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.detail-row:last-child { border-bottom: 0; }
+.row-label { font-size: 11px; font-weight: 700; color: var(--muted); padding-top: 2px; }
+.detail-row p { margin: 0; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.code-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.code-card { overflow: hidden; }
+.code-card-head { padding: 5px 10px; font-size: 11px; font-weight: 700; }
+.code-card.before .code-card-head { background: #fdeceb; color: #b91c1c; }
+.code-card.after .code-card-head { background: #e8f5ee; color: #1b7a43; }
+.code-card pre { border-radius: 0; font-size: 11px; }
+.drawer-foot { flex: none; display: flex; justify-content: space-between; gap: 8px; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--line); font-size: 11px; }
+.drawer-foot a { color: var(--accent-2); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+.drawer-foot a:hover { border-color: var(--accent-2); background: var(--soft); }
+.drawer-foot .nav-disabled { color: #aab6c3; padding: 5px 10px; }
+.drawer-backdrop { position: fixed; inset: 0; z-index: 28; background: rgba(16, 32, 50, .38); opacity: 0; transition: opacity .18s ease; }
+.drawer-backdrop.open { opacity: 1; }
+.drawer { position: fixed; top: 0; right: 0; z-index: 29; display: flex; flex-direction: column; width: min(720px, 94vw); height: 100vh; min-height: 0; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(16, 32, 50, .18); transform: translateX(100%); transition: transform .2s ease; }
+.drawer.open { transform: translateX(0); }
+.drawer-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.drawer-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; }
+.drawer-close { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; color: var(--accent-2); cursor: pointer; }
+.drawer-close:hover { border-color: var(--accent-2); }
+.drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 22px; }
+.drawer-body .finding { margin-bottom: 0; }
 .callout { border-left: 4px solid var(--medium); background: #fffbeb; padding: 10px 13px; border-radius: 4px; font-size: 12px; }
-ul.notes { margin: 0; padding-left: 20px; font-size: 12px; }
-footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 12px; color: var(--muted); font-size: 11px; }
+ul.notes { margin: 0; padding: 12px 14px 12px 30px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+footer.report-footer { border-top: 1px solid var(--line); background: var(--surface); padding: 6px 0; color: var(--muted); font-size: 11px; box-shadow: 0 -1px 3px rgba(16, 32, 50, .04); }
+footer.report-footer .header-inner { padding: 6px 24px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 @media (max-width: 980px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar-inner { position: static; }
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .sidebar-inner { height: auto; max-height: 168px; }
 }
 @media (max-width: 760px) {
   .index-table th:nth-child(6), .index-table td:nth-child(6),
   .index-table th:nth-child(7), .index-table td:nth-child(7) { display: none; }
 }
 @media (max-width: 620px) {
-  .layout { padding: 14px 12px 40px; }
-  .header-inner { padding: 14px 12px; }
+  .layout { padding: 10px 12px; }
+  .header-inner, footer.report-footer .header-inner { padding: 14px 12px; }
   .report-header h1 { font-size: 19px; }
   .finding-head { flex-wrap: wrap; }
+  .drawer { width: 100vw; }
+  .detail-row { grid-template-columns: 1fr; gap: 2px; }
 }
 @media print {
   @page { size: A4; margin: 14mm; }
+  html, body { height: auto; overflow: visible; display: block; }
   body { background: #fff; font-size: 9.5pt; }
   .report-header { background: none !important; color: #000; border-bottom: 2pt solid #000; }
   .header-inner, .layout { max-width: none; padding: 0; }
-  .sidebar, .finding-toolbar, .finding-nav, .skip-link, .search, .tabs, .side-actions, .hint { display: none !important; }
-  .layout { display: block; }
-  .finding, .panel, .card, .remediation { break-inside: avoid; page-break-inside: avoid; }
+  .sidebar, .workspace-toolbar, .finding-toolbar, .drawer-foot, .skip-link, .search, .tabs, .side-actions, .hint { display: none !important; }
+  .drawer-backdrop, .drawer-head { display: none !important; }
+  .drawer { position: static !important; display: block !important; width: auto !important; height: auto !important; max-height: none !important; transform: none !important; box-shadow: none; border-left: 0; overflow: visible; }
+  .drawer-body { overflow: visible; padding: 0; }
+  .drawer-body .finding[hidden] { display: block !important; }
+  .layout { display: block; overflow: visible; }
+  main { overflow: visible; height: auto; padding-right: 0; }
+  .workspace-toolbar { position: static; box-shadow: none; }
+  .index-table thead th { position: static; }
+  .finding, .panel, .card { break-inside: avoid; page-break-inside: avoid; }
   details.finding:not([open]) > *:not(summary) { display: block !important; }
   pre { background: #f3f4f6 !important; color: #111 !important; border: 1px solid #ccc; }
+  .code-frame-head { background: #f3f4f6 !important; color: #111 !important; border-bottom: 1px solid #ccc; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 </style>
@@ -217,12 +264,29 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
 <div><dt>扫描 ID</dt><dd><code>d7f775a3-9bce-4531-b634-a5bdfe1c7938</code></dd></div>
 <div><dt>时间</dt><dd><code>2026-12-18T14:48:33.519567+00:00 → 2026-12-18T14:48:33.706921+00:00 (187 ms)</code></dd></div>
 <div><dt>引擎</dt><dd><code>rust</code></dd></div>
-<div><dt>规则库</dt><dd><code>4.0.0 (1970d7ecb063)</code></dd></div>
+<div><dt>规则库</dt><dd><code>5.8.1 (e95fa41d26b9)</code></dd></div>
 <div><dt>还原质量（平均 / 最低）</dt><dd><code>1.0 / 1.0</code></dd></div>
 </dl>
 </div></header>
 <div class="layout">
-<aside class="sidebar" aria-label="report navigation"><div class="sidebar-inner">
+<aside class="sidebar" aria-label="scan file tree"><div class="sidebar-inner">
+<div class="nav-heading"><span>扫描文件</span><span class="nav-count" id="visible-count">22 / 22</span></div>
+<nav class="tree" aria-label="scan file tree">
+<button type="button" class="tree-node all active" data-file="all"><span class="tree-label">全部文件</span><span class="n">22</span></button>
+<ul>
+<li><button type="button" class="tree-node file" data-file="package-lock.json" title="package-lock.json"><span class="tree-label">package-lock.json</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 1">1</i></span></button></li>
+<li><button type="button" class="tree-node file" data-file="webpack.config.js" title="webpack.config.js"><span class="tree-label">webpack.config.js</span><span class="tree-counts"><i class="low" title="低危 1">1</i></span></button></li>
+<li><details class="tree-dir" open><summary><span class="tree-label">app.js.map</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="medium" title="中危 1">1</i></span></summary><ul><li><details class="tree-dir" open><summary><span class="tree-label">src</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="medium" title="中危 1">1</i></span></summary><ul><li><button type="button" class="tree-node file" data-file="app.js.map:src/original.js" title="app.js.map:src/original.js"><span class="tree-label">original.js</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="medium" title="中危 1">1</i></span></button></li></ul></details></li></ul></details></li>
+<li><details class="tree-dir" open><summary><span class="tree-label">src</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 4">4</i><i class="medium" title="中危 10">10</i><i class="low" title="低危 2">2</i></span></summary><ul><li><button type="button" class="tree-node file" data-file="src/app.js" title="src/app.js"><span class="tree-label">app.js</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 4">4</i><i class="medium" title="中危 10">10</i><i class="low" title="低危 2">2</i></span></button></li></ul></details></li>
+</ul></nav>
+<div class="side-actions">
+<a class="link-btn" id="back-to-summary" href="#summary">返回摘要</a>
+<button type="button" class="link-btn" id="reset-filters" hidden>重置筛选</button>
+</div>
+<p class="hint"><kbd>/</kbd> 搜索 · <kbd>j</kbd>/<kbd>k</kbd> 下一条/上一条 · Esc 关闭/清除</p>
+</div></aside>
+<main id="main">
+<div class="workspace-toolbar">
 <label class="sr-only" for="report-filter">按规则、文件或证据搜索</label>
 <input class="search" id="report-filter" type="search" autocomplete="off" placeholder="搜索规则 / 文件 / 证据…（按 / 聚焦）">
 <div class="tabs" role="tablist" aria-label="severity filter">
@@ -233,46 +297,8 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
 <button type="button" class="tab low" data-sev="low" role="tab" aria-selected="false">低危<span class="n">3</span></button>
 <button type="button" class="tab info" data-sev="info" role="tab" aria-selected="false" disabled>提示<span class="n">0</span></button>
 </div>
-<div class="nav-heading"><span>问题定位</span><span class="nav-count" id="visible-count">22 / 22</span></div>
-<nav class="toc" aria-label="findings navigation">
-<section class="toc-group"><h3><span><span class="dot critical">●</span>严重</span><span class="group-count">3</span></h3><ul class="toc">
-<li class="toc-item critical" data-sev="critical" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed"><a href="#finding-1"><span class="toc-id">aws-access-key</span><span class="toc-loc">app.js.map:src/original.js:1</span></a></li>
-<li class="toc-item critical" data-sev="critical" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed"><a href="#finding-2"><span class="toc-id">aws-access-key</span><span class="toc-loc">src/app.js:1</span></a></li>
-<li class="toc-item critical" data-sev="critical" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:8 minimist@1.2.5 — cve-2021-44906 minimist prototype pollution cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed"><a href="#finding-3"><span class="toc-id">known-cve</span><span class="toc-loc">package-lock.json:8</span></a></li>
-</ul></section>
-<section class="toc-group"><h3><span><span class="dot high">●</span>高危</span><span class="group-count">5</span></h3><ul class="toc">
-<li class="toc-item high" data-sev="high" data-verdict="confirmed" data-vex="affected" data-search="proto-write __proto__ / prototype 写入 src/app.js:8 obj.__proto__ = {}; cwe-1321, a08:2025, v5.3 对象合并使用白名单或 object.create(null)，禁止用户可控键写入原型。 confirmed"><a href="#finding-4"><span class="toc-id">proto-write</span><span class="toc-loc">src/app.js:8</span></a></li>
-<li class="toc-item high" data-sev="high" data-verdict="suspected" data-vex="affected" data-search="jwt-token jwt 硬编码 src/app.js:3 const token=&#x27;****&#x27;; cwe-798, a07:2025, v2.10, v14.3 不要在前端存储长期 jwt；使用 httponly cookie 或短期令牌。 suspected"><a href="#finding-5"><span class="toc-id">jwt-token</span><span class="toc-loc">src/app.js:3</span></a></li>
-<li class="toc-item high" data-sev="high" data-verdict="suspected" data-vex="affected" data-search="eval-usage eval 调用 src/app.js:6 eval(userinput); cwe-95, a05:2025, v5.2 用 json.parse 或显式函数代替 eval，禁止执行用户可控字符串。 suspected"><a href="#finding-6"><span class="toc-id">eval-usage</span><span class="toc-loc">src/app.js:6</span></a></li>
-<li class="toc-item high" data-sev="high" data-verdict="suspected" data-vex="affected" data-search="innerhtml-assign innerhtml 赋值 src/app.js:7 el.innerhtml = userinput; cwe-79, a05:2025, v5.3 使用 textcontent 或先经 dompurify 净化后再赋值。 suspected"><a href="#finding-7"><span class="toc-id">innerHTML-assign</span><span class="toc-loc">src/app.js:7</span></a></li>
-<li class="toc-item high" data-sev="high" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2020-8203 lodash prototype pollution via zipobjectdeep cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed"><a href="#finding-8"><span class="toc-id">known-cve</span><span class="toc-loc">package-lock.json:6</span></a></li>
-</ul></section>
-<section class="toc-group"><h3><span><span class="dot medium">●</span>中危</span><span class="group-count">11</span></h3><ul class="toc">
-<li class="toc-item medium" data-sev="medium" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed"><a href="#finding-9"><span class="toc-id">target-origin-wildcard</span><span class="toc-loc">src/app.js:9</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected"><a href="#finding-10"><span class="toc-id">generic-api-key</span><span class="toc-loc">src/app.js:2</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected"><a href="#finding-11"><span class="toc-id">postmessage-no-origin</span><span class="toc-loc">src/app.js:10</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected"><a href="#finding-12"><span class="toc-id">hidden-admin-endpoint</span><span class="toc-loc">src/app.js:11</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected"><a href="#finding-13"><span class="toc-id">hidden-admin-endpoint</span><span class="toc-loc">src/app.js:12</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><a href="#finding-14"><span class="toc-id">high-entropy-string</span><span class="toc-loc">app.js.map:src/original.js:1</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><a href="#finding-15"><span class="toc-id">high-entropy-string</span><span class="toc-loc">src/app.js:1</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><a href="#finding-16"><span class="toc-id">high-entropy-string</span><span class="toc-loc">src/app.js:2</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><a href="#finding-17"><span class="toc-id">high-entropy-string</span><span class="toc-loc">src/app.js:11</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected"><a href="#finding-18"><span class="toc-id">pii-hardcoded</span><span class="toc-loc">src/app.js:4</span></a></li>
-<li class="toc-item medium" data-sev="medium" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed"><a href="#finding-19"><span class="toc-id">sourcemap-exposed</span><span class="toc-loc">src/app.js:14</span></a></li>
-</ul></section>
-<section class="toc-group"><h3><span><span class="dot low">●</span>低危</span><span class="group-count">3</span></h3><ul class="toc">
-<li class="toc-item low" data-sev="low" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected"><a href="#finding-20"><span class="toc-id">hidden-route</span><span class="toc-loc">src/app.js:12</span></a></li>
-<li class="toc-item low" data-sev="low" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected"><a href="#finding-21"><span class="toc-id">internal-info-exposure</span><span class="toc-loc">src/app.js:13</span></a></li>
-<li class="toc-item low" data-sev="low" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected"><a href="#finding-22"><span class="toc-id">devserver-exposed</span><span class="toc-loc">webpack.config.js:2</span></a></li>
-</ul></section>
-</nav>
-<div class="side-actions">
-<a class="link-btn" href="#summary">返回摘要</a>
-<button type="button" class="link-btn" id="reset-filters" hidden>重置筛选</button>
+<span class="toolbar-count" id="scope-label" data-all="全部文件">全部文件</span>
 </div>
-<p class="hint"><kbd>/</kbd> 搜索 · <kbd>j</kbd>/<kbd>k</kbd> 下一条/上一条 · Esc 清除</p>
-</div></aside>
-<main id="main">
 <section id="summary" aria-labelledby="summary-h">
 <h2 id="summary-h">执行摘要</h2><div class="cards">
 <div class="card"><span class="num">5</span><span class="cap">文件</span></div>
@@ -302,917 +328,906 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
 <p class="sort-note">点击上方分布表的任意分类可筛选；再次点击取消筛选。</p>
 </section>
 <section id="index" aria-labelledby="index-h">
-<h2 id="index-h">问题清单<span class="count">22</span></h2>
-<p class="sort-note">按严重度、风险分从高到低排序；点击卡片标题可展开或收起，点击清单表头可排序，点击规则或目录可直达详情。</p>
+<h2 id="index-h">问题清单<span class="count" id="findings-count">22</span></h2>
+<p class="sort-note">按严重度、风险分从高到低排序；点击清单表头可排序，点击左侧文件树或分级 Tab 可筛选，点击清单行在右侧抽屉查看详情，按 j/k 逐条浏览。</p>
+<p class="panel" id="no-match" hidden>没有匹配的发现，请调整搜索词或严重度筛选。</p>
 <div class="panel"><table class="index-table">
 <thead><tr>
 <th scope="col">#</th><th scope="col" class="sortable" data-sort="sev" tabindex="0" aria-sort="none">严重度分布<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="rule" tabindex="0" aria-sort="none">规则<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="where" tabindex="0" aria-sort="none">位置<span class="arrow">↕</span></th><th scope="col" class="sortable num" data-sort="risk" tabindex="0" aria-sort="none">风险<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="sla" tabindex="0" aria-sort="none">SLA<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="verdict" tabindex="0" aria-sort="none">判定<span class="arrow">↕</span></th>
 </tr></thead><tbody>
-<tr class="index-row" data-sev="critical" data-sev-rank="0" data-risk="9.1" data-sla="24" data-target="#finding-1" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed"><td>01</td><td><span class="badge critical">严重</span></td><td><a class="rule" href="#finding-1">aws-access-key</a></td><td class="where">app.js.map:src/original.js:1</td><td class="num">9.1</td><td>24h</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="critical" data-sev-rank="0" data-risk="9.1" data-sla="24" data-target="#finding-2" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed"><td>02</td><td><span class="badge critical">严重</span></td><td><a class="rule" href="#finding-2">aws-access-key</a></td><td class="where">src/app.js:1</td><td class="num">9.1</td><td>24h</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="critical" data-sev-rank="0" data-risk="2.94" data-sla="24" data-target="#finding-3" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:8 minimist@1.2.5 — cve-2021-44906 minimist prototype pollution cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed"><td>03</td><td><span class="badge critical">严重</span></td><td><a class="rule" href="#finding-3">known-cve</a></td><td class="where">package-lock.json:8</td><td class="num">2.94</td><td>24h</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="high" data-sev-rank="1" data-risk="9.1" data-sla="72" data-target="#finding-4" data-verdict="confirmed" data-vex="affected" data-search="proto-write __proto__ / prototype 写入 src/app.js:8 obj.__proto__ = {}; cwe-1321, a08:2025, v5.3 对象合并使用白名单或 object.create(null)，禁止用户可控键写入原型。 confirmed"><td>04</td><td><span class="badge high">高危</span></td><td><a class="rule" href="#finding-4">proto-write</a></td><td class="where">src/app.js:8</td><td class="num">9.1</td><td>72h</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="high" data-sev-rank="1" data-risk="5.46" data-sla="72" data-target="#finding-5" data-verdict="suspected" data-vex="affected" data-search="jwt-token jwt 硬编码 src/app.js:3 const token=&#x27;****&#x27;; cwe-798, a07:2025, v2.10, v14.3 不要在前端存储长期 jwt；使用 httponly cookie 或短期令牌。 suspected"><td>05</td><td><span class="badge high">高危</span></td><td><a class="rule" href="#finding-5">jwt-token</a></td><td class="where">src/app.js:3</td><td class="num">5.46</td><td>72h</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="high" data-sev-rank="1" data-risk="5.28" data-sla="72" data-target="#finding-6" data-verdict="suspected" data-vex="affected" data-search="eval-usage eval 调用 src/app.js:6 eval(userinput); cwe-95, a05:2025, v5.2 用 json.parse 或显式函数代替 eval，禁止执行用户可控字符串。 suspected"><td>06</td><td><span class="badge high">高危</span></td><td><a class="rule" href="#finding-6">eval-usage</a></td><td class="where">src/app.js:6</td><td class="num">5.28</td><td>72h</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="high" data-sev-rank="1" data-risk="4.92" data-sla="72" data-target="#finding-7" data-verdict="suspected" data-vex="affected" data-search="innerhtml-assign innerhtml 赋值 src/app.js:7 el.innerhtml = userinput; cwe-79, a05:2025, v5.3 使用 textcontent 或先经 dompurify 净化后再赋值。 suspected"><td>07</td><td><span class="badge high">高危</span></td><td><a class="rule" href="#finding-7">innerHTML-assign</a></td><td class="where">src/app.js:7</td><td class="num">4.92</td><td>72h</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="high" data-sev-rank="1" data-risk="2.22" data-sla="72" data-target="#finding-8" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2020-8203 lodash prototype pollution via zipobjectdeep cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed"><td>08</td><td><span class="badge high">高危</span></td><td><a class="rule" href="#finding-8">known-cve</a></td><td class="where">package-lock.json:6</td><td class="num">2.22</td><td>72h</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="6.5" data-sla="336" data-target="#finding-9" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed"><td>09</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-9">target-origin-wildcard</a></td><td class="where">src/app.js:9</td><td class="num">6.5</td><td>14d</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="5.46" data-sla="336" data-target="#finding-10" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected"><td>10</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-10">generic-api-key</a></td><td class="where">src/app.js:2</td><td class="num">5.46</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-11" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected"><td>11</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-11">postmessage-no-origin</a></td><td class="where">src/app.js:10</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-12" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected"><td>12</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-12">hidden-admin-endpoint</a></td><td class="where">src/app.js:11</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-13" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected"><td>13</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-13">hidden-admin-endpoint</a></td><td class="where">src/app.js:12</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-14" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><td>14</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-14">high-entropy-string</a></td><td class="where">app.js.map:src/original.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-15" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><td>15</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-15">high-entropy-string</a></td><td class="where">src/app.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-16" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><td>16</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-16">high-entropy-string</a></td><td class="where">src/app.js:2</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-17" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected"><td>17</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-17">high-entropy-string</a></td><td class="where">src/app.js:11</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="3.18" data-sla="336" data-target="#finding-18" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected"><td>18</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-18">pii-hardcoded</a></td><td class="where">src/app.js:4</td><td class="num">3.18</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-sev-rank="2" data-risk="1.59" data-sla="336" data-target="#finding-19" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed"><td>19</td><td><span class="badge medium">中危</span></td><td><a class="rule" href="#finding-19">sourcemap-exposed</a></td><td class="where">src/app.js:14</td><td class="num">1.59</td><td>14d</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="low" data-sev-rank="3" data-risk="3.18" data-sla="0" data-target="#finding-20" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected"><td>20</td><td><span class="badge low">低危</span></td><td><a class="rule" href="#finding-20">hidden-route</a></td><td class="where">src/app.js:12</td><td class="num">3.18</td><td>next-iteration</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="low" data-sev-rank="3" data-risk="2.58" data-sla="0" data-target="#finding-21" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected"><td>21</td><td><span class="badge low">低危</span></td><td><a class="rule" href="#finding-21">internal-info-exposure</a></td><td class="where">src/app.js:13</td><td class="num">2.58</td><td>next-iteration</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="low" data-sev-rank="3" data-risk="0.774" data-sla="0" data-target="#finding-22" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected"><td>22</td><td><span class="badge low">低危</span></td><td><a class="rule" href="#finding-22">devserver-exposed</a></td><td class="where">webpack.config.js:2</td><td class="num">0.774</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="critical" data-file="app.js.map:src/original.js" data-sev-rank="0" data-risk="9.1" data-sla="24" data-target="#finding-1" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed" tabindex="0"><td>01</td><td><span class="badge critical">严重</span></td><td><span class="rule">aws-access-key</span></td><td class="where">app.js.map:src/original.js:1</td><td class="num">9.1</td><td>24h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="critical" data-file="src/app.js" data-sev-rank="0" data-risk="9.1" data-sla="24" data-target="#finding-2" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed" tabindex="0"><td>02</td><td><span class="badge critical">严重</span></td><td><span class="rule">aws-access-key</span></td><td class="where">src/app.js:1</td><td class="num">9.1</td><td>24h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="critical" data-file="package-lock.json" data-sev-rank="0" data-risk="2.94" data-sla="24" data-target="#finding-3" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:8 minimist@1.2.5 — cve-2021-44906 minimist prototype pollution cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed" tabindex="0"><td>03</td><td><span class="badge critical">严重</span></td><td><span class="rule">known-cve</span></td><td class="where">package-lock.json:8</td><td class="num">2.94</td><td>24h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="9.1" data-sla="72" data-target="#finding-4" data-verdict="confirmed" data-vex="affected" data-search="proto-write __proto__ / prototype 写入 src/app.js:8 obj.__proto__ = {}; cwe-1321, a08:2025, v5.3 对象合并使用白名单或 object.create(null)，禁止用户可控键写入原型。 confirmed" tabindex="0"><td>04</td><td><span class="badge high">高危</span></td><td><span class="rule">proto-write</span></td><td class="where">src/app.js:8</td><td class="num">9.1</td><td>72h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="5.46" data-sla="72" data-target="#finding-5" data-verdict="suspected" data-vex="affected" data-search="jwt-token jwt 硬编码 src/app.js:3 const token=&#x27;****&#x27;; cwe-798, a07:2025, v2.10, v14.3 不要在前端存储长期 jwt；使用 httponly cookie 或短期令牌。 suspected" tabindex="0"><td>05</td><td><span class="badge high">高危</span></td><td><span class="rule">jwt-token</span></td><td class="where">src/app.js:3</td><td class="num">5.46</td><td>72h</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="5.28" data-sla="72" data-target="#finding-6" data-verdict="suspected" data-vex="affected" data-search="eval-usage eval 调用 src/app.js:6 eval(userinput); cwe-95, a05:2025, v5.2 用 json.parse 或显式函数代替 eval，禁止执行用户可控字符串。 suspected" tabindex="0"><td>06</td><td><span class="badge high">高危</span></td><td><span class="rule">eval-usage</span></td><td class="where">src/app.js:6</td><td class="num">5.28</td><td>72h</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="4.92" data-sla="72" data-target="#finding-7" data-verdict="suspected" data-vex="affected" data-search="innerhtml-assign innerhtml 赋值 src/app.js:7 el.innerhtml = userinput; cwe-79, a05:2025, v5.3 使用 textcontent 或先经 dompurify 净化后再赋值。 suspected" tabindex="0"><td>07</td><td><span class="badge high">高危</span></td><td><span class="rule">innerHTML-assign</span></td><td class="where">src/app.js:7</td><td class="num">4.92</td><td>72h</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="package-lock.json" data-sev-rank="1" data-risk="2.22" data-sla="72" data-target="#finding-8" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2020-8203 lodash prototype pollution via zipobjectdeep cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed" tabindex="0"><td>08</td><td><span class="badge high">高危</span></td><td><span class="rule">known-cve</span></td><td class="where">package-lock.json:6</td><td class="num">2.22</td><td>72h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="6.5" data-sla="336" data-target="#finding-9" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed" tabindex="0"><td>09</td><td><span class="badge medium">中危</span></td><td><span class="rule">target-origin-wildcard</span></td><td class="where">src/app.js:9</td><td class="num">6.5</td><td>14d</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="5.46" data-sla="336" data-target="#finding-10" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected" tabindex="0"><td>10</td><td><span class="badge medium">中危</span></td><td><span class="rule">generic-api-key</span></td><td class="where">src/app.js:2</td><td class="num">5.46</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-11" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected" tabindex="0"><td>11</td><td><span class="badge medium">中危</span></td><td><span class="rule">postmessage-no-origin</span></td><td class="where">src/app.js:10</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-12" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected" tabindex="0"><td>12</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:11</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-13" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected" tabindex="0"><td>13</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:12</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="app.js.map:src/original.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-14" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>14</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">app.js.map:src/original.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-15" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>15</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-16" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>16</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:2</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-17" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>17</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:11</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.18" data-sla="336" data-target="#finding-18" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected" tabindex="0"><td>18</td><td><span class="badge medium">中危</span></td><td><span class="rule">pii-hardcoded</span></td><td class="where">src/app.js:4</td><td class="num">3.18</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="1.59" data-sla="336" data-target="#finding-19" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed" tabindex="0"><td>19</td><td><span class="badge medium">中危</span></td><td><span class="rule">sourcemap-exposed</span></td><td class="where">src/app.js:14</td><td class="num">1.59</td><td>14d</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="3.18" data-sla="0" data-target="#finding-20" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected" tabindex="0"><td>20</td><td><span class="badge low">低危</span></td><td><span class="rule">hidden-route</span></td><td class="where">src/app.js:12</td><td class="num">3.18</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="2.58" data-sla="0" data-target="#finding-21" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected" tabindex="0"><td>21</td><td><span class="badge low">低危</span></td><td><span class="rule">internal-info-exposure</span></td><td class="where">src/app.js:13</td><td class="num">2.58</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="low" data-file="webpack.config.js" data-sev-rank="3" data-risk="0.774" data-sla="0" data-target="#finding-22" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected" tabindex="0"><td>22</td><td><span class="badge low">低危</span></td><td><span class="rule">devserver-exposed</span></td><td class="where">webpack.config.js:2</td><td class="num">0.774</td><td>next-iteration</td><td>suspected</td></tr>
 </tbody></table></div></section>
-<section id="findings" aria-labelledby="findings-h">
-<h2 id="findings-h">发现详情<span class="count" id="findings-count">22</span></h2>
-<p class="sort-note">按严重度、风险分从高到低排序；点击卡片标题可展开或收起，点击清单表头可排序，点击规则或目录可直达详情。</p>
-<p class="panel" id="no-match" hidden>没有匹配的发现，请调整搜索词或严重度筛选。</p>
-<details class="finding critical" id="finding-1" open data-sev="critical" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed">
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<section id="findings" class="drawer" aria-labelledby="findings-h" aria-hidden="true" hidden>
+<div class="drawer-head">
+<h2 id="findings-h">发现详情<span class="count" id="details-count">22</span></h2>
+<button type="button" class="drawer-close" id="drawer-close" aria-label="关闭">关闭</button>
+</div>
+<div class="drawer-body">
+<details class="finding critical" id="finding-1" open data-sev="critical" data-file="app.js.map:src/original.js" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">01</span>
 <div class="title-block">
-<h3>aws-access-key <span>— AWS Access Key 硬编码</span></h3>
-<div class="finding-loc">app.js.map:src/original.js:1 · CWE-798, A07:2025, V2.10, V6.4</div>
+<h3><span class="rule-pill">aws-access-key</span><span class="finding-name">AWS Access Key 硬编码</span></h3>
+<div class="finding-loc">app.js.map:src/original.js:1</div>
+<div class="std-chips"><span class="std-chip">CWE-798</span><span class="std-chip">A07:2025</span><span class="std-chip">V2.10</span><span class="std-chip">V6.4</span></div>
 </div>
 <span class="badge critical">严重</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>9.1</b></span>
-<span>AI 判定 <b>confirmed 0.98</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>24h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>critical / error</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const leaked = &quot;AKIA****N4K6&quot;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V6.4</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const key = &quot;AKIA****N4K6&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>const key = await fetchStsToken();</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">9.1</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.98</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">24h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">critical <small>/ error</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#index">回到清单</a>
-<a href="#finding-2">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>app.js.map:src/original.js:1</span><span>snippet</span></div>
+<pre><code>const leaked = &quot;AKIA****N4K6&quot;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V6.4</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const key = &quot;AKIA****N4K6&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>const key = await fetchStsToken();</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding critical" id="finding-2" open data-sev="critical" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed">
+<details class="finding critical" id="finding-2" open data-sev="critical" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="aws-access-key aws access key 硬编码 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-798, a07:2025, v2.10, v6.4 移除前端长期凭证，改由服务端通过 sts 下发短期凭证；轮换已泄漏密钥。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">02</span>
 <div class="title-block">
-<h3>aws-access-key <span>— AWS Access Key 硬编码</span></h3>
-<div class="finding-loc">src/app.js:1 · CWE-798, A07:2025, V2.10, V6.4</div>
+<h3><span class="rule-pill">aws-access-key</span><span class="finding-name">AWS Access Key 硬编码</span></h3>
+<div class="finding-loc">src/app.js:1</div>
+<div class="std-chips"><span class="std-chip">CWE-798</span><span class="std-chip">A07:2025</span><span class="std-chip">V2.10</span><span class="std-chip">V6.4</span></div>
 </div>
 <span class="badge critical">严重</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>9.1</b></span>
-<span>AI 判定 <b>confirmed 0.98</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>24h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>critical / error</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const AWS_KEY = &quot;AKIA****N4K6&quot;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V6.4</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const key = &quot;AKIA****N4K6&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>const key = await fetchStsToken();</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">9.1</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.98</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">24h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">critical <small>/ error</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-1">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-3">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:1</span><span>snippet</span></div>
+<pre><code>const AWS_KEY = &quot;AKIA****N4K6&quot;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V6.4</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const key = &quot;AKIA****N4K6&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>const key = await fetchStsToken();</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding critical" id="finding-3" open data-sev="critical" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:8 minimist@1.2.5 — cve-2021-44906 minimist prototype pollution cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed">
+<details class="finding critical" id="finding-3" open data-sev="critical" data-file="package-lock.json" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:8 minimist@1.2.5 — cve-2021-44906 minimist prototype pollution cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">03</span>
 <div class="title-block">
-<h3>known-cve <span>— 依赖已知 CVE</span></h3>
-<div class="finding-loc">package-lock.json:8 · CWE-1104, CWE-1395, A03:2025, V14.2</div>
+<h3><span class="rule-pill">known-cve</span><span class="finding-name">依赖已知 CVE</span></h3>
+<div class="finding-loc">package-lock.json:8</div>
+<div class="std-chips"><span class="std-chip">CWE-1104</span><span class="std-chip">CWE-1395</span><span class="std-chip">A03:2025</span><span class="std-chip">V14.2</span></div>
 </div>
 <span class="badge critical">严重</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>2.94</b></span>
-<span>AI 判定 <b>confirmed 0.94</b></span>
-<span>SSVC <b>defer</b></span>
-<span>SLA <b>24h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>critical / error</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>minimist@1.2.5 — CVE-2021-44906 minimist prototype pollution</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</p>
-<h4>风险</h4><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p>
-<h4>标准引用</h4><p>CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2</p>
-<h4>验证方式</h4><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>&quot;lodash&quot;: &quot;4.17.20&quot;</code></pre></div>
-<div><h4>修复后</h4><pre><code>&quot;lodash&quot;: &quot;4.17.21&quot;</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">2.94</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.94</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">defer</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">24h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">critical <small>/ error</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-2">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-4">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>package-lock.json:8</span><span>snippet</span></div>
+<pre><code>minimist@1.2.5 — CVE-2021-44906 minimist prototype pollution</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>&quot;lodash&quot;: &quot;4.17.20&quot;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>&quot;lodash&quot;: &quot;4.17.21&quot;</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding high" id="finding-4" open data-sev="high" data-verdict="confirmed" data-vex="affected" data-search="proto-write __proto__ / prototype 写入 src/app.js:8 obj.__proto__ = {}; cwe-1321, a08:2025, v5.3 对象合并使用白名单或 object.create(null)，禁止用户可控键写入原型。 confirmed">
+<details class="finding high" id="finding-4" open data-sev="high" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="proto-write __proto__ / prototype 写入 src/app.js:8 obj.__proto__ = {}; cwe-1321, a08:2025, v5.3 对象合并使用白名单或 object.create(null)，禁止用户可控键写入原型。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">04</span>
 <div class="title-block">
-<h3>proto-write <span>— __proto__ / prototype 写入</span></h3>
-<div class="finding-loc">src/app.js:8 · CWE-1321, A08:2025, V5.3</div>
+<h3><span class="rule-pill">proto-write</span><span class="finding-name">__proto__ / prototype 写入</span></h3>
+<div class="finding-loc">src/app.js:8</div>
+<div class="std-chips"><span class="std-chip">CWE-1321</span><span class="std-chip">A08:2025</span><span class="std-chip">V5.3</span></div>
 </div>
 <span class="badge high">高危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>9.1</b></span>
-<span>AI 判定 <b>confirmed 0.93</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>72h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>high / error</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>obj.__proto__ = {};</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。</p>
-<h4>风险</h4><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p>
-<h4>标准引用</h4><p>CWE:CWE-1321, OWASP2025:A08:2025, ASVS:V5.3</p>
-<h4>验证方式</h4><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>obj.__proto__ = untrusted;</code></pre></div>
-<div><h4>修复后</h4><pre><code>Object.assign(Object.create(null), safeKeys);</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">9.1</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.93</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">72h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">high <small>/ error</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-3">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-5">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:8</span><span>snippet</span></div>
+<pre><code>obj.__proto__ = {};</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-1321, OWASP2025:A08:2025, ASVS:V5.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>obj.__proto__ = untrusted;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>Object.assign(Object.create(null), safeKeys);</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding high" id="finding-5" open data-sev="high" data-verdict="suspected" data-vex="affected" data-search="jwt-token jwt 硬编码 src/app.js:3 const token=&#x27;****&#x27;; cwe-798, a07:2025, v2.10, v14.3 不要在前端存储长期 jwt；使用 httponly cookie 或短期令牌。 suspected">
+<details class="finding high" id="finding-5" open data-sev="high" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="jwt-token jwt 硬编码 src/app.js:3 const token=&#x27;****&#x27;; cwe-798, a07:2025, v2.10, v14.3 不要在前端存储长期 jwt；使用 httponly cookie 或短期令牌。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">05</span>
 <div class="title-block">
-<h3>jwt-token <span>— JWT 硬编码</span></h3>
-<div class="finding-loc">src/app.js:3 · CWE-798, A07:2025, V2.10, V14.3</div>
+<h3><span class="rule-pill">jwt-token</span><span class="finding-name">JWT 硬编码</span></h3>
+<div class="finding-loc">src/app.js:3</div>
+<div class="std-chips"><span class="std-chip">CWE-798</span><span class="std-chip">A07:2025</span><span class="std-chip">V2.10</span><span class="std-chip">V14.3</span></div>
 </div>
 <span class="badge high">高危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>5.46</b></span>
-<span>AI 判定 <b>suspected 0.75</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>72h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>high / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const token=&#x27;****&#x27;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V14.3</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const token=&#x27;****&#x27;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 服务端通过 HttpOnly Cookie 下发短期令牌</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">5.46</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.75</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">72h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">high <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-4">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-6">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:3</span><span>snippet</span></div>
+<pre><code>const token=&#x27;****&#x27;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V14.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const token=&#x27;****&#x27;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 服务端通过 HttpOnly Cookie 下发短期令牌</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding high" id="finding-6" open data-sev="high" data-verdict="suspected" data-vex="affected" data-search="eval-usage eval 调用 src/app.js:6 eval(userinput); cwe-95, a05:2025, v5.2 用 json.parse 或显式函数代替 eval，禁止执行用户可控字符串。 suspected">
+<details class="finding high" id="finding-6" open data-sev="high" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="eval-usage eval 调用 src/app.js:6 eval(userinput); cwe-95, a05:2025, v5.2 用 json.parse 或显式函数代替 eval，禁止执行用户可控字符串。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">06</span>
 <div class="title-block">
-<h3>eval-usage <span>— eval 调用</span></h3>
-<div class="finding-loc">src/app.js:6 · CWE-95, A05:2025, V5.2</div>
+<h3><span class="rule-pill">eval-usage</span><span class="finding-name">eval 调用</span></h3>
+<div class="finding-loc">src/app.js:6</div>
+<div class="std-chips"><span class="std-chip">CWE-95</span><span class="std-chip">A05:2025</span><span class="std-chip">V5.2</span></div>
 </div>
 <span class="badge high">高危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>5.28</b></span>
-<span>AI 判定 <b>suspected 0.77</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>72h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>high / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>eval(userInput);</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。</p>
-<h4>风险</h4><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p>
-<h4>标准引用</h4><p>CWE:CWE-95, OWASP2025:A05:2025, ASVS:V5.2</p>
-<h4>验证方式</h4><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>eval(userInput);</code></pre></div>
-<div><h4>修复后</h4><pre><code>const value = JSON.parse(userInput);</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">5.28</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.77</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">72h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">high <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-5">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-7">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:6</span><span>snippet</span></div>
+<pre><code>eval(userInput);</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-95, OWASP2025:A05:2025, ASVS:V5.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>eval(userInput);</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>const value = JSON.parse(userInput);</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding high" id="finding-7" open data-sev="high" data-verdict="suspected" data-vex="affected" data-search="innerhtml-assign innerhtml 赋值 src/app.js:7 el.innerhtml = userinput; cwe-79, a05:2025, v5.3 使用 textcontent 或先经 dompurify 净化后再赋值。 suspected">
+<details class="finding high" id="finding-7" open data-sev="high" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="innerhtml-assign innerhtml 赋值 src/app.js:7 el.innerhtml = userinput; cwe-79, a05:2025, v5.3 使用 textcontent 或先经 dompurify 净化后再赋值。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">07</span>
 <div class="title-block">
-<h3>innerHTML-assign <span>— innerHTML 赋值</span></h3>
-<div class="finding-loc">src/app.js:7 · CWE-79, A05:2025, V5.3</div>
+<h3><span class="rule-pill">innerHTML-assign</span><span class="finding-name">innerHTML 赋值</span></h3>
+<div class="finding-loc">src/app.js:7</div>
+<div class="std-chips"><span class="std-chip">CWE-79</span><span class="std-chip">A05:2025</span><span class="std-chip">V5.3</span></div>
 </div>
 <span class="badge high">高危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>4.92</b></span>
-<span>AI 判定 <b>suspected 0.73</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>72h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>high / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>el.innerHTML = userInput;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：使用 textContent 或先经 DOMPurify 净化后再赋值。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>使用 textContent 或先经 DOMPurify 净化后再赋值。</p>
-<h4>风险</h4><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p>
-<h4>标准引用</h4><p>CWE:CWE-79, OWASP2025:A05:2025, ASVS:V5.3</p>
-<h4>验证方式</h4><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>el.innerHTML = userInput;</code></pre></div>
-<div><h4>修复后</h4><pre><code>el.textContent = userInput;</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">4.92</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.73</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">72h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">high <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-6">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-8">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:7</span><span>snippet</span></div>
+<pre><code>el.innerHTML = userInput;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">使用 textContent 或先经 DOMPurify 净化后再赋值。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>使用 textContent 或先经 DOMPurify 净化后再赋值。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-79, OWASP2025:A05:2025, ASVS:V5.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>el.innerHTML = userInput;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>el.textContent = userInput;</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding high" id="finding-8" open data-sev="high" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2020-8203 lodash prototype pollution via zipobjectdeep cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed">
+<details class="finding high" id="finding-8" open data-sev="high" data-file="package-lock.json" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2020-8203 lodash prototype pollution via zipobjectdeep cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">08</span>
 <div class="title-block">
-<h3>known-cve <span>— 依赖已知 CVE</span></h3>
-<div class="finding-loc">package-lock.json:6 · CWE-1104, CWE-1395, A03:2025, V14.2</div>
+<h3><span class="rule-pill">known-cve</span><span class="finding-name">依赖已知 CVE</span></h3>
+<div class="finding-loc">package-lock.json:6</div>
+<div class="std-chips"><span class="std-chip">CWE-1104</span><span class="std-chip">CWE-1395</span><span class="std-chip">A03:2025</span><span class="std-chip">V14.2</span></div>
 </div>
 <span class="badge high">高危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>2.22</b></span>
-<span>AI 判定 <b>confirmed 0.91</b></span>
-<span>SSVC <b>defer</b></span>
-<span>SLA <b>72h</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>high / error</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>lodash@4.17.20 — CVE-2020-8203 lodash prototype pollution via zipObjectDeep</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</p>
-<h4>风险</h4><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p>
-<h4>标准引用</h4><p>CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2</p>
-<h4>验证方式</h4><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>&quot;lodash&quot;: &quot;4.17.20&quot;</code></pre></div>
-<div><h4>修复后</h4><pre><code>&quot;lodash&quot;: &quot;4.17.21&quot;</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">2.22</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.91</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">defer</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">72h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">high <small>/ error</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-7">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-9">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>package-lock.json:6</span><span>snippet</span></div>
+<pre><code>lodash@4.17.20 — CVE-2020-8203 lodash prototype pollution via zipObjectDeep</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>&quot;lodash&quot;: &quot;4.17.20&quot;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>&quot;lodash&quot;: &quot;4.17.21&quot;</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-9" open data-sev="medium" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed">
+<details class="finding medium" id="finding-9" open data-sev="medium" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">09</span>
 <div class="title-block">
-<h3>target-origin-wildcard <span>— postMessage targetOrigin 通配符</span></h3>
-<div class="finding-loc">src/app.js:9 · CWE-346, A07:2025, V4.2</div>
+<h3><span class="rule-pill">target-origin-wildcard</span><span class="finding-name">postMessage targetOrigin 通配符</span></h3>
+<div class="finding-loc">src/app.js:9</div>
+<div class="std-chips"><span class="std-chip">CWE-346</span><span class="std-chip">A07:2025</span><span class="std-chip">V4.2</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>6.5</b></span>
-<span>AI 判定 <b>confirmed 0.835</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>otherWindow.postMessage(payload, &quot;*&quot;);</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：将 targetOrigin 改为明确的受信源，不使用通配符。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>将 targetOrigin 改为明确的受信源，不使用通配符。</p>
-<h4>风险</h4><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p>
-<h4>标准引用</h4><p>CWE:CWE-346, OWASP2025:A07:2025, ASVS:V4.2</p>
-<h4>验证方式</h4><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>win.postMessage(data, &quot;*&quot;);</code></pre></div>
-<div><h4>修复后</h4><pre><code>win.postMessage(data, &quot;https://trusted.example&quot;);</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">6.5</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.835</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-8">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-10">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:9</span><span>snippet</span></div>
+<pre><code>otherWindow.postMessage(payload, &quot;*&quot;);</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">将 targetOrigin 改为明确的受信源，不使用通配符。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>将 targetOrigin 改为明确的受信源，不使用通配符。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-346, OWASP2025:A07:2025, ASVS:V4.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>win.postMessage(data, &quot;*&quot;);</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>win.postMessage(data, &quot;https://trusted.example&quot;);</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-10" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected">
+<details class="finding medium" id="finding-10" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">10</span>
 <div class="title-block">
-<h3>generic-api-key <span>— 通用 apiKey/secret/token 赋值</span></h3>
-<div class="finding-loc">src/app.js:2 · CWE-798, A07:2025, V14.3</div>
+<h3><span class="rule-pill">generic-api-key</span><span class="finding-name">通用 apiKey/secret/token 赋值</span></h3>
+<div class="finding-loc">src/app.js:2</div>
+<div class="std-chips"><span class="std-chip">CWE-798</span><span class="std-chip">A07:2025</span><span class="std-chip">V14.3</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>5.46</b></span>
-<span>AI 判定 <b>suspected 0.635</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const apiKey=&#x27;****&#x27;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V14.3</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const apiKey=&#x27;****&#x27;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>const apiKey = window.__PUBLIC_CONFIG__.apiKey;</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">5.46</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.635</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-9">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-11">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:2</span><span>snippet</span></div>
+<pre><code>const apiKey=&#x27;****&#x27;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-798, OWASP2025:A07:2025, ASVS:V14.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const apiKey=&#x27;****&#x27;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>const apiKey = window.__PUBLIC_CONFIG__.apiKey;</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-11" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected">
+<details class="finding medium" id="finding-11" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">11</span>
 <div class="title-block">
-<h3>postmessage-no-origin <span>— message 事件缺少 origin 校验</span></h3>
-<div class="finding-loc">src/app.js:10 · CWE-346, A07:2025, V4.2</div>
+<h3><span class="rule-pill">postmessage-no-origin</span><span class="finding-name">message 事件缺少 origin 校验</span></h3>
+<div class="finding-loc">src/app.js:10</div>
+<div class="std-chips"><span class="std-chip">CWE-346</span><span class="std-chip">A07:2025</span><span class="std-chip">V4.2</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.9</b></span>
-<span>AI 判定 <b>suspected 0.615</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>window.addEventListener(&quot;message&quot;, function (event) { handle(event.data); });</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：在处理前校验 event.origin 白名单，并校验消息结构。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>在处理前校验 event.origin 白名单，并校验消息结构。</p>
-<h4>风险</h4><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p>
-<h4>标准引用</h4><p>CWE:CWE-346, OWASP2025:A07:2025, ASVS:V4.2</p>
-<h4>验证方式</h4><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>window.addEventListener(&quot;message&quot;, handler);</code></pre></div>
-<div><h4>修复后</h4><pre><code>if (event.origin !== &quot;https://trusted.example&quot;) return;</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.9</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.615</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-10">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-12">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:10</span><span>snippet</span></div>
+<pre><code>window.addEventListener(&quot;message&quot;, function (event) { handle(event.data); });</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">在处理前校验 event.origin 白名单，并校验消息结构。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>在处理前校验 event.origin 白名单，并校验消息结构。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-346, OWASP2025:A07:2025, ASVS:V4.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>window.addEventListener(&quot;message&quot;, handler);</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>if (event.origin !== &quot;https://trusted.example&quot;) return;</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-12" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
+<details class="finding medium" id="finding-12" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">12</span>
 <div class="title-block">
-<h3>hidden-admin-endpoint <span>— 疑似未授权端点</span></h3>
-<div class="finding-loc">src/app.js:11 · CWE-425, CWE-540, A01:2025, V1.4, V4.1</div>
+<h3><span class="rule-pill">hidden-admin-endpoint</span><span class="finding-name">疑似未授权端点</span></h3>
+<div class="finding-loc">src/app.js:11</div>
+<div class="std-chips"><span class="std-chip">CWE-425</span><span class="std-chip">CWE-540</span><span class="std-chip">A01:2025</span><span class="std-chip">V1.4</span><span class="std-chip">V4.1</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.9</b></span>
-<span>AI 判定 <b>suspected 0.555</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>fetch(&quot;/admin/internal/debug&quot;);</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：确认服务端鉴权；移除前端硬编码的内部端点线索。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>确认服务端鉴权；移除前端硬编码的内部端点线索。</p>
-<h4>风险</h4><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p>
-<h4>标准引用</h4><p>CWE:CWE-425, CWE:CWE-540, OWASP2025:A01:2025, ASVS:V1.4, ASVS:V4.1</p>
-<h4>验证方式</h4><p>服务端验证鉴权；前端不应持有内部端点线索。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>fetch(&quot;/admin/debug&quot;);</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 移除前端内部端点，改由服务端代理</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.9</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.555</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-11">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-13">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:11</span><span>snippet</span></div>
+<pre><code>fetch(&quot;/admin/internal/debug&quot;);</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">确认服务端鉴权；移除前端硬编码的内部端点线索。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>确认服务端鉴权；移除前端硬编码的内部端点线索。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-425, CWE:CWE-540, OWASP2025:A01:2025, ASVS:V1.4, ASVS:V4.1</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>服务端验证鉴权；前端不应持有内部端点线索。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>fetch(&quot;/admin/debug&quot;);</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 移除前端内部端点，改由服务端代理</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-13" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
+<details class="finding medium" id="finding-13" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">13</span>
 <div class="title-block">
-<h3>hidden-admin-endpoint <span>— 疑似未授权端点</span></h3>
-<div class="finding-loc">src/app.js:12 · CWE-425, CWE-540, A01:2025, V1.4, V4.1</div>
+<h3><span class="rule-pill">hidden-admin-endpoint</span><span class="finding-name">疑似未授权端点</span></h3>
+<div class="finding-loc">src/app.js:12</div>
+<div class="std-chips"><span class="std-chip">CWE-425</span><span class="std-chip">CWE-540</span><span class="std-chip">A01:2025</span><span class="std-chip">V1.4</span><span class="std-chip">V4.1</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.9</b></span>
-<span>AI 判定 <b>suspected 0.555</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const route = { path: &quot;/admin/console&quot; };</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：确认服务端鉴权；移除前端硬编码的内部端点线索。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>确认服务端鉴权；移除前端硬编码的内部端点线索。</p>
-<h4>风险</h4><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p>
-<h4>标准引用</h4><p>CWE:CWE-425, CWE:CWE-540, OWASP2025:A01:2025, ASVS:V1.4, ASVS:V4.1</p>
-<h4>验证方式</h4><p>服务端验证鉴权；前端不应持有内部端点线索。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>fetch(&quot;/admin/debug&quot;);</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 移除前端内部端点，改由服务端代理</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.9</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.555</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-12">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-14">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:12</span><span>snippet</span></div>
+<pre><code>const route = { path: &quot;/admin/console&quot; };</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">确认服务端鉴权；移除前端硬编码的内部端点线索。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>确认服务端鉴权；移除前端硬编码的内部端点线索。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-425, CWE:CWE-540, OWASP2025:A01:2025, ASVS:V1.4, ASVS:V4.1</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>服务端验证鉴权；前端不应持有内部端点线索。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>fetch(&quot;/admin/debug&quot;);</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 移除前端内部端点，改由服务端代理</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-14" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-14" open data-sev="medium" data-file="app.js.map:src/original.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">14</span>
 <div class="title-block">
-<h3>high-entropy-string <span>— 高熵字符串线索</span></h3>
-<div class="finding-loc">app.js.map:src/original.js:1 · CWE-547, A02:2025, V14.3</div>
+<h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
+<div class="finding-loc">app.js.map:src/original.js:1</div>
+<div class="std-chips"><span class="std-chip">CWE-547</span><span class="std-chip">A02:2025</span><span class="std-chip">V14.3</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.3</b></span>
-<span>AI 判定 <b>suspected 0.555</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const leaked = &quot;AKIA****N4K6&quot;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.3</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.555</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-13">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-15">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>app.js.map:src/original.js:1</span><span>snippet</span></div>
+<pre><code>const leaked = &quot;AKIA****N4K6&quot;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-15" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-15" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">15</span>
 <div class="title-block">
-<h3>high-entropy-string <span>— 高熵字符串线索</span></h3>
-<div class="finding-loc">src/app.js:1 · CWE-547, A02:2025, V14.3</div>
+<h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
+<div class="finding-loc">src/app.js:1</div>
+<div class="std-chips"><span class="std-chip">CWE-547</span><span class="std-chip">A02:2025</span><span class="std-chip">V14.3</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.3</b></span>
-<span>AI 判定 <b>suspected 0.555</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const AWS_KEY = &quot;AKIA****N4K6&quot;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.3</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.555</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-14">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-16">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:1</span><span>snippet</span></div>
+<pre><code>const AWS_KEY = &quot;AKIA****N4K6&quot;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-16" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-16" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">16</span>
 <div class="title-block">
-<h3>high-entropy-string <span>— 高熵字符串线索</span></h3>
-<div class="finding-loc">src/app.js:2 · CWE-547, A02:2025, V14.3</div>
+<h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
+<div class="finding-loc">src/app.js:2</div>
+<div class="std-chips"><span class="std-chip">CWE-547</span><span class="std-chip">A02:2025</span><span class="std-chip">V14.3</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.3</b></span>
-<span>AI 判定 <b>suspected 0.555</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const apiKey=&#x27;****&#x27;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.3</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.555</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-15">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-17">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:2</span><span>snippet</span></div>
+<pre><code>const apiKey=&#x27;****&#x27;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-17" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-17" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">17</span>
 <div class="title-block">
-<h3>high-entropy-string <span>— 高熵字符串线索</span></h3>
-<div class="finding-loc">src/app.js:11 · CWE-547, A02:2025, V14.3</div>
+<h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
+<div class="finding-loc">src/app.js:11</div>
+<div class="std-chips"><span class="std-chip">CWE-547</span><span class="std-chip">A02:2025</span><span class="std-chip">V14.3</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.3</b></span>
-<span>AI 判定 <b>suspected 0.555</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>fetch(&quot;/admin/internal/debug&quot;);</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.3</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.555</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-16">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-18">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:11</span><span>snippet</span></div>
+<pre><code>fetch(&quot;/admin/internal/debug&quot;);</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const seed = &quot;A1b2C3d4E5f6G7h8I9j0&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 确认为资源哈希，加入基线并写明原因</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-18" open data-sev="medium" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected">
+<details class="finding medium" id="finding-18" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">18</span>
 <div class="title-block">
-<h3>pii-hardcoded <span>— PII 硬编码</span></h3>
-<div class="finding-loc">src/app.js:4 · CWE-359, A01:2025, V8.3</div>
+<h3><span class="rule-pill">pii-hardcoded</span><span class="finding-name">PII 硬编码</span></h3>
+<div class="finding-loc">src/app.js:4</div>
+<div class="std-chips"><span class="std-chip">CWE-359</span><span class="std-chip">A01:2025</span><span class="std-chip">V8.3</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.18</b></span>
-<span>AI 判定 <b>suspected 0.595</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const phone = &quot;138****5678&quot;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。</p>
-<h4>风险</h4><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p>
-<h4>标准引用</h4><p>CWE:CWE-359, OWASP2025:A01:2025, ASVS:V8.3</p>
-<h4>验证方式</h4><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const email = &quot;z***@company.com&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>const email = userProfile.email;</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.18</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.595</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-17">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-19">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:4</span><span>snippet</span></div>
+<pre><code>const phone = &quot;138****5678&quot;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>凭证可被任何人从前端产物提取并直接调用后端服务。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-359, OWASP2025:A01:2025, ASVS:V8.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const email = &quot;z***@company.com&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>const email = userProfile.email;</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding medium" id="finding-19" open data-sev="medium" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed">
+<details class="finding medium" id="finding-19" open data-sev="medium" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">19</span>
 <div class="title-block">
-<h3>sourcemap-exposed <span>— SourceMap 可访问</span></h3>
-<div class="finding-loc">src/app.js:14 · CWE-540, A01:2025, V14.2.2</div>
+<h3><span class="rule-pill">sourcemap-exposed</span><span class="finding-name">SourceMap 可访问</span></h3>
+<div class="finding-loc">src/app.js:14</div>
+<div class="std-chips"><span class="std-chip">CWE-540</span><span class="std-chip">A01:2025</span><span class="std-chip">V14.2.2</span></div>
 </div>
 <span class="badge medium">中危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>1.59</b></span>
-<span>AI 判定 <b>confirmed 0.835</b></span>
-<span>SSVC <b>defer</b></span>
-<span>SLA <b>14d</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>medium / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>//# sourceMappingURL=app.js.map</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。</p>
-<h4>风险</h4><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p>
-<h4>标准引用</h4><p>CWE:CWE-540, OWASP2025:A01:2025, ASVS:V14.2.2</p>
-<h4>验证方式</h4><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>//# sourceMappingURL=app.js.map</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 生产构建设置 productionSourceMap: false</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">1.59</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.835</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">defer</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">14d</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">medium <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-18">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-20">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:14</span><span>snippet</span></div>
+<pre><code>//# sourceMappingURL=app.js.map</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-540, OWASP2025:A01:2025, ASVS:V14.2.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>//# sourceMappingURL=app.js.map</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 生产构建设置 productionSourceMap: false</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding low" id="finding-20" open data-sev="low" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected">
+<details class="finding low" id="finding-20" open data-sev="low" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">20</span>
 <div class="title-block">
-<h3>hidden-route <span>— 隐藏管理路由</span></h3>
-<div class="finding-loc">src/app.js:12 · CWE-540, A01:2025, V14.2</div>
+<h3><span class="rule-pill">hidden-route</span><span class="finding-name">隐藏管理路由</span></h3>
+<div class="finding-loc">src/app.js:12</div>
+<div class="std-chips"><span class="std-chip">CWE-540</span><span class="std-chip">A01:2025</span><span class="std-chip">V14.2</span></div>
 </div>
 <span class="badge low">低危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>3.18</b></span>
-<span>AI 判定 <b>suspected 0.46</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>next-iteration</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>low / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const route = { path: &quot;/admin/console&quot; };</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：确认路由守卫与服务端鉴权，避免暴露管理入口。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>确认路由守卫与服务端鉴权，避免暴露管理入口。</p>
-<h4>风险</h4><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p>
-<h4>标准引用</h4><p>CWE:CWE-540, OWASP2025:A01:2025, ASVS:V14.2</p>
-<h4>验证方式</h4><p>服务端验证鉴权；前端不应持有内部端点线索。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>path: &quot;/internal/admin&quot;</code></pre></div>
-<div><h4>修复后</h4><pre><code>path: &quot;/dashboard&quot;</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">3.18</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.46</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">next-iteration</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">low <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-19">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-21">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:12</span><span>snippet</span></div>
+<pre><code>const route = { path: &quot;/admin/console&quot; };</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">确认路由守卫与服务端鉴权，避免暴露管理入口。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>确认路由守卫与服务端鉴权，避免暴露管理入口。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-540, OWASP2025:A01:2025, ASVS:V14.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>服务端验证鉴权；前端不应持有内部端点线索。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>path: &quot;/internal/admin&quot;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>path: &quot;/dashboard&quot;</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding low" id="finding-21" open data-sev="low" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected">
+<details class="finding low" id="finding-21" open data-sev="low" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">21</span>
 <div class="title-block">
-<h3>internal-info-exposure <span>— 内部 IP / 路径信息暴露</span></h3>
-<div class="finding-loc">src/app.js:13 · CWE-200, A01:2025, V14.3</div>
+<h3><span class="rule-pill">internal-info-exposure</span><span class="finding-name">内部 IP / 路径信息暴露</span></h3>
+<div class="finding-loc">src/app.js:13</div>
+<div class="std-chips"><span class="std-chip">CWE-200</span><span class="std-chip">A01:2025</span><span class="std-chip">V14.3</span></div>
 </div>
 <span class="badge low">低危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>2.58</b></span>
-<span>AI 判定 <b>suspected 0.44</b></span>
-<span>SSVC <b>track</b></span>
-<span>SLA <b>next-iteration</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>low / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>const host = &quot;192.168.1.10&quot;;</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：构建期剥离内部地址与路径；_source map 不要发布到生产。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>构建期剥离内部地址与路径；_source map 不要发布到生产。</p>
-<h4>风险</h4><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p>
-<h4>标准引用</h4><p>CWE:CWE-200, OWASP2025:A01:2025, ASVS:V14.3</p>
-<h4>验证方式</h4><p>服务端验证鉴权；前端不应持有内部端点线索。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>const ip = &quot;192.168.1.10&quot;;</code></pre></div>
-<div><h4>修复后</h4><pre><code>// 构建期剥离内部地址</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">2.58</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.44</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">track</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">next-iteration</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">low <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-20">← 上一条</a>
-<a href="#index">回到清单</a>
-<a href="#finding-22">下一条 →</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>src/app.js:13</span><span>snippet</span></div>
+<pre><code>const host = &quot;192.168.1.10&quot;;</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">构建期剥离内部地址与路径；_source map 不要发布到生产。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>构建期剥离内部地址与路径；_source map 不要发布到生产。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>暴露内部入口信息，辅助攻击者探测未授权接口。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-200, OWASP2025:A01:2025, ASVS:V14.3</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>服务端验证鉴权；前端不应持有内部端点线索。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>const ip = &quot;192.168.1.10&quot;;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>// 构建期剥离内部地址</code></pre></div>
+</div>
 </div>
 </details>
-<details class="finding low" id="finding-22" open data-sev="low" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected">
+<details class="finding low" id="finding-22" open data-sev="low" data-file="webpack.config.js" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected">
 <summary>
 <div class="finding-head">
 <span class="seq">22</span>
 <div class="title-block">
-<h3>devserver-exposed <span>— 开发服务器配置外露</span></h3>
-<div class="finding-loc">webpack.config.js:2 · CWE-16, A02:2025, V14.2</div>
+<h3><span class="rule-pill">devserver-exposed</span><span class="finding-name">开发服务器配置外露</span></h3>
+<div class="finding-loc">webpack.config.js:2</div>
+<div class="std-chips"><span class="std-chip">CWE-16</span><span class="std-chip">A02:2025</span><span class="std-chip">V14.2</span></div>
 </div>
 <span class="badge low">低危</span>
 </div>
-<div class="finding-strip">
-<span>风险 <b>0.774</b></span>
-<span>AI 判定 <b>suspected 0.54</b></span>
-<span>SSVC <b>defer</b></span>
-<span>SLA <b>next-iteration</b></span>
-<span>VEX <b>affected</b></span>
-<span>分级 <b>low / note</b></span>
-</div>
 </summary>
 <div class="finding-body">
-<h4>证据</h4><pre><code>devServer: { host: &#x27;0.0.0.0&#x27;, allowedHosts: true }</code></pre>
-<section class="remediation">
-<p class="remediation-summary">修复建议：仅在本地启用 devServer，限制 host 与 allowedHosts。</p>
-<div class="remediation-body">
-<h4>问题说明</h4><p>仅在本地启用 devServer，限制 host 与 allowedHosts。</p>
-<h4>风险</h4><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p>
-<h4>标准引用</h4><p>CWE:CWE-16, OWASP2025:A02:2025, ASVS:V14.2</p>
-<h4>验证方式</h4><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p>
-<div class="code-pair">
-<div><h4>修复前</h4><pre><code>devServer: { host: &quot;0.0.0.0&quot; }</code></pre></div>
-<div><h4>修复后</h4><pre><code>devServer: { host: &quot;127.0.0.1&quot; }</code></pre></div>
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">0.774</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">suspected <small>0.54</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">defer</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">next-iteration</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">low <small>/ note</small></span></div>
 </div>
-</div></section>
-<nav class="finding-nav" aria-label="finding navigation">
-<a href="#finding-21">← 上一条</a>
-<a href="#index">回到清单</a>
-</nav>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>webpack.config.js:2</span><span>snippet</span></div>
+<pre><code>devServer: { host: &#x27;0.0.0.0&#x27;, allowedHosts: true }</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">仅在本地启用 devServer，限制 host 与 allowedHosts。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>仅在本地启用 devServer，限制 host 与 allowedHosts。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-16, OWASP2025:A02:2025, ASVS:V14.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>devServer: { host: &quot;0.0.0.0&quot; }</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>devServer: { host: &quot;127.0.0.1&quot; }</code></pre></div>
+</div>
 </div>
 </details>
+</div>
+<nav class="drawer-foot" aria-label="finding navigation">
+<a id="drawer-prev" data-label="← 上一条" href="#finding-1" data-goto="1">← 上一条</a>
+<a id="drawer-next" data-label="下一条 →" href="#finding-2" data-goto="2">下一条 →</a>
+</nav>
 </section>
 <section id="notes" aria-labelledby="notes-h">
 <h2 id="notes-h">降级与提示</h2><ul class="notes">
@@ -1229,7 +1244,7 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
 </ul></section>
 </main></div>
 <footer class="report-footer"><div class="header-inner">
-由 scanner 生成 v4.0.0 — 修复建议仅供人工确认后执行。
+由 scanner 生成 v5.8.1 — 修复建议仅供人工确认后执行。
 </div></footer>
 <script>
 (function () {
@@ -1237,18 +1252,37 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
   var count = document.getElementById('visible-count');
   var empty = document.getElementById('no-match');
   var findingsCount = document.getElementById('findings-count');
+  var detailsCount = document.getElementById('details-count');
   var reset = document.getElementById('reset-filters');
-  var sidebar = document.querySelector('.sidebar-inner');
-  var items = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
+  var scopeLabel = document.getElementById('scope-label');
+  var summary = document.getElementById('summary');
+  var notes = document.getElementById('notes');
+  var boundaries = document.getElementById('boundaries');
+  var backToSummary = document.getElementById('back-to-summary');
+  var findings = document.getElementById('findings');
+  var backdrop = document.getElementById('drawer-backdrop');
+  var drawerClose = document.getElementById('drawer-close');
+  var drawerBody = document.querySelector('.drawer-body');
+  var drawerPrev = document.getElementById('drawer-prev');
+  var drawerNext = document.getElementById('drawer-next');
+  var main = document.querySelector('main');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('tr.index-row'));
   var cards = Array.prototype.slice.call(document.querySelectorAll('details.finding'));
-  var groups = Array.prototype.slice.call(document.querySelectorAll('.toc-group'));
+  var items = rows;
+  var drawerOpen = false;
+  var treeNodes = Array.prototype.slice.call(document.querySelectorAll('.tree-node'));
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var filterRows = Array.prototype.slice.call(document.querySelectorAll('.filter-row'));
   var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('.sortable'));
   var indexBody = document.querySelector('.index-table tbody');
-  var state = { q: '', sev: 'all', verdict: 'all', vex: 'all' };
+  var state = { q: '', file: 'all', sev: 'all', verdict: 'all', vex: 'all' };
   var sortState = { key: null, dir: 1 };
-  var total = cards.length;
+  var currentRow = null;
+  var total = rows.length;
+
+  function scrollMainTop() {
+    if (main) main.scrollTop = 0;
+  }
 
   function clearHighlights() {
     Array.prototype.slice.call(document.querySelectorAll('mark.hit')).forEach(function (mark) {
@@ -1256,10 +1290,7 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
     });
   }
 
-  function highlight(query) {
-    if (!query) return;
-    var root = document.getElementById('findings');
-    if (!root) return;
+  function highlightIn(root, query) {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         var parent = node.parentElement;
@@ -1289,12 +1320,21 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
     });
   }
 
-  function visibleCards() {
-    return cards.filter(function (card) { return !card.hidden; });
+  function highlight(query) {
+    if (!query) return;
+    ['index', 'findings'].forEach(function (id) {
+      var root = document.getElementById(id);
+      if (root) highlightIn(root, query);
+    });
+  }
+
+  function visibleRows() {
+    return rows.filter(function (row) { return !row.hidden; });
   }
 
   function hasFilters() {
-    return state.sev !== 'all' || state.verdict !== 'all' || state.vex !== 'all' || !!state.q;
+    return state.file !== 'all' || state.sev !== 'all' ||
+      state.verdict !== 'all' || state.vex !== 'all' || !!state.q;
   }
 
   function syncControls() {
@@ -1308,32 +1348,37 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
       var kind = row.getAttribute('data-filter-kind');
       row.classList.toggle('active', state[kind] === row.getAttribute('data-filter-value'));
     });
+    treeNodes.forEach(function (node) {
+      node.classList.toggle('active', node.getAttribute('data-file') === state.file);
+    });
+    if (scopeLabel) {
+      scopeLabel.textContent = state.file === 'all'
+        ? (scopeLabel.getAttribute('data-all') || 'All files')
+        : state.file;
+    }
+    var specificFile = state.file !== 'all';
+    if (summary) summary.hidden = specificFile;
+    if (notes) notes.hidden = specificFile;
+    if (boundaries) boundaries.hidden = specificFile;
     if (reset) reset.hidden = !hasFilters();
   }
 
-  function markActive(card) {
-    document.querySelectorAll('.toc-item').forEach(function (li) {
-      var link = li.querySelector('a');
-      li.classList.toggle('active', !!card && !!link && link.getAttribute('href') === '#' + card.id);
+  function markActive(row) {
+    currentRow = row;
+    rows.forEach(function (item) {
+      item.classList.toggle('active', item === row);
     });
-    document.querySelectorAll('.index-row').forEach(function (row) {
-      row.classList.toggle('active', !!card && row.getAttribute('data-target') === '#' + card.id);
+    treeNodes.forEach(function (node) {
+      node.classList.toggle('current', !!row && node.getAttribute('data-file') === row.getAttribute('data-file'));
     });
-    var activeToc = document.querySelector('.toc-item.active');
-    if (activeToc && sidebar) {
-      var box = sidebar.getBoundingClientRect();
-      var rect = activeToc.getBoundingClientRect();
-      if (rect.top < box.top + 8) sidebar.scrollTop -= (box.top + 8 - rect.top);
-      else if (rect.bottom > box.bottom - 8) sidebar.scrollTop += (rect.bottom - box.bottom + 8);
-    }
   }
 
   function updateActive() {
-    var visible = visibleCards();
-    if (!visible.length) { markActive(null); return; }
-    var active = visible[0];
-    visible.forEach(function (card) {
-      if (card.getBoundingClientRect().top <= 170) active = card;
+    var pool = visibleRows();
+    if (!pool.length) { markActive(null); return; }
+    var active = pool[0];
+    pool.forEach(function (item) {
+      if (item.getBoundingClientRect().top <= 170) active = item;
     });
     markActive(active);
   }
@@ -1343,41 +1388,104 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
     var shown = 0;
     items.forEach(function (el) {
       var ok = true;
-      ['sev', 'verdict', 'vex'].forEach(function (key) {
+      ['file', 'sev', 'verdict', 'vex'].forEach(function (key) {
         var wanted = state[key];
         if (wanted !== 'all' && el.getAttribute('data-' + key) !== wanted) ok = false;
       });
       if (state.q && (el.getAttribute('data-search') || '').indexOf(state.q) === -1) ok = false;
       el.hidden = !ok;
-      if (!el.hidden && el.tagName === 'DETAILS') shown += 1;
-    });
-    groups.forEach(function (group) {
-      var visible = group.querySelectorAll('.toc-item:not([hidden])').length;
-      group.hidden = visible === 0;
-      var badge = group.querySelector('.group-count');
-      if (badge) badge.textContent = visible;
+      if (!el.hidden && el.tagName === 'TR') shown += 1;
     });
     if (count) count.textContent = shown + ' / ' + total;
     if (findingsCount) findingsCount.textContent = shown;
+    if (detailsCount) detailsCount.textContent = shown;
     if (empty) empty.hidden = shown !== 0 || total === 0;
     syncControls();
     clearHighlights();
     highlight(state.q);
+    if (drawerOpen && currentRow && currentRow.hidden) closeDrawer();
     updateActive();
   }
 
-  function goTo(card) {
-    if (!card) return;
-    card.open = true;
-    if (window.location.hash === '#' + card.id) card.scrollIntoView({ block: 'start' });
-    else window.location.hash = card.id;
+  function setDrawerNav(link, targetRow) {
+    if (!link) return;
+    link.textContent = link.getAttribute('data-label') || '';
+    if (targetRow) {
+      var target = targetRow.getAttribute('data-target');
+      link.href = target;
+      link.setAttribute('data-goto', target.replace('#finding-', ''));
+      link.classList.remove('nav-disabled');
+    } else {
+      link.removeAttribute('href');
+      link.removeAttribute('data-goto');
+      link.classList.add('nav-disabled');
+    }
   }
+
+  function openDrawer(row) {
+    if (!row) return;
+    var target = row.getAttribute('data-target');
+    var card = target && document.getElementById(target.slice(1));
+    if (!card) return;
+    markActive(row);
+    var pool = visibleRows();
+    var at = pool.indexOf(row);
+    setDrawerNav(drawerPrev, at > 0 ? pool[at - 1] : null);
+    setDrawerNav(drawerNext, at >= 0 && at < pool.length - 1 ? pool[at + 1] : null);
+    cards.forEach(function (item) {
+      item.hidden = item !== card;
+      item.open = true;
+    });
+    if (drawerBody) drawerBody.scrollTop = 0;
+    if (findings) {
+      findings.hidden = false;
+      void findings.offsetWidth;
+      findings.classList.add('open');
+      findings.setAttribute('aria-hidden', 'false');
+    }
+    if (backdrop) {
+      backdrop.hidden = false;
+      void backdrop.offsetWidth;
+      backdrop.classList.add('open');
+    }
+    drawerOpen = true;
+    if (drawerClose) drawerClose.focus();
+  }
+
+  function closeDrawer() {
+    if (!drawerOpen) return;
+    drawerOpen = false;
+    if (findings) {
+      findings.classList.remove('open');
+      findings.setAttribute('aria-hidden', 'true');
+      findings.hidden = true;
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.hidden = true;
+    }
+    if (currentRow && currentRow.focus) currentRow.focus();
+  }
+
+  function goTo(row) {
+    openDrawer(row);
+  }
+
+  treeNodes.forEach(function (node) {
+    node.addEventListener('click', function () {
+      var value = node.getAttribute('data-file') || 'all';
+      state.file = state.file === value ? 'all' : value;
+      apply();
+      scrollMainTop();
+    });
+  });
 
   tabs.forEach(function (tab, index) {
     tab.addEventListener('click', function () {
       var value = tab.getAttribute('data-sev') || 'all';
       state.sev = state.sev === value ? 'all' : value;
       apply();
+      scrollMainTop();
     });
     tab.addEventListener('keydown', function (event) {
       if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(event.key) === -1) return;
@@ -1399,6 +1507,7 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
       var value = row.getAttribute('data-filter-value');
       state[kind] = state[kind] === value ? 'all' : value;
       apply();
+      scrollMainTop();
     }
     row.addEventListener('click', toggle);
     row.addEventListener('keydown', function (event) {
@@ -1408,16 +1517,26 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
 
   if (reset) {
     reset.addEventListener('click', function () {
-      state = { q: '', sev: 'all', verdict: 'all', vex: 'all' };
+      state = { q: '', file: 'all', sev: 'all', verdict: 'all', vex: 'all' };
       input.value = '';
       apply();
+      scrollMainTop();
+    });
+  }
+
+  if (backToSummary) {
+    backToSummary.addEventListener('click', function (event) {
+      event.preventDefault();
+      state.file = 'all';
+      apply();
+      scrollMainTop();
     });
   }
 
   input.addEventListener('input', apply);
   input.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
-      var visible = visibleCards();
+      var visible = visibleRows();
       if (visible.length) { event.preventDefault(); goTo(visible[0]); }
     }
   });
@@ -1466,41 +1585,60 @@ footer.report-footer { border-top: 1px solid var(--line); margin-top: 26px; padd
 
   if (indexBody) {
     indexBody.addEventListener('click', function (event) {
-      if (event.target.closest('a')) return;
+      var row = event.target.closest('tr.index-row');
+      if (row) goTo(row);
+    });
+    indexBody.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
       var row = event.target.closest('tr.index-row');
       if (!row) return;
-      var target = row.getAttribute('data-target');
-      if (!target) return;
-      var card = document.getElementById(target.slice(1));
-      goTo(card);
+      event.preventDefault();
+      goTo(row);
     });
   }
+
+  if (findings) {
+    findings.addEventListener('click', function (event) {
+      if (event.target.closest('details.finding > summary')) { event.preventDefault(); return; }
+      var nav = event.target.closest('[data-goto]');
+      if (nav) {
+        event.preventDefault();
+        var next = rows.filter(function (item) { return item.getAttribute('data-target') === '#finding-' + nav.getAttribute('data-goto'); })[0];
+        goTo(next);
+        return;
+      }
+      var card = event.target.closest('details.finding');
+      if (!card) return;
+      var row = rows.filter(function (item) { return item.getAttribute('data-target') === '#' + card.id; })[0];
+      if (row) markActive(row);
+    });
+  }
+  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+  if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
 
   document.addEventListener('keydown', function (event) {
     var typing = document.activeElement === input;
     if (event.key === '/' && !typing) { event.preventDefault(); input.focus(); return; }
-    if (event.key === 'Escape' && typing) { input.value = ''; apply(); input.blur(); return; }
+    if (event.key === 'Escape') {
+      if (drawerOpen) { event.preventDefault(); closeDrawer(); return; }
+      if (typing) { input.value = ''; apply(); input.blur(); return; }
+    }
     if ((event.key === 'j' || event.key === 'k') && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      var visible = visibleCards();
+      var visible = visibleRows();
       if (!visible.length) return;
       event.preventDefault();
-      var activeLink = document.querySelector('.toc-item.active a');
-      var current = -1;
-      if (activeLink) {
-        current = visible.indexOf(document.getElementById((activeLink.getAttribute('href') || '').slice(1)));
-      }
+      var at = visible.indexOf(currentRow);
       var step = event.key === 'j' ? 1 : -1;
-      goTo(visible[Math.max(0, Math.min(visible.length - 1, current + step))]);
+      var next = visible[Math.max(0, Math.min(visible.length - 1, at + step))];
+      if (drawerOpen) {
+        goTo(next);
+      } else {
+        markActive(next);
+        next.scrollIntoView({ block: 'center' });
+      }
     }
   });
 
-  function openTarget() {
-    var target = document.getElementById((window.location.hash || '').slice(1));
-    if (target && target.tagName === 'DETAILS') target.open = true;
-  }
-  window.addEventListener('hashchange', openTarget);
-  window.addEventListener('scroll', updateActive, { passive: true });
-  openTarget();
   apply();
 })();
 </script>

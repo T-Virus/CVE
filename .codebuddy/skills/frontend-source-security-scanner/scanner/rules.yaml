@@ -1,4 +1,4 @@
-version: 4.0.0
+version: 5.8.1
 rules:
 - id: aws-access-key
   name: AWS Access Key 硬编码

@@ -1,8 +1,8 @@
 {
   "schema": "frontend-scanner-rules-manifest/1",
   "rules_file": "rules.yaml",
-  "rules_version": "4.0.0",
-  "rules_file_sha256": "1970d7ecb06333aedb53c2bf6a6c1d8c276e42dc9c9d8a5973160a372216be31",
+  "rules_version": "5.8.1",
+  "rules_file_sha256": "e95fa41d26b913567aff4b5a7a20d912c7ef78c660d71015d8da0beec24cfe6f",
   "rule_count": 22,
   "rules": {
     "aws-access-key": "a3035cfef7c67730da772d455ecb93def5b358cd024b6d6ee231078057ff651c",
