@@ -158,7 +158,7 @@ def evaluate() -> Dict[str, Any]:
 
     rule = rules.get("known-cve")
     if rule is not None:
-        for target, expected in ((FIXTURES / "vulnerable-legacy", True), (FIXTURES / "vulnerable", False)):
+        for target, expected in ((FIXTURES / "vulnerable", True), (FIXTURES / "cleaned", False)):
             files = [
                 SourceFile(path="package.json", text=(target / "package.json").read_text(encoding="utf-8")),
                 SourceFile(path="package-lock.json", text=(target / "package-lock.json").read_text(encoding="utf-8")),

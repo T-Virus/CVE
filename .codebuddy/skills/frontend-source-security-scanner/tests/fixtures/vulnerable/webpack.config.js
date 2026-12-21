@@ -1,3 +1,3 @@
 module.exports = {
-  devServer: { host: '127.0.0.1', allowedHosts: 'auto' }
+  devServer: { host: '0.0.0.0', allowedHosts: true }
 };

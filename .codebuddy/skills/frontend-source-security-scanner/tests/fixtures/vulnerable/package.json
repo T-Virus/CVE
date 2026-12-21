@@ -2,7 +2,7 @@
   "name": "vulnerable-fixture",
   "version": "1.0.0",
   "dependencies": {
-    "lodash": "4.17.21",
-    "minimist": "1.2.8"
+    "lodash": "4.17.20",
+    "minimist": "1.2.5"
   }
 }

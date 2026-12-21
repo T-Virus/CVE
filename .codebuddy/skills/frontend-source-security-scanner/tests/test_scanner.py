@@ -40,8 +40,8 @@ from scanner.rules import Rule, build_manifest, load_rules, verify_rules  # noqa
 from scanner.standards import OWASP_NAMES, asvs5_url, asvs_url  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
-VULN = FIXTURES / "vulnerable-legacy"
-CLEAN = FIXTURES / "vulnerable"
+VULN = FIXTURES / "vulnerable"
+CLEAN = FIXTURES / "cleaned"
 SAFE = FIXTURES / "safe"
 OBFUSCATED = FIXTURES / "obfuscated"
 
@@ -270,8 +270,8 @@ class DetectorTests(unittest.TestCase):
         self.assertIn("| 严重度 | 数量 |", markdown)
         self.assertIn("| AI 判定 | 数量 |", markdown)
         self.assertIn("| VEX 状态 | 数量 |", markdown)
-        self.assertIn("| confirmed | 7 |", markdown)
-        self.assertIn("| affected | 22 |", markdown)
+        self.assertIn("| confirmed | 8 |", markdown)
+        self.assertIn("| affected | 23 |", markdown)
 
     def test_report_discloses_mapping_caveat_and_residual_risk(self):
         _ctx, _findings, report = run_pipeline(VULN)
@@ -1017,7 +1017,7 @@ class FullFixRegressionTests(EnvIsolation):
 
     def test_diff_command_supports_tree_sitter(self):
         result = subprocess.run(
-            [sys.executable, "-B", "-m", "scanner", "diff", "tests/fixtures/vulnerable-legacy", "--tree-sitter"],
+            [sys.executable, "-B", "-m", "scanner", "diff", "tests/fixtures/vulnerable", "--tree-sitter"],
             cwd=SKILL, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1059,7 +1059,7 @@ class FullFixRegressionTests(EnvIsolation):
     def test_diff_command_supports_rust_and_tree_sitter(self):
         result = subprocess.run(
             [
-                sys.executable, "-B", "-m", "scanner", "diff", "tests/fixtures/vulnerable-legacy",
+                sys.executable, "-B", "-m", "scanner", "diff", "tests/fixtures/vulnerable",
                 "--tree-sitter", "--rust",
             ],
             cwd=SKILL, capture_output=True, text=True,

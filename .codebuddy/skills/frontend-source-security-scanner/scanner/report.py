@@ -377,9 +377,9 @@ class MarkdownReporter(Reporter):
         lines.extend(["", "## 发现" if zh else "## Findings", ""])
         if not report["results"]:
             lines.append(
-                "本次目标无规则命中，不代表工具无检出能力（检出样例见 `vulnerable-legacy` 扫描报告）。注意：扫描未报不等于无漏洞。"
+                "本次目标无规则命中，不代表工具无检出能力（检出样例见 `vulnerable` 扫描报告）。注意：扫描未报不等于无漏洞。"
                 if zh
-                else "No rule matched this target; this does not mean the scanner has no detection capability (see the vulnerable-legacy sample report). A clean scan does not mean no vulnerabilities."
+                else "No rule matched this target; this does not mean the scanner has no detection capability (see the vulnerable sample report). A clean scan does not mean no vulnerabilities."
             )
         for item in report["results"]:
             props = item["properties"]
@@ -1641,7 +1641,7 @@ _HTML_LABELS_ZH = {
     "suppressed": "抑制",
     "toc": "目录",
     "details": "发现详情",
-    "noFindings": "本次目标无规则命中，不代表工具无检出能力（检出样例见 vulnerable-legacy 扫描报告）。注意：扫描未报不等于无漏洞。",
+    "noFindings": "本次目标无规则命中，不代表工具无检出能力（检出样例见 vulnerable 扫描报告）。注意：扫描未报不等于无漏洞。",
     "location": "位置",
     "severityLevel": "分级",
     "standards": "标准",
@@ -1716,7 +1716,7 @@ _HTML_LABELS_EN = {
     "suppressed": "Suppressed",
     "toc": "Table of contents",
     "details": "Finding details",
-    "noFindings": "No rule matched this target; this does not mean the scanner has no detection capability (see the vulnerable-legacy sample report). A clean scan does not mean no vulnerabilities.",
+    "noFindings": "No rule matched this target; this does not mean the scanner has no detection capability (see the vulnerable sample report). A clean scan does not mean no vulnerabilities.",
     "location": "Location",
     "severityLevel": "Level",
     "standards": "Standards",

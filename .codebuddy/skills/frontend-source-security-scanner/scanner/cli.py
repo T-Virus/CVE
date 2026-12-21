@@ -438,7 +438,7 @@ def _run_scan(args: argparse.Namespace) -> int:
 def _run_validate(args: argparse.Namespace) -> int:
     if Draft7Validator is None:
         print("SARIF validation requires jsonschema: pip install jsonschema", file=sys.stderr)
-        return 2
+        return 4
     schema_path = Path(__file__).with_name("sarif-2.1.0.json")
     try:
         schema = json.loads(schema_path.read_text(encoding="utf-8"))

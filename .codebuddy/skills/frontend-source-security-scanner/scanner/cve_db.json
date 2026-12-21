@@ -1,5 +1,95 @@
 [
   {
+    "id": "CVE-2021-3807",
+    "component": "ansi-regex",
+    "vulnerable_range": ">=6.0.0,<6.0.1||>=5.0.0,<5.0.1||>=4.0.0,<4.1.1||>=3.0.0,<3.0.1",
+    "cvss": 7.5,
+    "cvss_version": "3.1",
+    "title": "Inefficient Regular Expression Complexity in chalk/ansi-regex",
+    "source": "GHSA-93q8-gq69-wqmw (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2023-45857",
+    "component": "axios",
+    "vulnerable_range": "<1.6.0",
+    "cvss": 7.5,
+    "cvss_version": "3.1",
+    "epss": 0.0011,
+    "title": "axios cross-site request forgery"
+  },
+  {
+    "id": "CVE-2020-8116",
+    "component": "dot-prop",
+    "vulnerable_range": "<4.2.1||>=5.0.0,<5.1.1",
+    "cvss": 7.3,
+    "cvss_version": "3.1",
+    "title": "dot-prop Prototype Pollution vulnerability",
+    "source": "GHSA-ff7x-qrg7-qggm (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2020-28498",
+    "component": "elliptic",
+    "vulnerable_range": "<6.5.4",
+    "cvss": 6.8,
+    "cvss_version": "3.1",
+    "title": "Elliptic Uses a Broken or Risky Cryptographic Algorithm",
+    "source": "GHSA-r9p9-mrjm-926w (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2020-7788",
+    "component": "ini",
+    "vulnerable_range": "<1.3.6",
+    "cvss": 7.3,
+    "cvss_version": "3.1",
+    "title": "ini before 1.3.6 vulnerable to Prototype Pollution via ini.parse",
+    "source": "GHSA-qqgx-2p2h-9c37 (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2015-9251",
+    "component": "jquery",
+    "vulnerable_range": "<1.12.2||>=1.12.3,<3.0.0",
+    "cvss": 6.1,
+    "cvss_version": "3.0",
+    "title": "Cross-Site Scripting (XSS) in jquery",
+    "source": "GHSA-rmxg-73gg-4p98 (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2019-11358",
+    "component": "jquery",
+    "vulnerable_range": ">=1.1.4,<3.4.0",
+    "cvss": 6.1,
+    "cvss_version": "3.1",
+    "title": "XSS in jQuery as used in Drupal, Backdrop CMS, and other products",
+    "source": "GHSA-6c3j-c64m-qhgq (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2020-11022",
+    "component": "jquery",
+    "vulnerable_range": ">=1.12.0,<3.5.0",
+    "cvss": 6.9,
+    "cvss_version": "3.1",
+    "title": "Potential XSS vulnerability in jQuery",
+    "source": "GHSA-gxr4-xjj5-5px2 (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2020-11023",
+    "component": "jquery",
+    "vulnerable_range": ">=1.0.3,<3.5.0",
+    "cvss": 6.9,
+    "cvss_version": "3.1",
+    "title": "Potential XSS vulnerability in jQuery",
+    "source": "GHSA-jpcq-cgw6-v4j6 (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2018-3721",
+    "component": "lodash",
+    "vulnerable_range": "<4.17.5",
+    "cvss": 6.5,
+    "cvss_version": "3.1",
+    "title": "Prototype Pollution in lodash",
+    "source": "GHSA-fvqr-27wr-82fm (OSV) + NVD, verified 2026-12-21"
+  },
+  {
     "id": "CVE-2020-8203",
     "component": "lodash",
     "vulnerable_range": "<4.17.21",
@@ -7,6 +97,33 @@
     "cvss_version": "3.1",
     "epss": 0.0093,
     "title": "lodash prototype pollution via zipObjectDeep"
+  },
+  {
+    "id": "CVE-2021-23337",
+    "component": "lodash",
+    "vulnerable_range": "<4.17.21",
+    "cvss": 7.2,
+    "cvss_version": "3.1",
+    "title": "Command Injection in lodash",
+    "source": "GHSA-35jh-r3h4-6jhm (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2021-23337",
+    "component": "lodash-es",
+    "vulnerable_range": "<4.17.21",
+    "cvss": 7.2,
+    "cvss_version": "3.1",
+    "title": "Command Injection in lodash",
+    "source": "GHSA-35jh-r3h4-6jhm (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2020-7598",
+    "component": "minimist",
+    "vulnerable_range": "<0.2.1||>=1.0.0,<1.2.3",
+    "cvss": 5.6,
+    "cvss_version": "3.1",
+    "title": "Prototype Pollution in minimist",
+    "source": "GHSA-vh95-rmgr-6w4m (OSV) + NVD, verified 2026-12-21"
   },
   {
     "id": "CVE-2021-44906",
@@ -18,13 +135,22 @@
     "title": "minimist prototype pollution"
   },
   {
-    "id": "CVE-2023-45857",
-    "component": "axios",
-    "vulnerable_range": "<1.6.0",
-    "cvss": 7.5,
+    "id": "CVE-2020-15168",
+    "component": "node-fetch",
+    "vulnerable_range": ">=2.0.0,<2.6.1||>=3.0.0-beta.1,<3.0.0-beta.9",
+    "cvss": 2.6,
     "cvss_version": "3.1",
-    "epss": 0.0011,
-    "title": "axios cross-site request forgery"
+    "title": "The `size` option isn't honored after following a redirect in node-fetch",
+    "source": "GHSA-w7rc-rwvf-8q5r (OSV) + NVD, verified 2026-12-21"
+  },
+  {
+    "id": "CVE-2022-0235",
+    "component": "node-fetch",
+    "vulnerable_range": ">=3.0.0,<3.1.1||<2.6.7",
+    "cvss": 6.1,
+    "cvss_version": "3.1",
+    "title": "node-fetch forwards secure headers to untrusted sites",
+    "source": "GHSA-r683-j2x4-v87g (OSV) + NVD, verified 2026-12-21"
   },
   {
     "id": "CVE-2022-25883",

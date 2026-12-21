@@ -1,11 +1,14 @@
 version: 1
 scan:
   include: ["src/**", "dist/**", "*.config.js"]
+  # *.min.js.map 不做逐字规则匹配：泄漏检测靠 JS 产物内 sourceMappingURL 引用（sourcemap-exposed 规则），
+  # .map 内容由 recover 层读取 sourcesContent 反解原始源码，直接扫巨型 JSON 只会产生噪声。
   exclude: ["**/node_modules/**", "**/*.min.js.map"]
   maxFileSizeBytes: 20971520
   fileTimeoutSeconds: 30
   urlDepth: 2
   urlTimeout: 10
+  verifyRules: false  # true 时每次扫描前校验 rules.manifest.json 完整性
 recover:
   sourcemap: true
   deobfuscate: true
