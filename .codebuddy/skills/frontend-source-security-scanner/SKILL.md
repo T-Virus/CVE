@@ -1,11 +1,28 @@
 ---
 name: frontend-source-security-scanner
-description: 扫描前端源码与构建产物（明文、dist、混淆、SourceMap、URL），按 OWASP ASVS 4.0.3/5.0.0、CWE 5.1 与 Top 10 2025 输出 SARIF 2.1.0、Markdown、自包含 HTML、JSON 与 CycloneDX 1.6 SBOM；在用户要求前端安全扫描、密钥泄漏排查、危险 API/原型污染检测、依赖 CVE 与 SourceMap 泄漏检查、CI 安全卡点时使用。
+description: 扫描前端源码与构建产物（明文、dist、混淆、SourceMap、URL），按 OWASP ASVS 4.0.3/5.0.0、CWE 5.1 与 Top 10 2025 输出 SARIF 2.1.0、Markdown、自包含 HTML、JSON 与 CycloneDX 1.6 SBOM；当用户以「源码扫描：<路径>」触发扫描，或要求前端安全扫描、密钥泄漏排查、危险 API/原型污染检测、依赖 CVE 与 SourceMap 泄漏检查、CI 安全卡点时使用。
 ---
 
 # 前端源码安全扫描 AI Skill
 
 依据《前端源码安全扫描 AI Skill 开发方案 v4.0》实现。以标准为规则基准、以源码还原为前置、以复核降误报为核心；仅做静态分析，不替代 DAST/IAST，不判定服务端越权。
+
+## 触发规则（用户输入提示词）
+
+当用户按 `源码扫描：<路径>` 下达指令时（中英文冒号均可，路径可带引号；例如 `源码扫描：./src`、`源码扫描: dist/`），按以下约定执行，无需再询问：
+
+1. **取路径**：`<路径>` 为扫描目标，相对路径按**当前工作区根目录**解析（不是本 Skill 目录），URL（`http://` / `https://`）也可作为目标。没有路径或路径不明确时先向用户确认，不猜测。
+2. **跑扫描**：在本 Skill 根目录执行，输出统一写入工作区 `docs/cve/`：
+
+   ```bash
+   python -m scanner scan "<解析后的目标路径>" \
+     --report sarif,markdown,html,json,cyclonedx --sbom saasbom \
+     --out ../../../docs/cve
+   python -m scanner validate ../../../docs/cve/results.sarif
+   ```
+
+   用户明确要求 `--fail-on`、`--rust`、`--tree-sitter`、`--lang`、`--config` 等时才追加对应参数；否则按默认配置执行（默认不阻断，原生扩展按可用性回退）。
+3. **回报**：从 `docs/cve/results.json` 汇总 finding 数、严重度分布与退出码含义，给出 `results.sarif` / `results.md` / `results.html` 路径，并转述报告中的“降级与提示”“能力边界与残余风险”。退出码 `1` 为确认可阻断的 finding，`2/3/4` 为工具/参数/依赖问题，不得当作漏洞。不修改源码，修复建议仅供人工确认。
 
 ## 快速开始
 

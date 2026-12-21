@@ -4,6 +4,13 @@
 
 仅做静态分析：不替代 DAST/IAST，不判定服务端越权，不宣称合规认证，不把「扫描未报」解释为「没有漏洞」。
 
+## 提示词触发
+
+- 触发语：`源码扫描：<路径>`（也接受英文冒号 `源码扫描: <路径>`；路径可带引号、可为 URL）。
+- 行为：`<路径>` 按工作区根目录解析为扫描目标，Skill 以全量报告（SARIF/Markdown/HTML/JSON/CycloneDX + SaaSBOM）输出到 `docs/cve/` 并做 SARIF 校验；未指定额外参数时不阻断、原生引擎按可用性回退。缺少路径时先向用户确认。
+- 回报：finding 数与严重度分布、报告路径、退出码含义（`1` 为确认可阻断漏洞，`2/3/4` 为工具问题），并转述报告的降级提示与能力边界。
+- 详细约定见 `.codebuddy/skills/frontend-source-security-scanner/SKILL.md` 的“触发规则（用户输入提示词）”。
+
 ## 目录结构
 
 - `.codebuddy/skills/frontend-source-security-scanner/`

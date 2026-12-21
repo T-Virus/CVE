@@ -2,6 +2,10 @@
 
 按《前端源码安全扫描 AI Skill 开发方案 v4.0》实现的项目级 Skill。Python 3.9+；核心依赖 PyYAML，`validate` 命令另需 `jsonschema`。
 
+## 触发规则
+
+用户以 `源码扫描：<路径>`（中英文冒号均可）提示时触发本 Skill：`<路径>` 按工作区根目录解析为扫描目标，从 Skill 根目录运行 `python -m scanner scan <目标> --report sarif,markdown,html,json,cyclonedx --sbom saasbom --out ../../../docs/cve` 并做 SARIF 校验；缺少路径先询问。完整约定（参数追加、回报内容、退出码解释）见 `SKILL.md` 的“触发规则（用户输入提示词）”。
+
 ## 使用
 
 在本目录执行：
