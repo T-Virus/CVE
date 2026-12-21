@@ -60,6 +60,18 @@ def tokenize(text: str) -> List[Token]:
     tokens: List[Token] = []
     segments = list(_js_segments(text))
     index = 0
+    line = 1
+    counted_to = 0
+
+    def line_at(position: int) -> int:
+        # Segments are ordered; count each newline once instead of rescanning
+        # the whole prefix for every token (O(n^2) on minified bundles).
+        nonlocal line, counted_to
+        if position > counted_to:
+            line += text.count("\n", counted_to, position)
+            counted_to = position
+        return line
+
     while index < len(segments):
         start, end, kind = segments[index]
         if kind == "code":
@@ -70,10 +82,10 @@ def tokenize(text: str) -> List[Token]:
                 index += 1
             for match in _TOKEN_RE.finditer(text[start:span_end]):
                 position = start + match.start()
-                tokens.append(Token(match.group(0), "code", position, text.count("\n", 0, position) + 1))
+                tokens.append(Token(match.group(0), "code", position, line_at(position)))
             continue
         if kind in ("string", "template", "regex"):
-            tokens.append(Token(text[start:end], kind, start, text.count("\n", 0, start) + 1))
+            tokens.append(Token(text[start:end], kind, start, line_at(start)))
         index += 1
     return tokens
 

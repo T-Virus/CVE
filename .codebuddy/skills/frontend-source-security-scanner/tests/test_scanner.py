@@ -27,13 +27,16 @@ from scanner.ast import (  # noqa: E402
 from scanner.cli import Draft7Validator, main  # noqa: E402
 from scanner.config import load_config  # noqa: E402
 from scanner.cvss4 import score_vector  # noqa: E402
-from scanner.detectors import AST_RULES, DangerousApiDetector, SecretsDetector, _parse_integrity, default_detectors, in_semver_range  # noqa: E402
+from scanner.detectors import (  # noqa: E402
+    AST_RULES, DangerousApiDetector, SecretsDetector, _parse_integrity,
+    default_detectors, in_semver_range, is_entropy_candidate, is_pii_candidate,
+)
 from scanner.disposition import INLINE, _expired, apply_all, apply_inline_suppressions  # noqa: E402
 from scanner.eval import evaluate  # noqa: E402
 from scanner.models import Finding, ScanContext, SourceFile, Verdict  # noqa: E402
 from scanner.plugins import create, load_plugins, register  # noqa: E402
 from scanner.risk import apply_risk, apply_sla  # noqa: E402
-from scanner.recover import beautify, collect_files, shannon_entropy, strip_code  # noqa: E402
+from scanner.recover import beautify, collect_files, deobfuscate, shannon_entropy, strip_code  # noqa: E402
 from scanner.report import build_report, render_reports  # noqa: E402
 from scanner.review import HeuristicReviewer, prepare_context, review_findings  # noqa: E402
 from scanner.rules import Rule, build_manifest, load_rules, verify_rules  # noqa: E402
@@ -178,8 +181,8 @@ class DetectorTests(unittest.TestCase):
         self.assertIn("aria-label=", html)
         self.assertNotIn("<link rel=", html)
         self.assertNotIn("<script>alert(1)</script>", html)
-        self.assertIn("&lt;img src=x onerror=alert(1)&gt;", html)
-        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
+        self.assertIn("\\u003cimg src=x onerror=alert(1)\\u003e", html)
+        self.assertIn("\\u003cscript\\u003ealert(1)\\u003c/script\\u003e", html)
         self.assertIn('class="badge critical"', html)
 
     def test_html_report_supports_fast_issue_location(self):
@@ -258,6 +261,44 @@ class DetectorTests(unittest.TestCase):
         self.assertIn("boundaries.hidden = specificFile", html)
         self.assertIn("v5.8.1", html)
 
+    def test_html_tree_lists_all_scanned_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "app.js").write_text('const key = "AKIAZ3X7Q9P2L5M8N4K6";\n', encoding="utf-8")
+            (root / "src" / "clean.js").write_text("const ok = 1;\n", encoding="utf-8")
+            _ctx, _findings, report = run_pipeline(root)
+            self.assertIn("src/clean.js", report["files"])
+            html = render_reports(report, ["html"])["html"]
+            self.assertIn('data-file="app.js"', html)
+            self.assertIn('<span class="tree-leaf file" title="src/clean.js">', html)
+            self.assertIn("clean.js", html)
+
+    def test_html_report_renders_details_lazily_for_large_scans(self):
+        _ctx, _findings, report = run_pipeline(VULN)
+        original = report["results"]
+        report["results"] = [
+            dict(entry, location=dict(entry["location"], startLine=indent + 1))
+            for indent in range(15)
+            for entry in original
+        ]
+        html = render_reports(report, ["html"])["html"]
+        self.assertIn('id="finding-template"', html)
+        self.assertEqual(html.count('<details class="finding'), 1)
+        self.assertIn('id="report-data"', html)
+        data_match = re.search(
+            r'<script type="application/json" id="report-data">(.*?)</script>',
+            html,
+            re.S,
+        )
+        self.assertIsNotNone(data_match)
+        payload = json.loads(data_match.group(1))
+        self.assertEqual(len(payload["items"]), len(report["results"]))
+        self.assertLess(len(payload["rules"]), len(payload["items"]))
+        self.assertLess(len(html), 600000)
+        self.assertIn("scheduleApply", html)
+        self.assertIn("function renderDrawer", html)
+
     def test_eval_finding_line_and_evidence(self):
         _ctx, findings, _report = run_pipeline(VULN)
         target = next(f for f in findings if f.rule_id == "eval-usage")
@@ -270,8 +311,8 @@ class DetectorTests(unittest.TestCase):
         self.assertIn("| 严重度 | 数量 |", markdown)
         self.assertIn("| AI 判定 | 数量 |", markdown)
         self.assertIn("| VEX 状态 | 数量 |", markdown)
-        self.assertIn("| confirmed | 8 |", markdown)
-        self.assertIn("| affected | 23 |", markdown)
+        self.assertIn("| confirmed | 7 |", markdown)
+        self.assertIn("| affected | 20 |", markdown)
 
     def test_report_discloses_mapping_caveat_and_residual_risk(self):
         _ctx, _findings, report = run_pipeline(VULN)
@@ -506,9 +547,15 @@ class ContractRegressionTests(EnvIsolation):
                 matches = [
                     match
                     for match in matches
-                    if shannon_entropy(match.group(1) if match.lastindex else match.group(0))
-                    >= rule.entropy_threshold
+                    if is_entropy_candidate(
+                        match.group(1) if match.lastindex else match.group(0),
+                        rule.entropy_threshold,
+                    )
                 ]
+                if not matches:
+                    return False
+            elif rule.id == "pii-hardcoded":
+                matches = [match for match in matches if is_pii_candidate(match.group(0))]
                 if not matches:
                     return False
             lowered = text.lower()
@@ -1104,6 +1151,98 @@ class FullFixRegressionTests(EnvIsolation):
             (source / "a.js").write_text("eval(userInput);\n", encoding="utf-8")
             code = main(["scan", str(source), "--report", "bogus"])
             self.assertEqual(code, 3)
+
+
+class FalsePositiveRegressionTests(EnvIsolation):
+    def _secrets_scan(self, files, rule_id):
+        config = load_config(None, {"detectors": {"secrets": {"enabled": True}}})
+        rules = load_rules()
+        ctx = ScanContext(target="mem", root="mem", config=config)
+        ctx.files = [SourceFile(path=path, text=text) for path, text in files]
+        rule = next(rule for rule in rules if rule.id == rule_id)
+        return SecretsDetector([rule], config).scan(ctx), rule
+
+    def test_high_entropy_rejects_identifiers_paths_and_duplicates(self):
+        lines = [
+            'const a = "getElementsByTagName";',
+            'const b = "/api/sdwan/nbi/wap/vcpe/byCpePo";',
+            'const c = "dayOfMonthOrdinalParse";',
+            'const d = "sha256WithRSAEncryption";',
+            'const e = "4b6dad0b5ae462507013ad06245ba190bb4850f5f36a7eeddff2c27534b458f2";',
+            'const f = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";',
+            'const g = "A1b2C3d4E5f6G7h8I9j0"; const h = "A1b2C3d4E5f6G7h8I9j0";',
+        ]
+        findings, rule = self._secrets_scan([("app.js", "\n".join(lines) + "\n")], "high-entropy-string")
+        self.assertEqual(rule.entropy_threshold, 4.0)
+        self.assertEqual(load_config()["detectors"]["secrets"]["entropyThreshold"], 4.0)
+        self.assertEqual([finding.line for finding in findings], [7])
+
+    def test_pii_rejects_dummy_ids_service_emails_and_vendor_metadata(self):
+        app = "\n".join([
+            'const id = "000000000000000000";',
+            'const email = "git@github.com";',
+            'const realEmail = "zhangsan@company.com";',
+            'const phone = "13812345678";',
+            'const validId = "11010519491231002X";',
+        ]) + "\n"
+        findings, rule = self._secrets_scan(
+            [
+                ("app.js", app),
+                ("static/js/chunk-libs.0c2e5a4d.js", 'const author = "fedor@indutny.com";\n'),
+            ],
+            "pii-hardcoded",
+        )
+        self.assertEqual([(finding.path, finding.line) for finding in findings], [
+            ("app.js", 3), ("app.js", 4), ("app.js", 5),
+        ])
+        self.assertNotIn("凭证", rule.remediation_ex["risk"])
+        self.assertIn("隐私", rule.remediation_ex["risk"])
+
+    def test_line_numbers_match_splitlines_for_control_characters(self):
+        rule = next(rule for rule in load_rules() if rule.id == "aws-access-key")
+        text = "const a = 'x\x85y';\nconst key = 'AKIAZ3X7Q9P2L5M8N4K6';\n"
+        matches = list(rule.iter_matches(text))
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0][0], 3)
+        self.assertIn("AKIA", matches[0][2])
+
+    def test_deobfuscate_keeps_line_breaking_escapes_escaped(self):
+        raw = "var s='\\x85\\x0b\\x0c';var t='ok';"
+        recovered, _ = deobfuscate(raw)
+        self.assertNotIn("\x85", recovered)
+        self.assertNotIn("\x0b", recovered)
+        self.assertIn("\\x85", recovered)
+        self.assertEqual(recovered.count("\n"), raw.count("\n"))
+
+    def test_proto_write_ignores_obfuscator_runtime_and_framework_helpers(self):
+        config = load_config()
+        rules = load_rules()
+        ctx = ScanContext(target="mem", root="mem", config=config)
+        ctx.files = [
+            SourceFile(
+                path="chunk.js",
+                text=(
+                    "_0x450575['__proto__']=a6_0x1fe96b[_0x28cf16(0x2ac)](a6_0x1fe96b),"
+                    "_0x450575['toString']=_0x1ae009[_0x28cf16(0x20a)]['bind'](_0x1ae009);\n"
+                ),
+            ),
+            SourceFile(
+                path="chunk2.js",
+                text=(
+                    "_0x5a7fb1['__proto__']=a7_0x20c3fa[_0x518a49(0x10b)](a7_0x20c3fa),"
+                    "_0x5a7fb1[_0x518a49(0xfe)]=_0x533b11[_0x518a49(0xfe)][_0x518a49(0x10b)](_0x533b11);\n"
+                ),
+            ),
+            SourceFile(path="helper.js", text="function _setPrototypeOf(o, p) {\n  o.__proto__ = p;\n  return o;\n}\n"),
+            SourceFile(path="app.js", text="obj.__proto__ = untrusted;\n"),
+        ]
+        findings = [
+            finding for finding in DangerousApiDetector(rules, config=config).scan(ctx)
+            if finding.rule_id == "proto-write"
+        ]
+        self.assertEqual([(finding.path, finding.line) for finding in findings], [("app.js", 1)])
+        rule = next(rule for rule in rules if rule.id == "proto-write")
+        self.assertEqual(rule.automatable, "B")
 
 
 class EvaluationTests(unittest.TestCase):

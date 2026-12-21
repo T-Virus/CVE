@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
@@ -21,6 +22,8 @@ VALID_STATUS = {"stable", "experimental", "deprecated"}
 VALID_TYPES = {"regex", "entropy", "ast", "cpe-version"}
 VALID_AUTOMATABLE = {"A", "B", "C"}
 VALID_SEVERITY = {"info", "low", "medium", "high", "critical"}
+# Mirrors the line-boundary set used by Python's str.splitlines().
+_LINE_BREAK = re.compile(r"\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]")
 
 
 @dataclass
@@ -42,7 +45,7 @@ class Rule:
     remediation: str = ""
     remediation_ex: Dict[str, Any] = field(default_factory=dict)
     references: List[str] = field(default_factory=list)
-    entropy_threshold: float = 3.5
+    entropy_threshold: float = 4.0
     i18n: Dict[str, Any] = field(default_factory=dict)
     mapping_note: str = ""
 
@@ -97,13 +100,18 @@ class Rule:
         if not self.regex:
             return
         lines = text.splitlines()
+        # splitlines() splits on more separators than "\n" (\v, \f, \x85,
+        # \u2028, ...). Compute line starts from the same boundary set so the
+        # line number, snippet and downstream evidence cannot drift apart.
+        starts = [0]
+        starts.extend(match.end() for match in _LINE_BREAK.finditer(text))
         for match in self.regex.finditer(text):
             matched = match.group(0)
             # Boundary alternatives such as (?:^|[^\w$.]) can consume the
             # preceding newline. Anchor the line number on the matched token
             # itself so the location and evidence point at the real hit.
             token_start = match.start() + (len(matched) - len(matched.lstrip()))
-            line_no = text.count("\n", 0, token_start) + 1
+            line_no = bisect_right(starts, token_start)
             snippet = lines[line_no - 1].strip() if line_no <= len(lines) else matched
             yield line_no, matched, snippet[:300]
 
@@ -200,7 +208,7 @@ def load_rules(path: Optional[Path] = None) -> List[Rule]:
                 remediation=remediation,
                 remediation_ex=remediation_ex,
                 references=list(raw.get("references") or []),
-                entropy_threshold=float(raw.get("entropy_threshold", 3.5)),
+                entropy_threshold=float(raw.get("entropy_threshold", 4.0)),
                 i18n=dict(i18n_map.get(raw["id"]) or {}),
                 mapping_note=str(raw.get("mapping_note") or ""),
             )

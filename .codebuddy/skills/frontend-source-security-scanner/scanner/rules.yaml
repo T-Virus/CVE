@@ -152,7 +152,7 @@ rules:
   - https://cwe.mitre.org/data/definitions/798.html
 - id: high-entropy-string
   name: 高熵字符串线索
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   severity: medium
   type: entropy
@@ -169,7 +169,7 @@ rules:
     asvs5:
     - V13.3
   pattern: '["\x27]([A-Za-z0-9+/_=-]{20,120})["\x27]'
-  entropy_threshold: 3.5
+  entropy_threshold: 4.0
   context_deny:
   - example
   - placeholder
@@ -191,7 +191,7 @@ rules:
   - https://cwe.mitre.org/data/definitions/547.html
 - id: pii-hardcoded
   name: PII 硬编码
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   severity: medium
   type: regex
@@ -216,10 +216,10 @@ rules:
   - xxx
   remediation:
     problem: 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。
-    risk: 凭证可被任何人从前端产物提取并直接调用后端服务。
+    risk: 个人敏感信息随前端产物公开分发，可能导致隐私泄露与合规风险。
     before: const email = "zhangsan@company.com";
     after: const email = userProfile.email;
-    verification: 轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。
+    verification: 重新扫描并确认产物中不再包含真实手机号、身份证号或邮箱，仅保留运行时动态获取的数据。
     standards:
     - CWE:CWE-359
     - OWASP2025:A01:2025
@@ -399,13 +399,13 @@ rules:
   - https://cwe.mitre.org/data/definitions/79.html
 - id: proto-write
   name: __proto__ / prototype 写入
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   severity: high
   type: ast
   category: dangerous_api
-  automatable: A
-  confidence_base: 0.9
+  automatable: B
+  confidence_base: 0.8
   standards:
     cwe:
     - CWE-1321

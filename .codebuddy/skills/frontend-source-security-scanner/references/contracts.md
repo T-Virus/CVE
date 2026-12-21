@@ -59,7 +59,7 @@ version: 1
 scan: { include: [], exclude: [], maxFileSizeBytes: 20971520, fileTimeoutSeconds: 30, urlDepth: 2, urlTimeout: 10 }
 recover: { sourcemap: true, deobfuscate: true, beautify: true, plugin: null }
 detectors:                  # enabled 按 config_key 生效：secrets / dangerousApi / endpoint / deps
-  secrets: { enabled: true, entropyThreshold: 3.5 }
+  secrets: { enabled: true, entropyThreshold: 4.0 }
   dangerousApi: { enabled: true }
   endpoint: { enabled: true }
   deps: { enabled: true, transitive: true, cvePlugin: null }

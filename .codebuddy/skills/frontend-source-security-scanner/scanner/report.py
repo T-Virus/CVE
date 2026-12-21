@@ -195,6 +195,7 @@ def build_report(
             "skippedFiles": ctx.stats.get("skippedFiles", []),
         },
         "results": results,
+        "files": sorted({source.path for source in ctx.files}),
         "sbom": [dep.to_dict() for dep in ctx.deps],
     }
 
@@ -569,6 +570,8 @@ body {
 .tree-node.all { margin-bottom: 6px; font-weight: 600; }
 .tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .tree-node .n { font-size: 10px; opacity: .8; }
+.tree-leaf { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 6px; color: var(--muted); }
+.tree-leaf .tree-label { flex: 1 1 auto; }
 .tree-counts { display: inline-flex; gap: 2px; flex: none; }
 .tree-counts i { font-style: normal; font-size: 9px; min-width: 14px; text-align: center; border-radius: 7px; padding: 0 3px; background: var(--soft); color: var(--muted); }
 .tree-counts i.critical { background: #fdeceb; color: var(--critical); }
@@ -690,15 +693,15 @@ pre code { background: none; padding: 0; color: inherit; }
 .drawer-foot a { color: var(--accent-2); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
 .drawer-foot a:hover { border-color: var(--accent-2); background: var(--soft); }
 .drawer-foot .nav-disabled { color: #aab6c3; padding: 5px 10px; }
-.drawer-backdrop { position: fixed; inset: 0; z-index: 28; background: rgba(16, 32, 50, .38); opacity: 0; transition: opacity .18s ease; }
+.drawer-backdrop { position: fixed; inset: 0; z-index: 28; background: rgba(16, 32, 50, .38); opacity: 0; transition: opacity .18s ease; will-change: opacity; }
 .drawer-backdrop.open { opacity: 1; }
-.drawer { position: fixed; top: 0; right: 0; z-index: 29; display: flex; flex-direction: column; width: min(720px, 94vw); height: 100vh; min-height: 0; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(16, 32, 50, .18); transform: translateX(100%); transition: transform .2s ease; }
+.drawer { position: fixed; top: 0; right: 0; z-index: 29; display: flex; flex-direction: column; width: min(720px, 94vw); height: 100vh; min-height: 0; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(16, 32, 50, .18); transform: translateX(100%); transition: transform .2s ease; will-change: transform; contain: layout style; }
 .drawer.open { transform: translateX(0); }
 .drawer-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .drawer-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; }
 .drawer-close { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; color: var(--accent-2); cursor: pointer; }
 .drawer-close:hover { border-color: var(--accent-2); }
-.drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 22px; }
+.drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 22px; contain: layout style; }
 .drawer-body .finding { margin-bottom: 0; }
 .callout { border-left: 4px solid var(--medium); background: #fffbeb; padding: 10px 13px; border-radius: 4px; font-size: 12px; }
 ul.notes { margin: 0; padding: 12px 14px 12px 30px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
@@ -745,8 +748,7 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 }
 """
 
-_HTML_SCRIPT = """
-(function () {
+_HTML_SCRIPT = """(function () {
   var input = document.getElementById('report-filter');
   var count = document.getElementById('visible-count');
   var empty = document.getElementById('no-match');
@@ -762,31 +764,68 @@ _HTML_SCRIPT = """
   var backdrop = document.getElementById('drawer-backdrop');
   var drawerClose = document.getElementById('drawer-close');
   var drawerBody = document.querySelector('.drawer-body');
+  var drawerContent = document.getElementById('drawer-content');
   var drawerPrev = document.getElementById('drawer-prev');
   var drawerNext = document.getElementById('drawer-next');
+  var reportDataEl = document.getElementById('report-data');
+  var template = document.getElementById('finding-template');
   var main = document.querySelector('main');
   var rows = Array.prototype.slice.call(document.querySelectorAll('tr.index-row'));
-  var cards = Array.prototype.slice.call(document.querySelectorAll('details.finding'));
-  var items = rows;
-  var drawerOpen = false;
   var treeNodes = Array.prototype.slice.call(document.querySelectorAll('.tree-node'));
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var filterRows = Array.prototype.slice.call(document.querySelectorAll('.filter-row'));
   var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('.sortable'));
   var indexBody = document.querySelector('.index-table tbody');
+  var data = { rules: {}, items: [] };
+  if (reportDataEl) {
+    try {
+      data = JSON.parse(reportDataEl.textContent || '{}') || data;
+    } catch (e) {
+      data = { rules: {}, items: [] };
+    }
+  }
+  var itemByTarget = {};
+  var rowByTarget = {};
+  var rowInfos = [];
+  (data.items || []).forEach(function (item) {
+    if (item && item.idx) itemByTarget['#finding-' + item.idx] = item;
+  });
+  rows.forEach(function (row, index) {
+    var target = row.getAttribute('data-target') || '';
+    var item = (data.items || [])[index] || {};
+    rowByTarget[target] = row;
+    rowInfos.push({
+      row: row,
+      file: row.getAttribute('data-file') || 'all',
+      sev: row.getAttribute('data-sev') || 'all',
+      verdict: row.getAttribute('data-verdict') || '',
+      vex: row.getAttribute('data-vex') || '',
+      search: (item.search || '').toLowerCase()
+    });
+  });
+  var drawerOpen = false;
   var state = { q: '', file: 'all', sev: 'all', verdict: 'all', vex: 'all' };
   var sortState = { key: null, dir: 1 };
   var currentRow = null;
+  var activeRow = null;
   var total = rows.length;
+  var hasHighlights = false;
+  var applyTimer = 0;
+  var activeFrame = 0;
+  var currentDrawerItem = null;
 
   function scrollMainTop() {
     if (main) main.scrollTop = 0;
   }
 
   function clearHighlights() {
-    Array.prototype.slice.call(document.querySelectorAll('mark.hit')).forEach(function (mark) {
+    if (!hasHighlights) return;
+    var marks = document.querySelectorAll('mark.hit');
+    for (var i = 0; i < marks.length; i += 1) {
+      var mark = marks[i];
       mark.parentNode.replaceChild(document.createTextNode(mark.textContent), mark);
-    });
+    }
+    hasHighlights = false;
   }
 
   function highlightIn(root, query) {
@@ -821,14 +860,19 @@ _HTML_SCRIPT = """
 
   function highlight(query) {
     if (!query) return;
-    ['index', 'findings'].forEach(function (id) {
-      var root = document.getElementById(id);
-      if (root) highlightIn(root, query);
-    });
+    var visible = visibleRows();
+    for (var i = 0; i < visible.length; i += 1) highlightIn(visible[i], query);
+    var card = drawerContent && drawerContent.querySelector('details.finding');
+    if (card) highlightIn(card, query);
+    hasHighlights = true;
   }
 
   function visibleRows() {
-    return rows.filter(function (row) { return !row.hidden; });
+    var result = [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (!rows[i].hidden) result.push(rows[i]);
+    }
+    return result;
   }
 
   function hasFilters() {
@@ -863,12 +907,14 @@ _HTML_SCRIPT = """
   }
 
   function markActive(row) {
+    if (activeRow === row) return;
+    if (activeRow) activeRow.classList.remove('active');
+    activeRow = row;
     currentRow = row;
-    rows.forEach(function (item) {
-      item.classList.toggle('active', item === row);
-    });
+    if (row) row.classList.add('active');
+    var file = row ? (row.getAttribute('data-file') || '') : '';
     treeNodes.forEach(function (node) {
-      node.classList.toggle('current', !!row && node.getAttribute('data-file') === row.getAttribute('data-file'));
+      node.classList.toggle('current', !!row && node.getAttribute('data-file') === file);
     });
   }
 
@@ -876,25 +922,35 @@ _HTML_SCRIPT = """
     var pool = visibleRows();
     if (!pool.length) { markActive(null); return; }
     var active = pool[0];
-    pool.forEach(function (item) {
-      if (item.getBoundingClientRect().top <= 170) active = item;
-    });
+    for (var i = 0; i < pool.length; i += 1) {
+      if (pool[i].getBoundingClientRect().top > 170) break;
+      active = pool[i];
+    }
     markActive(active);
+  }
+
+  function scheduleActive() {
+    if (activeFrame) return;
+    activeFrame = requestAnimationFrame(function () {
+      activeFrame = 0;
+      updateActive();
+    });
   }
 
   function apply() {
     state.q = (input.value || '').trim().toLowerCase();
     var shown = 0;
-    items.forEach(function (el) {
+    for (var i = 0; i < rowInfos.length; i += 1) {
+      var info = rowInfos[i];
       var ok = true;
-      ['file', 'sev', 'verdict', 'vex'].forEach(function (key) {
-        var wanted = state[key];
-        if (wanted !== 'all' && el.getAttribute('data-' + key) !== wanted) ok = false;
-      });
-      if (state.q && (el.getAttribute('data-search') || '').indexOf(state.q) === -1) ok = false;
-      el.hidden = !ok;
-      if (!el.hidden && el.tagName === 'TR') shown += 1;
-    });
+      if (state.file !== 'all' && info.file !== state.file) ok = false;
+      if (state.sev !== 'all' && info.sev !== state.sev) ok = false;
+      if (state.verdict !== 'all' && info.verdict !== state.verdict) ok = false;
+      if (state.vex !== 'all' && info.vex !== state.vex) ok = false;
+      if (ok && state.q && info.search.indexOf(state.q) === -1) ok = false;
+      if (info.row.hidden !== !ok) info.row.hidden = !ok;
+      if (ok) shown += 1;
+    }
     if (count) count.textContent = shown + ' / ' + total;
     if (findingsCount) findingsCount.textContent = shown;
     if (detailsCount) detailsCount.textContent = shown;
@@ -903,7 +959,15 @@ _HTML_SCRIPT = """
     clearHighlights();
     highlight(state.q);
     if (drawerOpen && currentRow && currentRow.hidden) closeDrawer();
-    updateActive();
+    scheduleActive();
+  }
+
+  function scheduleApply() {
+    if (applyTimer) clearTimeout(applyTimer);
+    applyTimer = setTimeout(function () {
+      applyTimer = 0;
+      apply();
+    }, 120);
   }
 
   function setDrawerNav(link, targetRow) {
@@ -921,20 +985,103 @@ _HTML_SCRIPT = """
     }
   }
 
+  function setField(root, name, value) {
+    var el = root.querySelector('[data-field="' + name + '"]');
+    if (el) el.textContent = value == null ? '' : String(value);
+  }
+
+  function buildCard(item) {
+    if (!template || !template.content) return null;
+    var frag = template.content.cloneNode(true);
+    var card = frag.querySelector('details.finding');
+    if (!card) return null;
+    var meta = (data.rules || {})[item.meta] || {};
+    card.id = 'finding-' + item.idx;
+    card.className = 'finding ' + item.sev;
+    card.setAttribute('data-sev', item.sev);
+    card.setAttribute('data-file', item.file);
+    card.setAttribute('data-verdict', item.verdict);
+    card.setAttribute('data-vex', item.vex);
+    card.open = true;
+    setField(card, 'seq', ('0' + item.idx).slice(-2));
+    setField(card, 'rule', item.rule);
+    setField(card, 'name', meta.name || '');
+    setField(card, 'loc', item.loc);
+    setField(card, 'frameLoc', item.loc);
+    setField(card, 'badge', item.sevName);
+    setField(card, 'risk', item.risk);
+    setField(card, 'verdict', item.verdict);
+    setField(card, 'confidence', item.confidence);
+    setField(card, 'decision', item.decision);
+    setField(card, 'sla', item.sla);
+    setField(card, 'vex', item.vex);
+    setField(card, 'sev', item.severity);
+    setField(card, 'level', item.level);
+    setField(card, 'snippet', item.snippet);
+    setField(card, 'remediation', meta.remediation || '');
+    var badge = card.querySelector('.badge');
+    if (badge) badge.className = 'badge ' + item.sev;
+    var overdue = card.querySelector('[data-role="overdue"]');
+    if (overdue) overdue.hidden = !item.overdue;
+    var chips = card.querySelector('[data-field="chips"]');
+    if (chips) {
+      chips.textContent = '';
+      var list = (meta.standards && meta.standards.length) ? meta.standards : ['—'];
+      list.forEach(function (text) {
+        var chip = document.createElement('span');
+        chip.className = 'std-chip';
+        chip.textContent = text;
+        chips.appendChild(chip);
+      });
+    }
+    ['problem', 'risk', 'standardsRef', 'verification'].forEach(function (key) {
+      var row = card.querySelector('[data-detail="' + key + '"]');
+      if (!row) return;
+      if (!meta[key]) { row.hidden = true; return; }
+      var p = row.querySelector('p');
+      if (p) p.textContent = meta[key];
+    });
+    ['before', 'after'].forEach(function (key) {
+      var box = card.querySelector('[data-code="' + key + '"]');
+      if (!box) return;
+      if (!meta[key]) { box.hidden = true; return; }
+      var code = box.querySelector('code');
+      if (code) code.textContent = meta[key];
+    });
+    return frag;
+  }
+
+  function renderDrawer(item) {
+    if (!drawerContent || !item) return null;
+    var frag = buildCard(item);
+    if (!frag) return null;
+    currentDrawerItem = item;
+    drawerContent.textContent = '';
+    drawerContent.appendChild(frag);
+    return drawerContent.querySelector('details.finding');
+  }
+
+  function renderPrintCards() {
+    if (!drawerContent || !data.items) return;
+    var frag = document.createDocumentFragment();
+    data.items.forEach(function (item) {
+      var built = buildCard(item);
+      if (built) frag.appendChild(built);
+    });
+    drawerContent.textContent = '';
+    drawerContent.appendChild(frag);
+  }
+
   function openDrawer(row) {
     if (!row) return;
-    var target = row.getAttribute('data-target');
-    var card = target && document.getElementById(target.slice(1));
-    if (!card) return;
+    var item = itemByTarget[row.getAttribute('data-target') || ''];
+    if (!item) return;
     markActive(row);
     var pool = visibleRows();
     var at = pool.indexOf(row);
     setDrawerNav(drawerPrev, at > 0 ? pool[at - 1] : null);
     setDrawerNav(drawerNext, at >= 0 && at < pool.length - 1 ? pool[at + 1] : null);
-    cards.forEach(function (item) {
-      item.hidden = item !== card;
-      item.open = true;
-    });
+    if (!renderDrawer(item)) return;
     if (drawerBody) drawerBody.scrollTop = 0;
     if (findings) {
       findings.hidden = false;
@@ -979,7 +1126,7 @@ _HTML_SCRIPT = """
     });
   });
 
-  tabs.forEach(function (tab, index) {
+  tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
       var value = tab.getAttribute('data-sev') || 'all';
       state.sev = state.sev === value ? 'all' : value;
@@ -1032,9 +1179,14 @@ _HTML_SCRIPT = """
     });
   }
 
-  input.addEventListener('input', apply);
+  input.addEventListener('input', scheduleApply);
   input.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
+      if (applyTimer) {
+        clearTimeout(applyTimer);
+        applyTimer = 0;
+      }
+      apply();
       var visible = visibleRows();
       if (visible.length) { event.preventDefault(); goTo(visible[0]); }
     }
@@ -1054,15 +1206,19 @@ _HTML_SCRIPT = """
     var numeric = ['sev', 'risk', 'sla'].indexOf(key) !== -1;
     var dir = sortState.key === key ? -sortState.dir : (numeric ? -1 : 1);
     sortState = { key: key, dir: dir };
-    var rows = Array.prototype.slice.call(indexBody.querySelectorAll('tr.index-row'));
-    rows.sort(function (a, b) {
-      var va = sortValue(a, key);
-      var vb = sortValue(b, key);
-      if (va < vb) return -1 * dir;
-      if (va > vb) return 1 * dir;
+    var localRows = Array.prototype.slice.call(indexBody.querySelectorAll('tr.index-row'));
+    var keyed = localRows.map(function (row) {
+      return { row: row, value: sortValue(row, key) };
+    });
+    keyed.sort(function (a, b) {
+      if (a.value < b.value) return -1 * dir;
+      if (a.value > b.value) return 1 * dir;
       return 0;
     });
-    rows.forEach(function (row) { indexBody.appendChild(row); });
+    var frag = document.createDocumentFragment();
+    keyed.forEach(function (item) { frag.appendChild(item.row); });
+    indexBody.appendChild(frag);
+    rows = keyed.map(function (item) { return item.row; });
     sortHeaders.forEach(function (th) {
       var active = th.getAttribute('data-sort') === key;
       th.classList.toggle('sorted', active);
@@ -1102,13 +1258,13 @@ _HTML_SCRIPT = """
       var nav = event.target.closest('[data-goto]');
       if (nav) {
         event.preventDefault();
-        var next = rows.filter(function (item) { return item.getAttribute('data-target') === '#finding-' + nav.getAttribute('data-goto'); })[0];
-        goTo(next);
+        var next = rowByTarget['#finding-' + nav.getAttribute('data-goto')];
+        if (next) goTo(next);
         return;
       }
       var card = event.target.closest('details.finding');
       if (!card) return;
-      var row = rows.filter(function (item) { return item.getAttribute('data-target') === '#' + card.id; })[0];
+      var row = rowByTarget['#' + card.id];
       if (row) markActive(row);
     });
   }
@@ -1120,7 +1276,13 @@ _HTML_SCRIPT = """
     if (event.key === '/' && !typing) { event.preventDefault(); input.focus(); return; }
     if (event.key === 'Escape') {
       if (drawerOpen) { event.preventDefault(); closeDrawer(); return; }
-      if (typing) { input.value = ''; apply(); input.blur(); return; }
+      if (typing) {
+        input.value = '';
+        if (applyTimer) { clearTimeout(applyTimer); applyTimer = 0; }
+        apply();
+        input.blur();
+        return;
+      }
     }
     if ((event.key === 'j' || event.key === 'k') && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
       var visible = visibleRows();
@@ -1136,6 +1298,12 @@ _HTML_SCRIPT = """
         next.scrollIntoView({ block: 'center' });
       }
     }
+  });
+
+  window.addEventListener('beforeprint', renderPrintCards);
+  window.addEventListener('afterprint', function () {
+    if (currentDrawerItem) renderDrawer(currentDrawerItem);
+    else if (drawerContent) drawerContent.textContent = '';
   });
 
   apply();
@@ -1222,8 +1390,7 @@ class HtmlReporter(Reporter):
                 str(value)
                 for value in (
                     item.get("ruleId"), item.get("name"), finding_location,
-                    location.get("snippet"), standards, props.get("remediation"),
-                    props.get("aiVerdict"),
+                    location.get("snippet"), standards, props.get("aiVerdict"),
                 )
                 if value
             ).lower()
@@ -1231,7 +1398,7 @@ class HtmlReporter(Reporter):
                 "item": item, "props": props, "location": location,
                 "sev": sev, "sev_class": sev if sev in sev_rank else "info",
                 "finding_location": finding_location, "standards": standards,
-                "sla": sla, "search": esc(search),
+                "sla": sla, "search": search,
                 "overdue": bool(sla.get("overdue")),
                 "verdict": _html_text(props.get("aiVerdict")),
                 "vex": _html_text(props.get("vexStatus")),
@@ -1241,8 +1408,9 @@ class HtmlReporter(Reporter):
         file_entries: Dict[str, List[Dict[str, Any]]] = {}
         for entry in entries:
             file_entries.setdefault(entry["file"], []).append(entry)
+        scanned_files = [str(path) for path in (report.get("files") or []) if path]
         file_tree: Dict[str, Any] = {}
-        for path in file_entries:
+        for path in sorted(set(scanned_files) | set(file_entries)):
             parts = [part for part in re.split(r"[/\\:]", path) if part] or [path]
             node = file_tree
             for part in parts[:-1]:
@@ -1253,7 +1421,7 @@ class HtmlReporter(Reporter):
             counts = Counter(
                 finding["sev_class"]
                 for path in paths
-                for finding in file_entries[path]
+                for finding in file_entries.get(path, [])
             )
             chips = "".join(
                 f'<i class="{sev}" title="{esc(_html_severity_name(sev, zh))} {counts[sev]}">'
@@ -1269,12 +1437,18 @@ class HtmlReporter(Reporter):
                 if name == "__files__":
                     for path in child:
                         short = path.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
-                        tree_parts.append(
-                            f'<li><button type="button" class="tree-node file" '
-                            f'data-file="{esc(path)}" title="{esc(path)}">'
-                            f'<span class="tree-label">{esc(short)}</span>'
-                            f'{tree_counts([path])}</button></li>'
-                        )
+                        if path in file_entries:
+                            tree_parts.append(
+                                f'<li><button type="button" class="tree-node file" '
+                                f'data-file="{esc(path)}" title="{esc(path)}">'
+                                f'<span class="tree-label">{esc(short)}</span>'
+                                f'{tree_counts([path])}</button></li>'
+                            )
+                        else:
+                            tree_parts.append(
+                                f'<li><span class="tree-leaf file" title="{esc(path)}">'
+                                f'<span class="tree-label">{esc(short)}</span></span></li>'
+                            )
                 else:
                     paths = collect_paths(child)
                     tree_parts.append(
@@ -1291,6 +1465,135 @@ class HtmlReporter(Reporter):
                 if key != "__files__":
                     found.extend(collect_paths(child))
             return found
+
+        # Detail cards are rendered lazily in the drawer from this compact
+        # payload. Rule metadata is deduplicated so repeated findings from the
+        # same rule do not duplicate remediation/example HTML thousands of times.
+        rule_meta: Dict[str, Dict[str, Any]] = {}
+        meta_ids: Dict[str, str] = {}
+        payload_items: List[Dict[str, Any]] = []
+
+        def meta_id_for(
+            rule_id: str,
+            name: str,
+            remediation: str,
+            standards: str,
+            sarif_ex: Dict[str, Any],
+        ) -> str:
+            key = json.dumps(
+                [rule_id, name, remediation, standards, sarif_ex],
+                sort_keys=True, ensure_ascii=False, default=str,
+            )
+            existing = meta_ids.get(key)
+            if existing is not None:
+                return existing
+            meta_id = f"m{len(rule_meta) + 1}"
+            meta_ids[key] = meta_id
+            rule_meta[meta_id] = {
+                "name": _html_text(name),
+                "remediation": _html_text(remediation) or labels["none"],
+                "standards": (
+                    [part.strip() for part in standards.split(",") if part.strip()]
+                    if standards != "—" else []
+                ),
+                "problem": _html_text(sarif_ex.get("problem")),
+                "risk": _html_text(sarif_ex.get("risk")),
+                "standardsRef": _html_text(sarif_ex.get("standards")),
+                "verification": _html_text(sarif_ex.get("verification")),
+                "before": _html_text(sarif_ex.get("before")),
+                "after": _html_text(sarif_ex.get("after")),
+            }
+            return meta_id
+
+        for index, entry in enumerate(entries, 1):
+            item = entry["item"]
+            props = entry["props"]
+            location = entry["location"]
+            sarif_ex = props.get("sarifEx") or {}
+            meta_id = meta_id_for(
+                _html_text(item.get("ruleId")),
+                item.get("name") or "",
+                props.get("remediation") or "",
+                entry["standards"],
+                sarif_ex,
+            )
+            payload_items.append({
+                "idx": index,
+                "rule": _html_text(item.get("ruleId")),
+                "meta": meta_id,
+                "sev": entry["sev_class"],
+                "sevName": _html_severity_name(entry["sev"], zh),
+                "severity": _html_text(item.get("severity", entry["sev"])),
+                "level": _html_text(item.get("level")),
+                "loc": entry["finding_location"],
+                "file": entry["file"],
+                "snippet": _html_text(location.get("snippet")),
+                "risk": _html_text(props.get("riskScore", 0)),
+                "verdict": entry["verdict"],
+                "confidence": _html_text(props.get("confidence")),
+                "decision": _html_text((props.get("ssvc") or {}).get("decision", "defer")),
+                "sla": _html_text(entry["sla"].get("sla", "n/a")),
+                "overdue": entry["overdue"],
+                "vex": entry["vex"],
+                "search": entry["search"],
+            })
+
+        data_json = json.dumps(
+            {"rules": rule_meta, "items": payload_items},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        data_json = (
+            data_json.replace("&", "\\u0026")
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
+        )
+        finding_template = "".join([
+            '<template id="finding-template"><details class="finding" id="finding-0" open>',
+            '<summary><div class="finding-head">',
+            '<span class="seq" data-field="seq"></span>',
+            '<div class="title-block">',
+            '<h3><span class="rule-pill" data-field="rule"></span>',
+            '<span class="finding-name" data-field="name"></span></h3>',
+            '<div class="finding-loc" data-field="loc"></div>',
+            '<div class="std-chips" data-field="chips"></div>',
+            '</div><span class="badge" data-field="badge"></span>',
+            '</div></summary><div class="finding-body">',
+            '<div class="metric-grid">',
+            f'<div class="metric"><span class="metric-label">{label("risk")}</span>'
+            '<span class="metric-value risk" data-field="risk"></span></div>',
+            f'<div class="metric"><span class="metric-label">{label("aiVerdict")}</span>'
+            '<span class="metric-value"><span data-field="verdict"></span> '
+            '<small data-field="confidence"></small></span></div>',
+            '<div class="metric"><span class="metric-label">SSVC</span>'
+            '<span class="metric-value" data-field="decision"></span></div>',
+            f'<div class="metric"><span class="metric-label">{label("sla")}</span>'
+            '<span class="metric-value"><span data-field="sla"></span> '
+            f'<span class="overdue" data-role="overdue">({label("overdue")})</span></span></div>',
+            '<div class="metric"><span class="metric-label">VEX</span>'
+            '<span class="metric-value" data-field="vex"></span></div>',
+            f'<div class="metric"><span class="metric-label">{label("severityLevel")}</span>'
+            '<span class="metric-value"><span data-field="sev"></span> '
+            '<small>/ <span data-field="level"></span></small></span></div>',
+            '</div>',
+            f'<h4>{label("evidence")}</h4>',
+            '<div class="code-frame">',
+            '<div class="code-frame-head"><span data-field="frameLoc"></span><span>snippet</span></div>',
+            '<pre><code data-field="snippet"></code></pre></div>',
+            f'<h4>{label("remediation")}</h4>',
+            f'<div class="fix-callout" data-field="remediation">{esc(labels["none"])}</div>',
+            '<div class="detail-rows">',
+            f'<div class="detail-row" data-detail="problem"><span class="row-label">{label("problem")}</span><p></p></div>',
+            f'<div class="detail-row" data-detail="risk"><span class="row-label">{label("riskDesc")}</span><p></p></div>',
+            f'<div class="detail-row" data-detail="standardsRef"><span class="row-label">{label("standardsRef")}</span><p></p></div>',
+            f'<div class="detail-row" data-detail="verification"><span class="row-label">{label("verification")}</span><p></p></div>',
+            '</div><div class="code-pair">',
+            f'<div class="code-card before" data-code="before"><div class="code-card-head">{label("before")}</div><pre><code></code></pre></div>',
+            f'<div class="code-card after" data-code="after"><div class="code-card-head">{label("after")}</div><pre><code></code></pre></div>',
+            '</div></div></details></template>',
+        ])
 
         parts: List[str] = [
             "<!DOCTYPE html>",
@@ -1466,7 +1769,7 @@ class HtmlReporter(Reporter):
                 f'data-risk="{esc(props.get("riskScore", 0))}" data-sla="{sla_hours}" '
                 f'data-target="#finding-{index}" '
                 f'data-verdict="{esc(entry["verdict"])}" data-vex="{esc(entry["vex"])}" '
-                f'data-search="{entry["search"]}" tabindex="0">'
+                f'tabindex="0">'
                 f'<td>{index:02d}</td>'
                 f'<td><span class="badge {entry["sev_class"]}">{esc(_html_severity_name(entry["sev"], zh))}</span></td>'
                 f'<td><span class="rule">{esc(item["ruleId"])}</span></td>'
@@ -1477,7 +1780,7 @@ class HtmlReporter(Reporter):
             )
         parts.extend(["</tbody></table></div></section>"])
 
-        # Finding cards are rendered once and revealed in a right-side drawer on row click.
+        # Finding cards are rendered lazily from report-data into the drawer.
         parts.extend([
             '<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>',
             '<section id="findings" class="drawer" aria-labelledby="findings-h" aria-hidden="true" hidden>',
@@ -1487,106 +1790,21 @@ class HtmlReporter(Reporter):
             f'<button type="button" class="drawer-close" id="drawer-close" aria-label="{label("close")}">'
             f'{label("close")}</button>',
             "</div>",
-            '<div class="drawer-body">',
+            '<div class="drawer-body"><div id="drawer-content">',
         ])
         if not entries:
             parts.append(f'<p class="panel">{label("noFindings")}</p>')
-        for index, entry in enumerate(entries, 1):
-            item = entry["item"]
-            props = entry["props"]
-            location = entry["location"]
-            sev = entry["sev"]
-            sev_class = entry["sev_class"]
-            ssvc = props.get("ssvc") or {}
-            overdue = f' <span class="overdue">({label("overdue")})</span>' if entry["overdue"] else ""
-            std_chips = (
-                "".join(
-                    f'<span class="std-chip">{esc(part.strip())}</span>'
-                    for part in entry["standards"].split(",")
-                    if part.strip()
-                )
-                if entry["standards"] != "—"
-                else '<span class="std-chip">—</span>'
-            )
-            parts.extend([
-                f'<details class="finding {sev_class}" id="finding-{index}" open '
-                f'data-sev="{sev_class}" data-file="{esc(entry["file"])}" '
-                f'data-verdict="{esc(entry["verdict"])}" '
-                f'data-vex="{esc(entry["vex"])}" data-search="{entry["search"]}">',
-                "<summary>",
-                '<div class="finding-head">',
-                f'<span class="seq">{index:02d}</span>',
-                '<div class="title-block">',
-                f'<h3><span class="rule-pill">{esc(item["ruleId"])}</span>'
-                f'<span class="finding-name">{esc(item["name"])}</span></h3>',
-                f'<div class="finding-loc">{esc(entry["finding_location"])}</div>',
-                f'<div class="std-chips">{std_chips}</div>',
-                "</div>",
-                f'<span class="badge {sev_class}">{esc(_html_severity_name(sev, zh))}</span>',
-                "</div>",
-                "</summary>",
-                '<div class="finding-body">',
-                '<div class="metric-grid">',
-                f'<div class="metric"><span class="metric-label">{label("risk")}</span>'
-                f'<span class="metric-value risk">{esc(props.get("riskScore", 0))}</span></div>',
-                f'<div class="metric"><span class="metric-label">{label("aiVerdict")}</span>'
-                f'<span class="metric-value">{esc(props.get("aiVerdict"))} '
-                f'<small>{esc(props.get("confidence"))}</small></span></div>',
-                '<div class="metric"><span class="metric-label">SSVC</span>'
-                f'<span class="metric-value">{esc(ssvc.get("decision", "defer"))}</span></div>',
-                f'<div class="metric"><span class="metric-label">{label("sla")}</span>'
-                f'<span class="metric-value">{esc(entry["sla"].get("sla", "n/a"))}{overdue}</span></div>',
-                '<div class="metric"><span class="metric-label">VEX</span>'
-                f'<span class="metric-value">{esc(props.get("vexStatus"))}</span></div>',
-                f'<div class="metric"><span class="metric-label">{label("severityLevel")}</span>'
-                f'<span class="metric-value">{esc(sev)} <small>/ {esc(item.get("level"))}</small></span></div>',
-                "</div>",
-                f'<h4>{label("evidence")}</h4>',
-                '<div class="code-frame">',
-                f'<div class="code-frame-head"><span>{esc(entry["finding_location"])}</span><span>snippet</span></div>',
-                f'<pre><code>{esc(location.get("snippet"))}</code></pre>',
-                "</div>",
-                f'<h4>{label("remediation")}</h4>',
-                f'<div class="fix-callout">{esc(props.get("remediation") or labels["none"])}</div>',
-                '<div class="detail-rows">',
-            ])
-            sarif_ex = props.get("sarifEx") or {}
-            for heading, key in (
-                ("problem", "problem"),
-                ("riskDesc", "risk"),
-                ("standardsRef", "standards"),
-                ("verification", "verification"),
-            ):
-                value = sarif_ex.get(key)
-                if value:
-                    parts.append(
-                        f'<div class="detail-row"><span class="row-label">{label(heading)}</span>'
-                        f'<p>{esc(value)}</p></div>'
-                    )
-            before = sarif_ex.get("before")
-            after = sarif_ex.get("after")
-            if before or after:
-                parts.append('<div class="code-pair">')
-                for heading, value in (("before", before), ("after", after)):
-                    if value:
-                        side = "before" if heading == "before" else "after"
-                        parts.append(
-                            f'<div class="code-card {side}">'
-                            f'<div class="code-card-head">{label(heading)}</div>'
-                            f'<pre><code>{esc(value)}</code></pre></div>'
-                        )
-                parts.append("</div>")
-            parts.extend(["</div>", "</details>"])
         prev_label = f'← {label("previous")}'
         next_label = f'{label("next")} →'
         nav_disabled = ' class="nav-disabled"' if len(entries) < 2 else ""
         parts.extend([
-            "</div>",
+            "</div></div>",
             '<nav class="drawer-foot" aria-label="finding navigation">',
             f'<a id="drawer-prev" data-label="{prev_label}" href="#finding-1" data-goto="1"{nav_disabled}>{prev_label}</a>',
             f'<a id="drawer-next" data-label="{next_label}" href="#finding-2" data-goto="2"{nav_disabled}>{next_label}</a>',
             "</nav>",
             "</section>",
+            finding_template,
         ])
 
         if scan.get("notes"):
@@ -1618,6 +1836,7 @@ class HtmlReporter(Reporter):
             '<footer class="report-footer"><div class="header-inner">',
             f'{label("footer")} v{esc(__version__)} — {label("humanReview")}',
             "</div></footer>",
+            f'<script type="application/json" id="report-data">{data_json}</script>',
             f"<script>{_HTML_SCRIPT}</script>",
             "</body></html>",
         ])

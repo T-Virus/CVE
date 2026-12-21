@@ -22,7 +22,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     },
     "recover": {"sourcemap": True, "deobfuscate": True, "beautify": True, "plugin": None},
     "detectors": {
-        "secrets": {"enabled": True, "entropyThreshold": 3.5},
+        "secrets": {"enabled": True, "entropyThreshold": 4.0},
         "dangerousApi": {"enabled": True},
         "endpoint": {"enabled": True},
         "deps": {"enabled": True, "transitive": True, "cvePlugin": None},

@@ -7,6 +7,7 @@ import binascii
 import json
 import math
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlencode
@@ -85,6 +86,118 @@ def _allowed(rule: Rule, context: str) -> bool:
     return any(token and token.lower() in lowered for token in rule.context_allow)
 
 
+_VOWELS = frozenset("aeiouAEIOU")
+_WORD_SEGMENT = re.compile(r"[A-Z]?[a-z]+|[A-Z]+|\d+")
+_OBFUSCATED_TOKEN = re.compile(r"(?<![A-Za-z0-9])_0x[0-9a-fA-F]{2,}")
+_THIRD_PARTY_PATH = re.compile(
+    r"(?:^|/)(?:node_modules|vendor|vendors|chunk-libs|polyfills?)(?:[._/-]|$)",
+    re.IGNORECASE,
+)
+_SERVICE_EMAIL_LOCALS = frozenset({
+    "git", "svn", "hg", "noreply", "no-reply", "donotreply", "do-not-reply",
+    "postmaster", "mailer-daemon", "webmaster",
+})
+_ID_WEIGHTS = (7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
+_ID_CHECK = "10X98765432"
+
+
+def is_entropy_candidate(value: str, threshold: float) -> bool:
+    """Return True only for credential-like literals with mixed classes.
+
+    Plain identifiers, API paths, locale strings, hex hashes, alphabets and
+    word-like library constants all have enough Shannon entropy to pass a naive
+    threshold; these structural checks reject them before reporting.
+    """
+    if not value or len(value) < 20:
+        return False
+    if shannon_entropy(value) < threshold:
+        return False
+    has_lower = any(ch.islower() for ch in value)
+    has_upper = any(ch.isupper() for ch in value)
+    has_digit = any(ch.isdigit() for ch in value)
+    has_symbol = any(ch in "+/_-=" for ch in value)
+    if not has_digit or not (has_lower or has_upper):
+        return False
+    if sum((has_lower, has_upper, has_digit, has_symbol)) < 3:
+        return False
+    lowered = value.lower()
+    if lowered.startswith(("/", "./", "../")) or "://" in value:
+        return False
+    if any(
+        token in lowered
+        for token in (
+            "/api/", ".js", ".css", ".json", ".png", ".jpg", ".jpeg",
+            ".gif", ".svg", ".html", ".woff", ".ttf", ".map",
+        )
+    ):
+        return False
+    if _OBFUSCATED_TOKEN.search(value):
+        return False
+    if "abcdefghijklmnopqrstuvwxyz" in lowered or "0123456789" in lowered:
+        return False
+    wordy = 0
+    for segment in _WORD_SEGMENT.findall(value):
+        if len(segment) >= 3 and segment.isalpha():
+            vowels = sum(ch in _VOWELS for ch in segment)
+            if vowels / len(segment) >= 0.25:
+                wordy += 1
+    if wordy >= 2:
+        return False
+    return True
+
+
+def is_third_party_path(path: str) -> bool:
+    """True for bundled vendor/library files whose metadata is not app PII."""
+    return bool(_THIRD_PARTY_PATH.search((path or "").replace("\\", "/")))
+
+
+def _valid_cn_id(value: str) -> bool:
+    if not re.fullmatch(r"\d{17}[\dXx]", value):
+        return False
+    if len(set(value[:17])) <= 1:
+        return False
+    try:
+        datetime.strptime(value[6:14], "%Y%m%d")
+    except ValueError:
+        return False
+    checksum = sum(int(value[i]) * _ID_WEIGHTS[i] for i in range(17)) % 11
+    return value[17].upper() == _ID_CHECK[checksum]
+
+
+def is_pii_candidate(value: str) -> bool:
+    """Validate PII-shaped tokens so placeholders and service addresses drop out."""
+    value = value.strip()
+    if re.fullmatch(r"\d{17}[\dXx]", value):
+        return _valid_cn_id(value)
+    if re.fullmatch(r"1[3-9]\d{9}", value):
+        return len(set(value)) >= 3 and not re.search(r"(\d)\1{6,}", value)
+    if "@" in value:
+        local, _, domain = value.partition("@")
+        local_lower = local.lower()
+        if local_lower in _SERVICE_EMAIL_LOCALS:
+            return False
+        if "noreply" in local_lower or "no-reply" in local_lower:
+            return False
+        if domain.lower().endswith((".invalid", ".localhost")):
+            return False
+        return bool(re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", value))
+    return False
+
+
+def _is_proto_write_runtime_noise(snippet: str, context: str = "") -> bool:
+    """Exclude generated runtime/obfuscator bootstrap code from proto-write hits."""
+    line = snippet or ""
+    lowered = line.lower()
+    if "__proto__" in lowered:
+        if "tostring" in lowered and "bind" in lowered:
+            return True
+        if len(_OBFUSCATED_TOKEN.findall(line)) >= 2:
+            return True
+    if re.search(r"\b(?:_setPrototypeOf|__extends|_inherits|_createSuper)\b", context or ""):
+        return True
+    return False
+
+
 class RuleDetector(Detector):
     """Base for rule-driven detectors; detectors never own standard numbers."""
 
@@ -127,6 +240,7 @@ class RuleDetector(Detector):
         if not self._enabled():
             return []
         findings: List[Finding] = []
+        seen = set()
         for source in ctx.files:
             if skip_source(source):
                 continue
@@ -143,13 +257,20 @@ class RuleDetector(Detector):
                         # score every hit with the first candidate in the file.
                         inner = rule.regex.search(matched)
                         candidate = inner.group(1) if inner and inner.lastindex else matched
-                        if shannon_entropy(candidate) < self._entropy_threshold(rule):
+                        if not is_entropy_candidate(candidate, self._entropy_threshold(rule)):
+                            continue
+                    elif rule.id == "pii-hardcoded":
+                        if is_third_party_path(source.path) or not is_pii_candidate(candidate):
                             continue
                     context = context_of(source.text, line)
                     if _denied(rule, context + "\n" + candidate):
                         continue
                     if not _allowed(rule, context + "\n" + candidate):
                         continue
+                    key = (rule.id, source.path, line, candidate)
+                    if key in seen:
+                        continue
+                    seen.add(key)
                     findings.append(create_finding(rule, source, line, snippet, ctx))
         return findings
 
@@ -184,6 +305,7 @@ class DangerousApiDetector(RuleDetector):
         if not self._enabled():
             return []
         findings: List[Finding] = []
+        seen = set()
         for source in ctx.files:
             raw_lines = source.text.splitlines()
             for rule in self.rules:
@@ -209,6 +331,12 @@ class DangerousApiDetector(RuleDetector):
                     if _denied(rule, context) or not _allowed(rule, context):
                         continue
                     evidence = raw_lines[line - 1].strip() if 0 < line <= len(raw_lines) else snippet
+                    if rule.id == "proto-write" and _is_proto_write_runtime_noise(evidence, context):
+                        continue
+                    key = (rule.id, source.path, line, evidence)
+                    if key in seen:
+                        continue
+                    seen.add(key)
                     findings.append(create_finding(rule, source, line, evidence, ctx))
         return findings
 

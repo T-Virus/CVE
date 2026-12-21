@@ -41,7 +41,9 @@ _DECODER_CALL = re.compile(
 _FLATTEN_WHILE = re.compile(r"while\s*\(\s*!!\s*\[\s*\]\s*\)")
 _SWITCH_HEAD = re.compile(r"\bswitch\s*\((?:[^()]|\([^()]*\))*\)\s*\{")
 _SOURCE_MAPPING_URL = re.compile(r"sourceMappingURL\s*=\s*([^\s'\"*]+)", re.IGNORECASE)
-_LINE_SEPARATORS = frozenset("\n\r\u2028\u2029")
+# All characters Python's str.splitlines() treats as line boundaries. Escaped
+# forms must stay escaped during deobfuscation or recovered line numbers drift.
+_LINE_SEPARATORS = frozenset("\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029")
 _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 
 
