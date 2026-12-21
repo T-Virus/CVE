@@ -1,48 +1,62 @@
 # 前端源码安全扫描 AI Skill 交付包
 
-本仓库包含《前端源码安全扫描 AI Skill 开发方案 v4.0》的实现、验证产物与设计文档解包内容。
+依据《前端源码安全扫描 AI Skill 开发方案 v4.0》实现的项目级 Skill。静态分析前端源码与构建产物（明文、`dist`、混淆、SourceMap、URL），按 OWASP Top 10 2025、CWE 5.1、ASVS 4.0.3 / 5.0.0 双版本映射，输出 SARIF 2.1.0、Markdown、自包含 HTML、JSON、CycloneDX 1.6 SBOM 与 SaaSBOM。
+
+仅做静态分析：不替代 DAST/IAST，不判定服务端越权，不宣称合规认证，不把「扫描未报」解释为「没有漏洞」。
 
 ## 目录结构
 
-- `.codebuddy/skills/frontend-source-security-scanner/`：可执行的 Skill 与回归测试。
-- `scan-report/`：针对 `tests/fixtures/vulnerable-legacy` 重新生成的报告（JSON / Markdown / HTML / SARIF / CycloneDX SBOM / SaaSBOM / 审计日志 / 评测指标）。
+- `.codebuddy/skills/frontend-source-security-scanner/`
+  - `scanner/`：CLI、还原层、四类检测器（secrets / dangerousApi / endpoint / deps）、离线复核、处置与风险定级、报告、SBOM、审计、规则库与插件加载。
+  - `rust_ext/`：可选 Rust/pyO3 tree-sitter 匹配器（`scanner_rust_ext.pyd` 已构建；`target/` 构建缓存不入库，`python rust_ext/build.py` 可重建）。
+  - `vendor/`：vendored tree-sitter JavaScript grammar（pybind 为 cp312-win_amd64，其他平台自动回退 Python AST）。
+  - `references/`、`assets/`：标准映射、接口契约、威胁建模、决策口径、Stage-Gate、配置/VEX/CI 模板。
+  - `tests/fixtures/`：`vulnerable/`（含漏洞样例，23 条 finding；依赖 lodash 4.17.20 / minimist 1.2.5）、`cleaned/`（同一应用修复后版本，应零命中）、`safe/`、混淆与 SourceMap 样例、逐规则正/反例及独立样例。
+- `docs/cve/`：当前扫描输出目录，由扫描器自动创建：`results.sarif`、`results.md`、`results.html`、`results.json`、`sbom.cdx.json`、`saasbom.cdx.json`、`audit.jsonl`、`eval.json`。
+- `scan-report/`：既有报告产物，保留不动。
 - `docs/design/`：Word 设计文档的 OOXML 解包内容（`word/`、`_rels/`、`docProps/`、`[Content_Types].xml`）。
 
 ## 重新生成报告
 
-在 Skill 根目录执行：
+在 Skill 根目录执行（Python 3.9+；核心依赖 PyYAML，`validate` 另需 `jsonschema`）：
 
 ```bash
-python -m scanner scan tests/fixtures/vulnerable-legacy \
+python -m scanner scan tests/fixtures/vulnerable \
   --report sarif,markdown,html,json,cyclonedx \
   --sbom saasbom \
   --rust --tree-sitter \
-  --out ../../../scan-report
-python -m scanner diff tests/fixtures/vulnerable-legacy --rust --tree-sitter
-python -m scanner eval --out ../../../scan-report/eval.json
+  --out ../../../docs/cve
+python -m scanner diff tests/fixtures/vulnerable --rust --tree-sitter
+python -m scanner eval --out ../../../docs/cve/eval.json
 python -m scanner eval --dataset tests/fixtures/independent/cases.jsonl
 ```
 
-Rust/pyO3 扩展需先构建：`python rust_ext/build.py`（已缓存依赖可用 `--offline`）。未构建时 `--rust` 会回退到 Python 路径，`engine.requireRust: true` 则按退出码 4 报错。
+`audit.jsonl` 为追加写；若要保持「单次扫描证据」，重新生成前先清空该文件。未配置 `--fail-on` / `report.failOn` 时只生成报告、不按严重度阻断（退出码 0），报告中会显式提示。离线复核下未达到 `confirmed + confidence >= 0.85` 的高危 finding 降为 `note` 且不参与阻断，报告同样显式提示；需要阻断时接入在线/插件 reviewer。
 
-`audit.jsonl` 为追加写。若要保持“单次扫描证据”，重新生成前先清空该文件。
-
-## 验证
+## 当前验证状态
 
 ```bash
 cd .codebuddy/skills/frontend-source-security-scanner
-python -m unittest discover -s tests
-python -m scanner rules --verify
-python -m scanner validate ../../../scan-report/results.sarif
-python -m scanner diff tests/fixtures/vulnerable-legacy --rust --tree-sitter
-python -m scanner eval
+python -m unittest discover -s tests        # 78 项通过
+python -m scanner rules --verify            # 规则库 manifest 校验通过
+python -m scanner validate ../../../docs/cve/results.sarif   # SARIF 2.1.0 校验通过
+python -m scanner diff tests/fixtures/vulnerable --rust --tree-sitter  # 四路差分一致
+python -m scanner eval                      # 98 例，误报率/漏报率 0%，准确率 100%
 ```
 
-`validate` 命令需要额外安装 `jsonschema`；核心扫描仅需 PyYAML。
+- G5：Rust/pyO3 tree-sitter、Python 结构化 AST、vendored tree-sitter grammar、降级正则四路差分一致；原生路径启用时 SARIF 标 `properties.gateStatus.G5=passed`。扩展缺失时按配置回退 Python 路径，`engine.requireRust: true` 则退出码 4，不静默降级。
+- G7：`eval.json` 包含开发/回归 fixtures 与独立构造样例，**不是独立人工标注集**；100% 不外推为真实场景准确率，可用 `eval --dataset` 接入外部标注集。
+- 依赖 CVE 的离线库为 18 条经核实精选集（OSV/GHSA 范围 + NVD 分数，条目含 `source` 溯源），未命中不等于无 CVE；完整覆盖用 `detectors.deps.cvePlugin: osv` 或 `--online-cve` 接入在线 OSV。
+- 示例 lockfile 的 integrity 为占位值，SBOM 标 `scanner:hashStatus=invalid-or-placeholder`，不作为完整性证据。
 
-## 已知限制
+## 报告中的降级与提示
 
-- G5：已执行 Rust/pyO3 tree-sitter / Python AST / tree-sitter grammar / 降级正则四路差分；`--rust` 与 `--tree-sitter` 模式 SARIF 标记 `properties.gateStatus.G5=passed`。Rust 扩展未构建时回退 Python 路径，不宣称原生路径已验收。
-- G7：`eval.json` 包含开发/回归 fixtures 与独立构造样例，但不是独立人工标注集；100% 指标不外推为真实场景准确率，可用 `eval --dataset` 接入外部标注集。
-- 离线复核下，未达到 `confirmed + confidence>=0.85` 的高危 finding 会降为 `note` 且不阻断；`--fail-on` 只对可阻断 finding 生效。
-- 示例 lockfile 的 integrity 为占位值，SBOM 中标记 `scanner:hashStatus=invalid-or-placeholder`，不作为完整性证据。
+`docs/cve/results.md` 与自包含 HTML 的“降级与提示”章节来自 `scan.notes`，当前口径包括：原生扩展启用/回退状态、未配置 `--fail-on` 的非阻断状态、高危 finding 因离线复核未达门槛而降级、CWE 派生归类的说明，以及实际触发的文件跳过、插件降级、URL 插件跳过、审计未写、CVE 源不可用等提示。高混淆（`recoveryQuality < 0.6`）时另有“结果仅供参考、可能漏报”的单独告警。
+
+## 报告中的能力边界与残余风险
+
+Markdown / HTML 两种报告（含中英双语）与 SKILL.md 保持同一口径：
+
+- 主能力：SAST / SCA（依赖 CVE）/ Secret 检测；SCA 离线库为经核实的精选集，未命中不等于无 CVE（完整覆盖可接入 OSV 在线源）；部分覆盖 IaC / 前端构建配置；不覆盖 DAST、IAST、服务端 API 越权与许可证合规。
+- 引擎状态：原生路径启用时说明四路差分通过（G5）；回退路径明确标注 G5 受限。AI 复核评测集由开发/回归 fixtures 与独立构造样例组成，非独立人工标注集；量化指标以 `python -m scanner eval` 为准（G7），不外推为真实场景准确率。
+- 残余风险：强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。

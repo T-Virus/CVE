@@ -1,12 +1,12 @@
 # 前端源码安全扫描报告
 
-- 扫描目标：`tests/fixtures/vulnerable-legacy`
-- 扫描 ID：`d7f775a3-9bce-4531-b634-a5bdfe1c7938`
-- 时间：2026-12-18T14:48:33.519567+00:00 → 2026-12-18T14:48:33.706921+00:00（187 ms）
+- 扫描目标：`tests/fixtures/vulnerable`
+- 扫描 ID：`93ae6ef8-5f4e-4818-ac02-1d6acad8f523`
+- 时间：2026-12-21T02:55:00.256551+00:00 → 2026-12-21T02:55:00.410069+00:00（153 ms）
 - 引擎：`rust`
 - 规则库：5.8.1（e95fa41d26b9）
 - 还原质量：平均 1.0 / 最低 1.0
-- 文件 5 个，依赖 2 个，命中 22 条，抑制 0 条
+- 文件 5 个，依赖 2 个，命中 23 条，抑制 0 条
 
 ## 汇总
 
@@ -15,17 +15,17 @@
 | --- | ---: |
 | critical | 3 |
 | medium | 11 |
-| high | 5 |
+| high | 6 |
 | low | 3 |
 
 | AI 判定 | 数量 |
 | --- | ---: |
-| confirmed | 7 |
+| confirmed | 8 |
 | suspected | 15 |
 
 | VEX 状态 | 数量 |
 | --- | ---: |
-| affected | 22 |
+| affected | 23 |
 
 ## 发现
 
@@ -772,6 +772,45 @@ CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2
 
 ### known-cve — 依赖已知 CVE
 
+- 位置：`package-lock.json:6`（high / error）
+- 证据：`lodash@4.17.20 — CVE-2021-23337 Command Injection in lodash`
+- 标准：CWE-1104, CWE-1395, A03:2025, V14.2
+- AI 判定：confirmed（置信度 0.91）
+- VEX：affected；可判定性：B
+- 风险：CVSS 7.2 × 暴露面 0.3 → 2.16；SSVC defer
+- SLA：72h
+- 修复建议：升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。
+
+#### 问题说明
+
+升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。
+
+#### 风险
+
+受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。
+
+#### 标准引用
+
+CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2
+
+#### 验证方式
+
+升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。
+
+#### 修复前
+
+```js
+"lodash": "4.17.20"
+```
+
+#### 修复后
+
+```js
+"lodash": "4.17.21"
+```
+
+### known-cve — 依赖已知 CVE
+
 - 位置：`package-lock.json:8`（critical / error）
 - 证据：`minimist@1.2.5 — CVE-2021-44906 minimist prototype pollution`
 - 标准：CWE-1104, CWE-1395, A03:2025, V14.2
@@ -897,6 +936,6 @@ devServer: { host: "127.0.0.1" }
 
 ## 能力边界与残余风险
 
-- 主能力：SAST / SCA（依赖 CVE）/ Secret 检测；部分覆盖前端构建配置；不覆盖 DAST、IAST、服务端越权与许可证合规。
-- Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。AI 复核已建立标注评测集，量化指标以 `python -m scanner eval` 输出为准（G7）。
+- 主能力：SAST / SCA（依赖 CVE）/ Secret 检测；SCA 离线库为经核实的精选集，未命中不等于无 CVE（完整覆盖可接入 OSV 在线源）；部分覆盖 IaC / 前端构建配置；不覆盖 DAST、IAST、服务端 API 越权与许可证合规。
+- Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。AI 复核评测集由开发/回归 fixtures 与独立构造样例组成，非独立人工标注集；量化指标以 `python -m scanner eval` 输出为准（G7），不外推为真实场景准确率。
 - 强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。

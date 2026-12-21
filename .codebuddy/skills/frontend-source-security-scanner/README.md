@@ -7,16 +7,18 @@
 在本目录执行：
 
 ```bash
-python -m scanner scan ./src --report sarif,markdown --out ./out --fail-on high
-python -m scanner scan ./dist --sourcemap --report sarif,json,cyclonedx --out ./out
-python -m scanner validate ./out/results.sarif
+python -m scanner scan ./src --report sarif,markdown --out ../../../docs/cve --fail-on high
+python -m scanner scan ./dist --sourcemap --report sarif,json,cyclonedx --out ../../../docs/cve
+python -m scanner validate ../../../docs/cve/results.sarif
 python -m scanner rules --verify
-python -m scanner baseline --create --from ./out/results.json --out .scanner-baseline.json
-python -m scanner scan ./dist --sbom saasbom --lang en-US --out ./out
-python -m scanner feedback --false-positive aws-access-key --context prod-test --out ./context_deny_candidates.yml
-python -m scanner scan ./src --rust --out ./out
+python -m scanner baseline --create --from ../../../docs/cve/results.json --out ../../../docs/cve/.scanner-baseline.json
+python -m scanner scan ./dist --sbom saasbom --lang en-US --out ../../../docs/cve
+python -m scanner feedback --false-positive aws-access-key --context prod-test --out ../../../docs/cve/context_deny_candidates.yml
+python -m scanner scan ./src --rust --out ../../../docs/cve
 python -m scanner diff ./src --rust --tree-sitter
 ```
+
+示例统一输出到仓库根目录 `docs/cve/`（相对 Skill 根目录为 `../../../docs/cve`），目录由扫描器自动创建；既有 `scan-report/` 产物保留不动。
 
 Rust/pyO3 扩展：`python rust_ext/build.py`（离线依赖缓存用 `--offline`）。构建后 `--rust` 启用原生 tree-sitter 匹配；扩展缺失时自动回退到 Python 路径，`engine.requireRust: true` 则按退出码 4 报错。随库分发的 `scanner_rust_ext.pyd` 与 `vendor/` 内 tree-sitter wheel 均为 cp312-win_amd64（CPython 3.12 + Windows x64）构建，其他 Python 小版本或操作系统上原生路径自动回退；`rust_ext/target/` 构建缓存不入库，需要原生路径时在目标环境本地重建。
 

@@ -778,16 +778,16 @@
     },
     {
       "rule": "known-cve",
-      "case": "dependency/vulnerable-legacy",
+      "case": "dependency/vulnerable",
       "expectedVulnerable": true,
-      "activeFindings": 2,
+      "activeFindings": 3,
       "correct": true,
       "miss": false,
       "falsePositive": false
     },
     {
       "rule": "known-cve",
-      "case": "dependency/vulnerable",
+      "case": "dependency/cleaned",
       "expectedVulnerable": false,
       "activeFindings": 0,
       "correct": true,

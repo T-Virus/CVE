@@ -4,21 +4,21 @@
 
 ```yaml
 - name: Frontend Source Security Scan
-  run: python -m scanner scan ./dist --sourcemap --report sarif --out ./out --fail-on high
+  run: python -m scanner scan ./dist --sourcemap --report sarif --out docs/cve --fail-on high
 - name: Upload SARIF
   uses: github/codeql-action/upload-sarif@v3
   with:
-    sarif_file: ./out/results.sarif
+    sarif_file: docs/cve/results.sarif
 ```
 
 ## GitLab CI
 
 ```yaml
 frontend-scan:
-  script: python -m scanner scan ./dist --report sarif --out ./out --fail-on high
+  script: python -m scanner scan ./dist --report sarif --out docs/cve --fail-on high
   artifacts:
     reports:
-      sast: ./out/results.sarif
+      sast: docs/cve/results.sarif
 ```
 
 ## pre-commit
@@ -32,6 +32,8 @@ frontend-scan:
       language: system
       pass_filenames: false
 ```
+
+CI 模板中的 `docs/cve` 相对项目根目录（CI checkout 根目录），输出目录由扫描器自动创建；Skill 根目录执行时对应 `../../../docs/cve`。
 
 CI 应区分退出码 1（真漏洞）与 2/3/4（工具问题），不要把工具故障当作漏洞。
 

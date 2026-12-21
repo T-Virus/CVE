@@ -27,6 +27,8 @@ report:
   format: [sarif, markdown]
   failOn: high
   lang: zh-CN
+  # 输出目录不在配置文件中设置：用 scan --out 指定（Skill 根目录示例为 ../../../docs/cve，
+  # CI 中相对项目根目录为 docs/cve）；目录不存在时由扫描器自动创建。
 sbom:
   format: cyclonedx-1.6
 engine:

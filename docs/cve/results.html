@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>前端源码安全扫描报告 — tests/fixtures/vulnerable-legacy</title>
+<title>前端源码安全扫描报告 — tests/fixtures/vulnerable</title>
 <style>
 :root {
   color-scheme: light;
@@ -260,9 +260,9 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 <p class="eyebrow">安全评估报告</p>
 <h1>前端源码安全扫描报告</h1>
 <dl class="meta-strip">
-<div><dt>扫描目标</dt><dd><code>tests/fixtures/vulnerable-legacy</code></dd></div>
-<div><dt>扫描 ID</dt><dd><code>d7f775a3-9bce-4531-b634-a5bdfe1c7938</code></dd></div>
-<div><dt>时间</dt><dd><code>2026-12-18T14:48:33.519567+00:00 → 2026-12-18T14:48:33.706921+00:00 (187 ms)</code></dd></div>
+<div><dt>扫描目标</dt><dd><code>tests/fixtures/vulnerable</code></dd></div>
+<div><dt>扫描 ID</dt><dd><code>93ae6ef8-5f4e-4818-ac02-1d6acad8f523</code></dd></div>
+<div><dt>时间</dt><dd><code>2026-12-21T02:55:00.256551+00:00 → 2026-12-21T02:55:00.410069+00:00 (153 ms)</code></dd></div>
 <div><dt>引擎</dt><dd><code>rust</code></dd></div>
 <div><dt>规则库</dt><dd><code>5.8.1 (e95fa41d26b9)</code></dd></div>
 <div><dt>还原质量（平均 / 最低）</dt><dd><code>1.0 / 1.0</code></dd></div>
@@ -270,11 +270,11 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div></header>
 <div class="layout">
 <aside class="sidebar" aria-label="scan file tree"><div class="sidebar-inner">
-<div class="nav-heading"><span>扫描文件</span><span class="nav-count" id="visible-count">22 / 22</span></div>
+<div class="nav-heading"><span>扫描文件</span><span class="nav-count" id="visible-count">23 / 23</span></div>
 <nav class="tree" aria-label="scan file tree">
-<button type="button" class="tree-node all active" data-file="all"><span class="tree-label">全部文件</span><span class="n">22</span></button>
+<button type="button" class="tree-node all active" data-file="all"><span class="tree-label">全部文件</span><span class="n">23</span></button>
 <ul>
-<li><button type="button" class="tree-node file" data-file="package-lock.json" title="package-lock.json"><span class="tree-label">package-lock.json</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 1">1</i></span></button></li>
+<li><button type="button" class="tree-node file" data-file="package-lock.json" title="package-lock.json"><span class="tree-label">package-lock.json</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 2">2</i></span></button></li>
 <li><button type="button" class="tree-node file" data-file="webpack.config.js" title="webpack.config.js"><span class="tree-label">webpack.config.js</span><span class="tree-counts"><i class="low" title="低危 1">1</i></span></button></li>
 <li><details class="tree-dir" open><summary><span class="tree-label">app.js.map</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="medium" title="中危 1">1</i></span></summary><ul><li><details class="tree-dir" open><summary><span class="tree-label">src</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="medium" title="中危 1">1</i></span></summary><ul><li><button type="button" class="tree-node file" data-file="app.js.map:src/original.js" title="app.js.map:src/original.js"><span class="tree-label">original.js</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="medium" title="中危 1">1</i></span></button></li></ul></details></li></ul></details></li>
 <li><details class="tree-dir" open><summary><span class="tree-label">src</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 4">4</i><i class="medium" title="中危 10">10</i><i class="low" title="低危 2">2</i></span></summary><ul><li><button type="button" class="tree-node file" data-file="src/app.js" title="src/app.js"><span class="tree-label">app.js</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 4">4</i><i class="medium" title="中危 10">10</i><i class="low" title="低危 2">2</i></span></button></li></ul></details></li>
@@ -290,9 +290,9 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 <label class="sr-only" for="report-filter">按规则、文件或证据搜索</label>
 <input class="search" id="report-filter" type="search" autocomplete="off" placeholder="搜索规则 / 文件 / 证据…（按 / 聚焦）">
 <div class="tabs" role="tablist" aria-label="severity filter">
-<button type="button" class="tab active" data-sev="all" role="tab" aria-selected="true">全部<span class="n">22</span></button>
+<button type="button" class="tab active" data-sev="all" role="tab" aria-selected="true">全部<span class="n">23</span></button>
 <button type="button" class="tab critical" data-sev="critical" role="tab" aria-selected="false">严重<span class="n">3</span></button>
-<button type="button" class="tab high" data-sev="high" role="tab" aria-selected="false">高危<span class="n">5</span></button>
+<button type="button" class="tab high" data-sev="high" role="tab" aria-selected="false">高危<span class="n">6</span></button>
 <button type="button" class="tab medium" data-sev="medium" role="tab" aria-selected="false">中危<span class="n">11</span></button>
 <button type="button" class="tab low" data-sev="low" role="tab" aria-selected="false">低危<span class="n">3</span></button>
 <button type="button" class="tab info" data-sev="info" role="tab" aria-selected="false" disabled>提示<span class="n">0</span></button>
@@ -303,32 +303,32 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 <h2 id="summary-h">执行摘要</h2><div class="cards">
 <div class="card"><span class="num">5</span><span class="cap">文件</span></div>
 <div class="card"><span class="num">2</span><span class="cap">依赖</span></div>
-<div class="card"><span class="num">22</span><span class="cap">命中</span></div>
+<div class="card"><span class="num">23</span><span class="cap">命中</span></div>
 <div class="card"><span class="num">0</span><span class="cap">抑制</span></div>
 </div>
 <div class="tables">
 <div class="panel"><table><caption>严重度分布</caption>
 <thead><tr><th scope="col">分类</th><th scope="col" class="num">数量</th><th scope="col">占比</th></tr></thead><tbody>
-<tr class="filter-row" data-filter-kind="sev" data-filter-value="critical" tabindex="0"><td><span class="badge class="critical"">critical</span></td><td class="num">3</td><td><div class="bar class="critical"" role="img" aria-label="critical 13.6%"><span style="width:13.6%"></span></div></td></tr>
-<tr class="filter-row" data-filter-kind="sev" data-filter-value="high" tabindex="0"><td><span class="badge class="high"">high</span></td><td class="num">5</td><td><div class="bar class="high"" role="img" aria-label="high 22.7%"><span style="width:22.7%"></span></div></td></tr>
-<tr class="filter-row" data-filter-kind="sev" data-filter-value="medium" tabindex="0"><td><span class="badge class="medium"">medium</span></td><td class="num">11</td><td><div class="bar class="medium"" role="img" aria-label="medium 50.0%"><span style="width:50.0%"></span></div></td></tr>
-<tr class="filter-row" data-filter-kind="sev" data-filter-value="low" tabindex="0"><td><span class="badge class="low"">low</span></td><td class="num">3</td><td><div class="bar class="low"" role="img" aria-label="low 13.6%"><span style="width:13.6%"></span></div></td></tr>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="critical" tabindex="0"><td><span class="badge class="critical"">critical</span></td><td class="num">3</td><td><div class="bar class="critical"" role="img" aria-label="critical 13.0%"><span style="width:13.0%"></span></div></td></tr>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="high" tabindex="0"><td><span class="badge class="high"">high</span></td><td class="num">6</td><td><div class="bar class="high"" role="img" aria-label="high 26.1%"><span style="width:26.1%"></span></div></td></tr>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="medium" tabindex="0"><td><span class="badge class="medium"">medium</span></td><td class="num">11</td><td><div class="bar class="medium"" role="img" aria-label="medium 47.8%"><span style="width:47.8%"></span></div></td></tr>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="low" tabindex="0"><td><span class="badge class="low"">low</span></td><td class="num">3</td><td><div class="bar class="low"" role="img" aria-label="low 13.0%"><span style="width:13.0%"></span></div></td></tr>
 <tr><td><span class="badge class="info"">info</span></td><td class="num">0</td><td><div class="bar class="info"" role="img" aria-label="info 0.0%"><span style="width:0.0%"></span></div></td></tr>
 </tbody></table></div>
 <div class="panel"><table><caption>判定</caption>
 <thead><tr><th scope="col">分类</th><th scope="col" class="num">数量</th></tr></thead><tbody>
-<tr class="filter-row" data-filter-kind="verdict" data-filter-value="confirmed" tabindex="0"><td><span class="badge">confirmed</span></td><td class="num">7</td></tr>
+<tr class="filter-row" data-filter-kind="verdict" data-filter-value="confirmed" tabindex="0"><td><span class="badge">confirmed</span></td><td class="num">8</td></tr>
 <tr class="filter-row" data-filter-kind="verdict" data-filter-value="suspected" tabindex="0"><td><span class="badge">suspected</span></td><td class="num">15</td></tr>
 </tbody></table></div>
 <div class="panel"><table><caption>VEX 状态</caption>
 <thead><tr><th scope="col">分类</th><th scope="col" class="num">数量</th></tr></thead><tbody>
-<tr class="filter-row" data-filter-kind="vex" data-filter-value="affected" tabindex="0"><td><span class="badge">affected</span></td><td class="num">22</td></tr>
+<tr class="filter-row" data-filter-kind="vex" data-filter-value="affected" tabindex="0"><td><span class="badge">affected</span></td><td class="num">23</td></tr>
 </tbody></table></div>
 </div>
 <p class="sort-note">点击上方分布表的任意分类可筛选；再次点击取消筛选。</p>
 </section>
 <section id="index" aria-labelledby="index-h">
-<h2 id="index-h">问题清单<span class="count" id="findings-count">22</span></h2>
+<h2 id="index-h">问题清单<span class="count" id="findings-count">23</span></h2>
 <p class="sort-note">按严重度、风险分从高到低排序；点击清单表头可排序，点击左侧文件树或分级 Tab 可筛选，点击清单行在右侧抽屉查看详情，按 j/k 逐条浏览。</p>
 <p class="panel" id="no-match" hidden>没有匹配的发现，请调整搜索词或严重度筛选。</p>
 <div class="panel"><table class="index-table">
@@ -343,25 +343,26 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 <tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="5.28" data-sla="72" data-target="#finding-6" data-verdict="suspected" data-vex="affected" data-search="eval-usage eval 调用 src/app.js:6 eval(userinput); cwe-95, a05:2025, v5.2 用 json.parse 或显式函数代替 eval，禁止执行用户可控字符串。 suspected" tabindex="0"><td>06</td><td><span class="badge high">高危</span></td><td><span class="rule">eval-usage</span></td><td class="where">src/app.js:6</td><td class="num">5.28</td><td>72h</td><td>suspected</td></tr>
 <tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="4.92" data-sla="72" data-target="#finding-7" data-verdict="suspected" data-vex="affected" data-search="innerhtml-assign innerhtml 赋值 src/app.js:7 el.innerhtml = userinput; cwe-79, a05:2025, v5.3 使用 textcontent 或先经 dompurify 净化后再赋值。 suspected" tabindex="0"><td>07</td><td><span class="badge high">高危</span></td><td><span class="rule">innerHTML-assign</span></td><td class="where">src/app.js:7</td><td class="num">4.92</td><td>72h</td><td>suspected</td></tr>
 <tr class="index-row" data-sev="high" data-file="package-lock.json" data-sev-rank="1" data-risk="2.22" data-sla="72" data-target="#finding-8" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2020-8203 lodash prototype pollution via zipobjectdeep cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed" tabindex="0"><td>08</td><td><span class="badge high">高危</span></td><td><span class="rule">known-cve</span></td><td class="where">package-lock.json:6</td><td class="num">2.22</td><td>72h</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="6.5" data-sla="336" data-target="#finding-9" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed" tabindex="0"><td>09</td><td><span class="badge medium">中危</span></td><td><span class="rule">target-origin-wildcard</span></td><td class="where">src/app.js:9</td><td class="num">6.5</td><td>14d</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="5.46" data-sla="336" data-target="#finding-10" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected" tabindex="0"><td>10</td><td><span class="badge medium">中危</span></td><td><span class="rule">generic-api-key</span></td><td class="where">src/app.js:2</td><td class="num">5.46</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-11" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected" tabindex="0"><td>11</td><td><span class="badge medium">中危</span></td><td><span class="rule">postmessage-no-origin</span></td><td class="where">src/app.js:10</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-12" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected" tabindex="0"><td>12</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:11</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-13" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected" tabindex="0"><td>13</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:12</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="app.js.map:src/original.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-14" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>14</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">app.js.map:src/original.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-15" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>15</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-16" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>16</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:2</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-17" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>17</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:11</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.18" data-sla="336" data-target="#finding-18" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected" tabindex="0"><td>18</td><td><span class="badge medium">中危</span></td><td><span class="rule">pii-hardcoded</span></td><td class="where">src/app.js:4</td><td class="num">3.18</td><td>14d</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="1.59" data-sla="336" data-target="#finding-19" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed" tabindex="0"><td>19</td><td><span class="badge medium">中危</span></td><td><span class="rule">sourcemap-exposed</span></td><td class="where">src/app.js:14</td><td class="num">1.59</td><td>14d</td><td>confirmed</td></tr>
-<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="3.18" data-sla="0" data-target="#finding-20" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected" tabindex="0"><td>20</td><td><span class="badge low">低危</span></td><td><span class="rule">hidden-route</span></td><td class="where">src/app.js:12</td><td class="num">3.18</td><td>next-iteration</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="2.58" data-sla="0" data-target="#finding-21" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected" tabindex="0"><td>21</td><td><span class="badge low">低危</span></td><td><span class="rule">internal-info-exposure</span></td><td class="where">src/app.js:13</td><td class="num">2.58</td><td>next-iteration</td><td>suspected</td></tr>
-<tr class="index-row" data-sev="low" data-file="webpack.config.js" data-sev-rank="3" data-risk="0.774" data-sla="0" data-target="#finding-22" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected" tabindex="0"><td>22</td><td><span class="badge low">低危</span></td><td><span class="rule">devserver-exposed</span></td><td class="where">webpack.config.js:2</td><td class="num">0.774</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="package-lock.json" data-sev-rank="1" data-risk="2.16" data-sla="72" data-target="#finding-9" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2021-23337 command injection in lodash cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed" tabindex="0"><td>09</td><td><span class="badge high">高危</span></td><td><span class="rule">known-cve</span></td><td class="where">package-lock.json:6</td><td class="num">2.16</td><td>72h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="6.5" data-sla="336" data-target="#finding-10" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed" tabindex="0"><td>10</td><td><span class="badge medium">中危</span></td><td><span class="rule">target-origin-wildcard</span></td><td class="where">src/app.js:9</td><td class="num">6.5</td><td>14d</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="5.46" data-sla="336" data-target="#finding-11" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected" tabindex="0"><td>11</td><td><span class="badge medium">中危</span></td><td><span class="rule">generic-api-key</span></td><td class="where">src/app.js:2</td><td class="num">5.46</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-12" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected" tabindex="0"><td>12</td><td><span class="badge medium">中危</span></td><td><span class="rule">postmessage-no-origin</span></td><td class="where">src/app.js:10</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-13" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected" tabindex="0"><td>13</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:11</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-14" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected" tabindex="0"><td>14</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:12</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="app.js.map:src/original.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-15" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>15</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">app.js.map:src/original.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-16" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>16</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:1</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-17" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>17</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:2</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-18" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected" tabindex="0"><td>18</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:11</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.18" data-sla="336" data-target="#finding-19" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected" tabindex="0"><td>19</td><td><span class="badge medium">中危</span></td><td><span class="rule">pii-hardcoded</span></td><td class="where">src/app.js:4</td><td class="num">3.18</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="1.59" data-sla="336" data-target="#finding-20" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed" tabindex="0"><td>20</td><td><span class="badge medium">中危</span></td><td><span class="rule">sourcemap-exposed</span></td><td class="where">src/app.js:14</td><td class="num">1.59</td><td>14d</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="3.18" data-sla="0" data-target="#finding-21" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected" tabindex="0"><td>21</td><td><span class="badge low">低危</span></td><td><span class="rule">hidden-route</span></td><td class="where">src/app.js:12</td><td class="num">3.18</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="2.58" data-sla="0" data-target="#finding-22" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected" tabindex="0"><td>22</td><td><span class="badge low">低危</span></td><td><span class="rule">internal-info-exposure</span></td><td class="where">src/app.js:13</td><td class="num">2.58</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="low" data-file="webpack.config.js" data-sev-rank="3" data-risk="0.774" data-sla="0" data-target="#finding-23" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected" tabindex="0"><td>23</td><td><span class="badge low">低危</span></td><td><span class="rule">devserver-exposed</span></td><td class="where">webpack.config.js:2</td><td class="num">0.774</td><td>next-iteration</td><td>suspected</td></tr>
 </tbody></table></div></section>
 <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
 <section id="findings" class="drawer" aria-labelledby="findings-h" aria-hidden="true" hidden>
 <div class="drawer-head">
-<h2 id="findings-h">发现详情<span class="count" id="details-count">22</span></h2>
+<h2 id="findings-h">发现详情<span class="count" id="details-count">23</span></h2>
 <button type="button" class="drawer-close" id="drawer-close" aria-label="关闭">关闭</button>
 </div>
 <div class="drawer-body">
@@ -677,10 +678,49 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-9" open data-sev="medium" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed">
+<details class="finding high" id="finding-9" open data-sev="high" data-file="package-lock.json" data-verdict="confirmed" data-vex="affected" data-search="known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2021-23337 command injection in lodash cwe-1104, cwe-1395, a03:2025, v14.2 升级到修复版本；不可升级时提交 vex 不可利用声明并加基线。 confirmed">
 <summary>
 <div class="finding-head">
 <span class="seq">09</span>
+<div class="title-block">
+<h3><span class="rule-pill">known-cve</span><span class="finding-name">依赖已知 CVE</span></h3>
+<div class="finding-loc">package-lock.json:6</div>
+<div class="std-chips"><span class="std-chip">CWE-1104</span><span class="std-chip">CWE-1395</span><span class="std-chip">A03:2025</span><span class="std-chip">V14.2</span></div>
+</div>
+<span class="badge high">高危</span>
+</div>
+</summary>
+<div class="finding-body">
+<div class="metric-grid">
+<div class="metric"><span class="metric-label">风险</span><span class="metric-value risk">2.16</span></div>
+<div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value">confirmed <small>0.91</small></span></div>
+<div class="metric"><span class="metric-label">SSVC</span><span class="metric-value">defer</span></div>
+<div class="metric"><span class="metric-label">SLA</span><span class="metric-value">72h</span></div>
+<div class="metric"><span class="metric-label">VEX</span><span class="metric-value">affected</span></div>
+<div class="metric"><span class="metric-label">分级</span><span class="metric-value">high <small>/ error</small></span></div>
+</div>
+<h4>证据</h4>
+<div class="code-frame">
+<div class="code-frame-head"><span>package-lock.json:6</span><span>snippet</span></div>
+<pre><code>lodash@4.17.20 — CVE-2021-23337 Command Injection in lodash</code></pre>
+</div>
+<h4>修复建议</h4>
+<div class="fix-callout">升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</div>
+<div class="detail-rows">
+<div class="detail-row"><span class="row-label">问题说明</span><p>升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。</p></div>
+<div class="detail-row"><span class="row-label">风险</span><p>受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。</p></div>
+<div class="detail-row"><span class="row-label">标准引用</span><p>CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2</p></div>
+<div class="detail-row"><span class="row-label">验证方式</span><p>升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。</p></div>
+<div class="code-pair">
+<div class="code-card before"><div class="code-card-head">修复前</div><pre><code>&quot;lodash&quot;: &quot;4.17.20&quot;</code></pre></div>
+<div class="code-card after"><div class="code-card-head">修复后</div><pre><code>&quot;lodash&quot;: &quot;4.17.21&quot;</code></pre></div>
+</div>
+</div>
+</details>
+<details class="finding medium" id="finding-10" open data-sev="medium" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, &quot;*&quot;); cwe-346, a07:2025, v4.2 将 targetorigin 改为明确的受信源，不使用通配符。 confirmed">
+<summary>
+<div class="finding-head">
+<span class="seq">10</span>
 <div class="title-block">
 <h3><span class="rule-pill">target-origin-wildcard</span><span class="finding-name">postMessage targetOrigin 通配符</span></h3>
 <div class="finding-loc">src/app.js:9</div>
@@ -716,10 +756,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-10" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected">
+<details class="finding medium" id="finding-11" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-798, a07:2025, v14.3 改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">10</span>
+<span class="seq">11</span>
 <div class="title-block">
 <h3><span class="rule-pill">generic-api-key</span><span class="finding-name">通用 apiKey/secret/token 赋值</span></h3>
 <div class="finding-loc">src/app.js:2</div>
@@ -755,10 +795,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-11" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected">
+<details class="finding medium" id="finding-12" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(&quot;message&quot;, function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 在处理前校验 event.origin 白名单，并校验消息结构。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">11</span>
+<span class="seq">12</span>
 <div class="title-block">
 <h3><span class="rule-pill">postmessage-no-origin</span><span class="finding-name">message 事件缺少 origin 校验</span></h3>
 <div class="finding-loc">src/app.js:10</div>
@@ -794,10 +834,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-12" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
+<details class="finding medium" id="finding-13" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">12</span>
+<span class="seq">13</span>
 <div class="title-block">
 <h3><span class="rule-pill">hidden-admin-endpoint</span><span class="finding-name">疑似未授权端点</span></h3>
 <div class="finding-loc">src/app.js:11</div>
@@ -833,10 +873,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-13" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
+<details class="finding medium" id="finding-14" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 确认服务端鉴权；移除前端硬编码的内部端点线索。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">13</span>
+<span class="seq">14</span>
 <div class="title-block">
 <h3><span class="rule-pill">hidden-admin-endpoint</span><span class="finding-name">疑似未授权端点</span></h3>
 <div class="finding-loc">src/app.js:12</div>
@@ -872,10 +912,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-14" open data-sev="medium" data-file="app.js.map:src/original.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-15" open data-sev="medium" data-file="app.js.map:src/original.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 app.js.map:src/original.js:1 const leaked = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">14</span>
+<span class="seq">15</span>
 <div class="title-block">
 <h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
 <div class="finding-loc">app.js.map:src/original.js:1</div>
@@ -911,10 +951,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-15" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-16" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:1 const aws_key = &quot;akia****n4k6&quot;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">15</span>
+<span class="seq">16</span>
 <div class="title-block">
 <h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
 <div class="finding-loc">src/app.js:1</div>
@@ -950,10 +990,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-16" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-17" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:2 const apikey=&#x27;****&#x27;; cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">16</span>
+<span class="seq">17</span>
 <div class="title-block">
 <h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
 <div class="finding-loc">src/app.js:2</div>
@@ -989,10 +1029,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-17" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
+<details class="finding medium" id="finding-18" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="high-entropy-string 高熵字符串线索 src/app.js:11 fetch(&quot;/admin/internal/debug&quot;); cwe-547, a02:2025, v14.3 确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">17</span>
+<span class="seq">18</span>
 <div class="title-block">
 <h3><span class="rule-pill">high-entropy-string</span><span class="finding-name">高熵字符串线索</span></h3>
 <div class="finding-loc">src/app.js:11</div>
@@ -1028,10 +1068,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-18" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected">
+<details class="finding medium" id="finding-19" open data-sev="medium" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="pii-hardcoded pii 硬编码 src/app.js:4 const phone = &quot;138****5678&quot;; cwe-359, a01:2025, v8.3 移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">18</span>
+<span class="seq">19</span>
 <div class="title-block">
 <h3><span class="rule-pill">pii-hardcoded</span><span class="finding-name">PII 硬编码</span></h3>
 <div class="finding-loc">src/app.js:4</div>
@@ -1067,10 +1107,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding medium" id="finding-19" open data-sev="medium" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed">
+<details class="finding medium" id="finding-20" open data-sev="medium" data-file="src/app.js" data-verdict="confirmed" data-vex="affected" data-search="sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。 confirmed">
 <summary>
 <div class="finding-head">
-<span class="seq">19</span>
+<span class="seq">20</span>
 <div class="title-block">
 <h3><span class="rule-pill">sourcemap-exposed</span><span class="finding-name">SourceMap 可访问</span></h3>
 <div class="finding-loc">src/app.js:14</div>
@@ -1106,10 +1146,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding low" id="finding-20" open data-sev="low" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected">
+<details class="finding low" id="finding-21" open data-sev="low" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="hidden-route 隐藏管理路由 src/app.js:12 const route = { path: &quot;/admin/console&quot; }; cwe-540, a01:2025, v14.2 确认路由守卫与服务端鉴权，避免暴露管理入口。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">20</span>
+<span class="seq">21</span>
 <div class="title-block">
 <h3><span class="rule-pill">hidden-route</span><span class="finding-name">隐藏管理路由</span></h3>
 <div class="finding-loc">src/app.js:12</div>
@@ -1145,10 +1185,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding low" id="finding-21" open data-sev="low" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected">
+<details class="finding low" id="finding-22" open data-sev="low" data-file="src/app.js" data-verdict="suspected" data-vex="affected" data-search="internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = &quot;192.168.1.10&quot;; cwe-200, a01:2025, v14.3 构建期剥离内部地址与路径；_source map 不要发布到生产。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">21</span>
+<span class="seq">22</span>
 <div class="title-block">
 <h3><span class="rule-pill">internal-info-exposure</span><span class="finding-name">内部 IP / 路径信息暴露</span></h3>
 <div class="finding-loc">src/app.js:13</div>
@@ -1184,10 +1224,10 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </div>
 </div>
 </details>
-<details class="finding low" id="finding-22" open data-sev="low" data-file="webpack.config.js" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected">
+<details class="finding low" id="finding-23" open data-sev="low" data-file="webpack.config.js" data-verdict="suspected" data-vex="affected" data-search="devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: &#x27;0.0.0.0&#x27;, allowedhosts: true } cwe-16, a02:2025, v14.2 仅在本地启用 devserver，限制 host 与 allowedhosts。 suspected">
 <summary>
 <div class="finding-head">
-<span class="seq">22</span>
+<span class="seq">23</span>
 <div class="title-block">
 <h3><span class="rule-pill">devserver-exposed</span><span class="finding-name">开发服务器配置外露</span></h3>
 <div class="finding-loc">webpack.config.js:2</div>
@@ -1238,8 +1278,8 @@ footer.report-footer .header-inner { padding: 6px 24px; }
 </ul></section>
 <section id="boundaries" aria-labelledby="boundaries-h">
 <h2 id="boundaries-h">能力边界与残余风险</h2><ul class="notes">
-<li>主能力：SAST / SCA（依赖 CVE）/ Secret 检测；部分覆盖前端构建配置；不覆盖 DAST、IAST、服务端越权与许可证合规。</li>
-<li>Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。 AI 复核已建立标注评测集，量化指标以 python -m scanner eval 输出为准（G7）。</li>
+<li>主能力：SAST / SCA（依赖 CVE）/ Secret 检测；SCA 离线库为经核实的精选集，未命中不等于无 CVE（完整覆盖可接入 OSV 在线源）；部分覆盖 IaC / 前端构建配置；不覆盖 DAST、IAST、服务端 API 越权与许可证合规。</li>
+<li>Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。 AI 复核评测集由开发/回归 fixtures 与独立构造样例组成，非独立人工标注集；量化指标以 python -m scanner eval 输出为准（G7），不外推为真实场景准确率。</li>
 <li>强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。</li>
 </ul></section>
 </main></div>

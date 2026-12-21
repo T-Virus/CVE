@@ -452,10 +452,13 @@ class MarkdownReporter(Reporter):
                 tr("## 能力边界与残余风险", "## Capability boundaries & residual risk"),
                 "",
                 tr(
-                    "- 主能力：SAST / SCA（依赖 CVE）/ Secret 检测；部分覆盖前端构建配置；"
-                    "不覆盖 DAST、IAST、服务端越权与许可证合规。",
-                    "- Primary: SAST / SCA (dependency CVE) / secrets; partial frontend build configuration; "
-                    "DAST, IAST, server-side authorization and license compliance are not covered.",
+                    "- 主能力：SAST / SCA（依赖 CVE）/ Secret 检测；SCA 离线库为经核实的精选集，"
+                    "未命中不等于无 CVE（完整覆盖可接入 OSV 在线源）；部分覆盖 IaC / 前端构建配置；"
+                    "不覆盖 DAST、IAST、服务端 API 越权与许可证合规。",
+                    "- Primary: SAST / SCA (dependency CVE) / secrets; the offline CVE database is a verified "
+                    "curated set (no hit does not mean no CVE; use the OSV online source for full coverage); "
+                    "partial IaC / frontend build configuration; DAST, IAST, server-side API authorization "
+                    "and license compliance are not covered.",
                 ),
                 tr(
                     (
@@ -465,7 +468,8 @@ class MarkdownReporter(Reporter):
                         if engine == "tree-sitter"
                         else "- 默认引擎为 Python 结构化 AST，与降级路径差分一致；未启用 Rust/tree-sitter 差分（G5 受限）。"
                     )
-                    + "AI 复核已建立标注评测集，量化指标以 `python -m scanner eval` 输出为准（G7）。",
+                    + "AI 复核评测集由开发/回归 fixtures 与独立构造样例组成，非独立人工标注集；"
+                    "量化指标以 `python -m scanner eval` 输出为准（G7），不外推为真实场景准确率。",
                     (
                         "- Rust/pyO3 tree-sitter path is enabled and matches the Python AST and degraded regex paths (G5 passed)."
                         if engine == "rust"
@@ -474,7 +478,9 @@ class MarkdownReporter(Reporter):
                         else "- Default engine is Python structural AST with a matching degraded-path differential; "
                         "Rust/tree-sitter differential not enabled (G5 limited)."
                     )
-                    + " AI review uses a labeled evaluation set; metrics are reported by `python -m scanner eval` (G7).",
+                    + " AI review evaluation uses development/regression fixtures plus independently constructed "
+                    "samples (not an independent human-labeled set); metrics are reported by "
+                    "`python -m scanner eval` (G7) and are not extrapolated to real-world accuracy.",
                 ),
                 tr(
                     "- 强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。",
@@ -1664,11 +1670,11 @@ _HTML_LABELS_ZH = {
     "notes": "降级与提示",
     "qualityWarning": "高混淆：还原不完整，结果仅供参考，可能存在漏报。",
     "boundaries": "能力边界与残余风险",
-    "boundaryPrimary": "主能力：SAST / SCA（依赖 CVE）/ Secret 检测；部分覆盖前端构建配置；不覆盖 DAST、IAST、服务端越权与许可证合规。",
+    "boundaryPrimary": "主能力：SAST / SCA（依赖 CVE）/ Secret 检测；SCA 离线库为经核实的精选集，未命中不等于无 CVE（完整覆盖可接入 OSV 在线源）；部分覆盖 IaC / 前端构建配置；不覆盖 DAST、IAST、服务端 API 越权与许可证合规。",
     "boundaryRust": "Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。",
     "boundaryTreeSitter": "tree-sitter JavaScript grammar 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。",
     "boundaryFallback": "默认引擎为 Python 结构化 AST，与降级路径差分一致；未启用 Rust/tree-sitter 差分（G5 受限）。",
-    "boundaryEvaluation": "AI 复核已建立标注评测集，量化指标以 python -m scanner eval 输出为准（G7）。",
+    "boundaryEvaluation": "AI 复核评测集由开发/回归 fixtures 与独立构造样例组成，非独立人工标注集；量化指标以 python -m scanner eval 输出为准（G7），不外推为真实场景准确率。",
     "boundaryResidual": "强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。",
     "footer": "由 scanner 生成",
     "humanReview": "修复建议仅供人工确认后执行。",
@@ -1739,11 +1745,11 @@ _HTML_LABELS_EN = {
     "notes": "Degradation & notes",
     "qualityWarning": "Heavy obfuscation: recovery is incomplete; results are advisory and may miss findings.",
     "boundaries": "Capability boundaries & residual risk",
-    "boundaryPrimary": "Primary: SAST / SCA (dependency CVE) / secrets; partial frontend build configuration; DAST, IAST, server-side authorization and license compliance are not covered.",
+    "boundaryPrimary": "Primary: SAST / SCA (dependency CVE) / secrets; the offline CVE database is a verified curated set (no hit does not mean no CVE; use the OSV online source for full coverage); partial IaC / frontend build configuration; DAST, IAST, server-side API authorization and license compliance are not covered.",
     "boundaryRust": "Rust/pyO3 tree-sitter path is enabled and matches the Python AST and degraded regex paths (G5 passed).",
     "boundaryTreeSitter": "tree-sitter JavaScript grammar path is enabled and matches the Python AST and degraded regex paths (G5 passed).",
     "boundaryFallback": "Default engine is Python structural AST with a matching degraded-path differential; Rust/tree-sitter differential not enabled (G5 limited).",
-    "boundaryEvaluation": "AI review uses a labeled evaluation set; metrics are reported by python -m scanner eval (G7).",
+    "boundaryEvaluation": "AI review evaluation uses development/regression fixtures plus independently constructed samples (not an independent human-labeled set); metrics are reported by python -m scanner eval (G7) and are not extrapolated to real-world accuracy.",
     "boundaryResidual": "Heavy obfuscation may evade recovery; 0-day and server-side logic are out of scope; a clean scan does not mean no vulnerabilities.",
     "footer": "Generated by scanner",
     "humanReview": "Remediation guidance requires human review before application.",

@@ -7,7 +7,7 @@
 | G1 | SKILL.md + 骨架 + CLI | CLI 可运行，退出码 0/1/2/3/4 可区分 | `python -m scanner --help`；`python -m unittest discover -s tests` |
 | G2 | 还原层 | 明文 / SourceMap（indexed、`sourceRoot`、`.min.js.map`、URL `sourceMappingURL`）/ 混淆双形态进入同一流水线；字符串/注释/正则字面量感知还原，`recoveryQuality` 从低判定 | `python -m unittest discover -s tests` |
 | G3 | 四类检测器 + 规则库 | 22 条规则三套标准编号齐全且 OWASP 2025 编号按官方 CWE 归属；逐规则正反例 ≥2+2；`enabled` 按 `config_key` 生效，非法 `severity` 加载失败 | `python -m scanner rules --verify`；`python -m unittest discover -s tests` |
-| G4 | 报告 | SARIF 2.1.0 通过官方 schema 校验，五套输出齐全，sarifEx 五段式存在 | `python -m scanner validate ./out/results.sarif`；`python -m unittest discover -s tests` |
+| G4 | 报告 | SARIF 2.1.0 通过官方 schema 校验，五套输出齐全，sarifEx 五段式存在 | `python -m scanner validate ../../../docs/cve/results.sarif`；`python -m unittest discover -s tests` |
 | G5 | AST 差分 | 主路径与降级路径差分一致 | **四路差分达标**：先 `python rust_ext/build.py` 构建扩展，`python -m scanner diff --rust --tree-sitter` 对 Rust/pyO3 tree-sitter、Python AST、vendored tree-sitter JavaScript grammar 与降级正则比对一致；`--rust` 输出 `engine: rust`，`--tree-sitter` 输出 `engine: tree-sitter`，两者 SARIF `properties.gateStatus.G5=passed`。未构建扩展时仅 Python 路径可比，不宣称原生路径通过 |
 | G6 | 依赖 CVE | SemVer 支持 OR / 通配 / 连字符 / 预发布；离线库 + OSV 双路径，OSV CVSS v4 优先且 v3.1 按公式算分，EPSS 从 `database_specific` 提取；yarn/pnpm 传递依赖按 `package.json` 判定 | `python -m unittest discover -s tests` |
 | G7 | AI 复核 | 误报率 <15%、漏报率 <10%、AI 准确率 ≥85%，且必须有标注评测集 | **达标（限定数据集）**：`python -m scanner eval` 对 86 例开发/回归 fixtures + 12 例独立构造样例评测，整体误报率 0%、漏报率 0%、准确率 100%；`eval.json` 分列 `independentSet` 指标，并标明非独立人工标注集。`--dataset <cases.jsonl>` 可接入使用方自有标注集 |

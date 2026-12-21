@@ -98,20 +98,20 @@ vex: null                   # 默认不启用；可填 vex.json
 ```yaml
 # GitHub Actions
 - name: Frontend Source Security Scan
-  run: python -m scanner scan ./dist --sourcemap --report sarif --out ./out --fail-on high
+  run: python -m scanner scan ./dist --sourcemap --report sarif --out docs/cve --fail-on high
 - name: Upload SARIF
   uses: github/codeql-action/upload-sarif@v3
   with:
-    sarif_file: ./out/results.sarif
+    sarif_file: docs/cve/results.sarif
 ```
 
 ```yaml
 # GitLab CI
 frontend-scan:
-  script: python -m scanner scan ./dist --report sarif --out ./out --fail-on high
+  script: python -m scanner scan ./dist --report sarif --out docs/cve --fail-on high
   artifacts:
     reports:
-      sast: ./out/results.sarif
+      sast: docs/cve/results.sarif
 ```
 
 ```yaml
@@ -125,7 +125,7 @@ frontend-scan:
       pass_filenames: false
 ```
 
-`--fail-on` 仅对 `properties.blocks=true` 的 finding 生效。默认离线复核下 B 类规则通常为 `suspected`，不参与阻断且报告级别为 `note`；在线/插件 reviewer 给出 `confirmed` 且 `confidence>=0.85` 后才可能阻断。CI 模板中的 `--fail-on high` 表示“对已确认可阻断的 high finding 卡点”，不是“所有 high 严重度必卡点”。
+CI 模板中的 `docs/cve` 相对项目根目录（CI checkout 根目录），输出目录由扫描器自动创建；Skill 根目录执行时对应 `../../../docs/cve`。`--fail-on` 仅对 `properties.blocks=true` 的 finding 生效。默认离线复核下 B 类规则通常为 `suspected`，不参与阻断且报告级别为 `note`；在线/插件 reviewer 给出 `confirmed` 且 `confidence>=0.85` 后才可能阻断。CI 模板中的 `--fail-on high` 表示“对已确认可阻断的 high finding 卡点”，不是“所有 high 严重度必卡点”。
 
 ## 人工验证建议（WSTG-CLIENT 参照）
 

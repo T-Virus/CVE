@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0",
   "scan": {
-    "id": "d7f775a3-9bce-4531-b634-a5bdfe1c7938",
-    "target": "tests/fixtures/vulnerable-legacy",
-    "root": "C:\\Users\\Administration\\Desktop\\CVE\\.codebuddy\\skills\\frontend-source-security-scanner\\tests\\fixtures\\vulnerable-legacy",
-    "startedAt": "2026-12-18T14:48:33.519567+00:00",
-    "finishedAt": "2026-12-18T14:48:33.706921+00:00",
-    "durationMs": 187,
+    "id": "93ae6ef8-5f4e-4818-ac02-1d6acad8f523",
+    "target": "tests/fixtures/vulnerable",
+    "root": "C:\\Users\\Administration\\Desktop\\CVE\\.codebuddy\\skills\\frontend-source-security-scanner\\tests\\fixtures\\vulnerable",
+    "startedAt": "2026-12-21T02:55:00.256551+00:00",
+    "finishedAt": "2026-12-21T02:55:00.410069+00:00",
+    "durationMs": 153,
     "engine": "rust",
     "lang": "zh-CN",
     "notes": [
@@ -44,24 +44,24 @@
   "stats": {
     "files": 5,
     "dependencies": 2,
-    "findings": 22,
+    "findings": 23,
     "suppressed": 0,
     "bySeverity": {
       "critical": 3,
       "medium": 11,
-      "high": 5,
+      "high": 6,
       "low": 3
     },
     "byVerdict": {
-      "confirmed": 7,
+      "confirmed": 8,
       "suspected": 15
     },
     "byVex": {
-      "affected": 22
+      "affected": 23
     },
     "bySsvc": {
       "track": 18,
-      "defer": 4
+      "defer": 5
     },
     "riskTop": [
       {
@@ -139,10 +139,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 9.1,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "24h",
-          "deadline": "2026-12-19T14:48:33.519567+00:00",
+          "deadline": "2026-12-22T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -214,10 +214,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.3,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -291,10 +291,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 9.1,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "24h",
-          "deadline": "2026-12-19T14:48:33.519567+00:00",
+          "deadline": "2026-12-22T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -369,10 +369,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 5.46,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "72h",
-          "deadline": "2026-12-21T14:48:33.519567+00:00",
+          "deadline": "2026-12-24T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -444,10 +444,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 5.46,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -519,10 +519,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.3,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -594,10 +594,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.3,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -669,10 +669,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.3,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -745,10 +745,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.18,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -820,10 +820,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 5.28,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "72h",
-          "deadline": "2026-12-21T14:48:33.519567+00:00",
+          "deadline": "2026-12-24T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -896,10 +896,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 4.92,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "72h",
-          "deadline": "2026-12-21T14:48:33.519567+00:00",
+          "deadline": "2026-12-24T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -972,10 +972,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 9.1,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "72h",
-          "deadline": "2026-12-21T14:48:33.519567+00:00",
+          "deadline": "2026-12-24T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1049,10 +1049,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.9,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1124,10 +1124,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 6.5,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1204,10 +1204,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.9,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1284,10 +1284,10 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.9,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1360,7 +1360,7 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 3.18,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "next-iteration",
           "deadline": null,
@@ -1435,7 +1435,7 @@
         "cvssVersion": "3.1",
         "exposure": 1.0,
         "riskScore": 2.58,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "next-iteration",
           "deadline": null,
@@ -1513,10 +1513,10 @@
         "epss": 0.0093,
         "exposure": 0.3,
         "riskScore": 2.22,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "72h",
-          "deadline": "2026-12-21T14:48:33.519567+00:00",
+          "deadline": "2026-12-24T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1539,6 +1539,85 @@
         "status:stable",
         "category:deps",
         "cve:CVE-2020-8203"
+      ],
+      "suppressed": false
+    },
+    {
+      "ruleId": "known-cve",
+      "name": "依赖已知 CVE",
+      "message": "CVE-2021-23337 影响 lodash@4.17.20",
+      "level": "error",
+      "kind": "fail",
+      "severity": "high",
+      "location": {
+        "uri": "package-lock.json",
+        "startLine": 6,
+        "snippet": "lodash@4.17.20 — CVE-2021-23337 Command Injection in lodash"
+      },
+      "properties": {
+        "cwe": [
+          "CWE-1104",
+          "CWE-1395"
+        ],
+        "owasp2025": [
+          "A03:2025"
+        ],
+        "asvs": [
+          "V14.2"
+        ],
+        "asvs5": [
+          "V15.2"
+        ],
+        "confidence": 0.91,
+        "blocks": true,
+        "aiVerdict": "confirmed",
+        "vexStatus": "affected",
+        "automatable": "B",
+        "recoveryQuality": 1.0,
+        "remediation": "升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。",
+        "sarifEx": {
+          "problem": "升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。",
+          "risk": "受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。",
+          "before": "\"lodash\": \"4.17.20\"",
+          "after": "\"lodash\": \"4.17.21\"",
+          "verification": "升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。",
+          "standards": [
+            "CWE:CWE-1104",
+            "CWE:CWE-1395",
+            "OWASP2025:A03:2025",
+            "ASVS:V14.2"
+          ]
+        },
+        "cvss": 7.2,
+        "cvssVersion": "3.1",
+        "exposure": 0.3,
+        "riskScore": 2.16,
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
+        "sla": {
+          "sla": "72h",
+          "deadline": "2026-12-24T02:55:00.256551+00:00",
+          "overdue": false
+        },
+        "ssvc": {
+          "Supplier": "confirmed",
+          "Exploit": "none",
+          "Exposure": "build",
+          "Impact": "high",
+          "cvssVersion": "3.1",
+          "decision": "defer"
+        },
+        "reviewNote": "版本区间命中且 CVSS ≥ 7，建议升级并复核前端可达性",
+        "engine": "rust",
+        "tags": [
+          "status:stable",
+          "category:deps",
+          "cve:CVE-2021-23337"
+        ]
+      },
+      "tags": [
+        "status:stable",
+        "category:deps",
+        "cve:CVE-2021-23337"
       ],
       "suppressed": false
     },
@@ -1593,10 +1672,10 @@
         "epss": 0.0027,
         "exposure": 0.3,
         "riskScore": 2.94,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "24h",
-          "deadline": "2026-12-19T14:48:33.519567+00:00",
+          "deadline": "2026-12-22T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1670,10 +1749,10 @@
         "cvssVersion": "3.1",
         "exposure": 0.3,
         "riskScore": 1.59,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "14d",
-          "deadline": "2027-01-01T14:48:33.519567+00:00",
+          "deadline": "2027-01-04T02:55:00.256551+00:00",
           "overdue": false
         },
         "ssvc": {
@@ -1745,7 +1824,7 @@
         "cvssVersion": "3.1",
         "exposure": 0.3,
         "riskScore": 0.774,
-        "firstSeen": "2026-12-18T14:48:33.519567+00:00",
+        "firstSeen": "2026-12-21T02:55:00.256551+00:00",
         "sla": {
           "sla": "next-iteration",
           "deadline": null,

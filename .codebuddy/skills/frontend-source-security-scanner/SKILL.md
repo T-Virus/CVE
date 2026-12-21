@@ -12,18 +12,20 @@ description: 扫描前端源码与构建产物（明文、dist、混淆、Source
 在本 Skill 根目录执行（Python 3.9+；核心依赖 PyYAML，`validate` 命令另需 `jsonschema`）：
 
 ```bash
-python -m scanner scan ./src --report sarif,markdown,html --out ./out
-python -m scanner scan ./dist --sourcemap --report sarif --out ./out --fail-on high
-python -m scanner validate ./out/results.sarif
+python -m scanner scan ./src --report sarif,markdown,html --out ../../../docs/cve
+python -m scanner scan ./dist --sourcemap --report sarif --out ../../../docs/cve --fail-on high
+python -m scanner validate ../../../docs/cve/results.sarif
 python -m scanner rules --verify
-python -m scanner baseline --create --from ./out/results.json --out .scanner-baseline.json
-python -m scanner scan ./dist --sbom saasbom --lang en-US --out ./out
-python -m scanner feedback --false-positive aws-access-key --context prod-test --out ./context_deny_candidates.yml
-python -m scanner scan ./src --rust --out ./out
-python -m scanner scan ./src --tree-sitter --out ./out
+python -m scanner baseline --create --from ../../../docs/cve/results.json --out ../../../docs/cve/.scanner-baseline.json
+python -m scanner scan ./dist --sbom saasbom --lang en-US --out ../../../docs/cve
+python -m scanner feedback --false-positive aws-access-key --context prod-test --out ../../../docs/cve/context_deny_candidates.yml
+python -m scanner scan ./src --rust --out ../../../docs/cve
+python -m scanner scan ./src --tree-sitter --out ../../../docs/cve
 python -m scanner diff ./src --rust --tree-sitter
-python -m scanner eval --dataset ./independent-cases.jsonl --out ./independent-eval.json
+python -m scanner eval --dataset ./independent-cases.jsonl --out ../../../docs/cve/independent-eval.json
 ```
+
+以上示例统一输出到仓库根目录 `docs/cve/`（相对 Skill 根目录为 `../../../docs/cve`），输出目录由扫描器自动创建；既有 `scan-report/` 产物保留不动。
 
 Rust/pyO3 扩展位于 `rust_ext/`，用 `python rust_ext/build.py` 构建（需要 Rust 工具链，产物 `scanner_rust_ext.pyd`/`.so` 随 Skill 目录加载；`rust_ext/target/` 构建缓存不入库，本地构建时由 cargo 重新生成）；`--rust` 或 `engine.rust: true` 启用原生 tree-sitter JavaScript 匹配器，缺失时自动回退。`--tree-sitter` 走 `vendor/` 中的 Python tree-sitter grammar；两者均不可用时回退 Python 结构化 AST。`engine.requireRust: true` 时若扩展不可用，按退出码 4 报错而不静默降级。注意：随库分发的 `scanner_rust_ext.pyd` 与 `vendor/` wheel 均为 CPython 3.12 + Windows x64（cp312-win_amd64）构建，其他 Python 小版本或操作系统上这两条原生路径会自动回退到 Python AST 主路径；需要原生路径时在目标环境本地重建扩展或重装对应平台的 tree-sitter wheel。
 
