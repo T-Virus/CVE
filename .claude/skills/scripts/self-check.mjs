@@ -4,8 +4,8 @@
  * - 扫描仓库内的前端项目，检查/生成 projects.json（即使只有 1 个前端项目也生成）
  * - projects.json 是项目级唯一来源；project-profile.md 只保留仓库级提交 / 推送约定
  * 用法：
- *   node .codebuddy/skills/scripts/self-check.mjs          只检查
- *   node .codebuddy/skills/scripts/self-check.mjs --write  生成或更新清单与档案
+ *   node .claude/skills/scripts/self-check.mjs          只检查
+ *   node .claude/skills/scripts/self-check.mjs --write  生成或更新清单与档案
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,7 @@ const profilePath = path.join(projectSkillsDir, 'project-profile.md');
 const write = process.argv.includes('--write');
 
 if (process.argv.includes('--help')) {
-  console.log('用法：node .codebuddy/skills/scripts/self-check.mjs [--write]');
+  console.log('用法：node .claude/skills/scripts/self-check.mjs [--write]');
   console.log('  默认只检查项目清单与档案差异；--write 生成或更新 projects.json / project-profile.md。');
   console.log('  即使只有 1 个前端项目也生成 projects.json；未识别到前端框架时按最近的 package.json 建兜底条目。');
   process.exit(0);

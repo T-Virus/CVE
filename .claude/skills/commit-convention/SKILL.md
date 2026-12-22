@@ -7,12 +7,12 @@ description: 生成、检查 Git 提交信息及执行提交推送时使用。�
 
 ## 项目清单（先读）
 
-- 读取 `.codebuddy/skills/projects.json`：`检查` 行在目标项目 `root` 下执行；提交按 Git 仓库整体原子拆分，不把多个项目混进一次提交
+- 读取 `.claude/skills/projects.json`：`检查` 行在目标项目 `root` 下执行；提交按 Git 仓库整体原子拆分，不把多个项目混进一次提交
 - 需求 / 变更带项目标签（`【h5】` / `[h5]` / 裸 `h5` / `aliases` 别名；分隔符支持冒号、逗号、顿号、分号、空白、连接符等）时只提交该项目；不带标签按全局处理，按项目逐批提交
 - 全局范围的提交顺序按 `projects.json` 项目顺序；跨项目共享文件（不在任何项目 `root` 下）单独作为仓库级提交
 - 提交前确认暂存区只包含当前批次项目；用 `git status` / `git diff --cached --stat` 核对，发现其他项目改动先拆出
 - `project-profile.md` 只提供仓库级提交模板、工单系统与推送方式，不再记录项目根或项目级命令
-- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 首次接入或清单缺失：运行 `node .claude/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
 - 档案或清单不存在时先探测：`package.json` + 锁文件 + lint/format 配置 + `.git/hooks/commit-msg` + `git remote -v` + 近 20 条提交；仍不确定再问用户
 - 项目已有规范（commitlint / Conventional Commits / `.gitmessage` / CONTRIBUTING）优先于本 skill 的默认模板
 - 本 skill 中的 `refs/for`、RDC、模块名与命令仅作示例，不代表当前项目约定
@@ -104,7 +104,7 @@ RDC:MSR-78641: 【IONE-SCC-DC】【SP015】【软终端】通过H5开通软终�
 
 ## 仓库根与项目根
 
-- 前端项目可能在仓库子目录（示例：`apps/web/`）。以 `.codebuddy/skills/projects.json` 对应项目的 `root` 为项目根；清单缺失时按最近 `package.json` 探测。lint / build / test 命令在该目录执行
+- 前端项目可能在仓库子目录（示例：`apps/web/`）。以 `.claude/skills/projects.json` 对应项目的 `root` 为项目根；清单缺失时按最近 `package.json` 探测。lint / build / test 命令在该目录执行
 - Git 命令可在项目目录执行，路径按当前目录；若在仓库根执行，子项目要带前缀（如 `apps/web/src/...`）
 - 检查优先只读：`--no-fix`、`prettier --check`；会写文件的 `format` / `lint --fix` 不作为提交验证命令
 - 只检查本次改动文件；全量检查发现的既有问题注明"非本提交引入"，不顺手格式化无关文件
@@ -164,14 +164,14 @@ git commit -F- <<'EOF'
 检查：
 - ...
 EOF
-node .codebuddy/skills/scripts/check-commit-msg.mjs
+node .claude/skills/scripts/check-commit-msg.mjs
 git pull
 git push origin HEAD:refs/for/<分支名称>
 ```
 
-- **推送前先校验提交信息**：运行 `node .codebuddy/skills/scripts/check-commit-msg.mjs`；需求类可加 `--type 需求` 强制要求 `需求背景：` 非空；有错误先 `commit --amend` 修正，不绕过
-- 需求类示例：`node .codebuddy/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG --type 需求`
-- 也可用环境变量：`COMMIT_TYPE=需求 node .codebuddy/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG`
+- **推送前先校验提交信息**：运行 `node .claude/skills/scripts/check-commit-msg.mjs`；需求类可加 `--type 需求` 强制要求 `需求背景：` 非空；有错误先 `commit --amend` 修正，不绕过
+- 需求类示例：`node .claude/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG --type 需求`
+- 也可用环境变量：`COMMIT_TYPE=需求 node .claude/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG`
 - 需求类提交可直接：`COMMIT_TYPE=需求 git commit -F <消息文件>`（`setup --hooks` 默认安装 commit-msg 包装；写了 `需求背景：` 就自动校验其非空并拒绝 `Co-Authored-By`；要使需求类**必须**写该行，仍需设置 `COMMIT_TYPE=需求` 或显式 `--type 需求`）
 - **推送前必须先 `git pull`**：同步当前分支上游；冲突解决后重新执行检查，再 push；即使没有冲突也要 pull
 - **Gerrit**：推送必须使用 `git push origin HEAD:refs/for/<分支名称>`；**禁止直接 `git push`、`git push origin <分支>` 或推送到 `refs/heads/*`**

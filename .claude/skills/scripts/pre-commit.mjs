@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Git pre-commit：暂存区包含 .codebuddy/skills 或根级 scripts/ 改动时，运行测试与校验。
+ * Git pre-commit：暂存区包含技能目录（任意 <.目录>/skills）或根级 scripts/ 改动时，运行测试与校验。
  * 由 scripts/install-git-hooks.mjs 安装，也可手动作为 pre-commit 调用。
  */
 import fs from 'node:fs';
@@ -34,7 +34,10 @@ function stagedFiles () {
 }
 
 const staged = stagedFiles();
-const skillsChanged = staged.some(file => file.includes('.codebuddy/skills/'));
+const skillsRel = path.relative(repoRoot, skillsDir).replace(/\\/g, '/');
+const inSkills = file => (skillsRel && !skillsRel.startsWith('..') && (file === skillsRel || file.startsWith(`${skillsRel}/`)))
+  || /(?:^|\/)\.[^/]+\/skills\//.test(file);
+const skillsChanged = staged.some(inSkills);
 const rootScripts = staged.filter(file => /^scripts\/.+\.(mjs|cjs|js)$/.test(file) && fs.existsSync(path.join(repoRoot, file)));
 if (!skillsChanged && !rootScripts.length) process.exit(0);
 

@@ -2,10 +2,10 @@
 /**
  * 校验实际提交信息是否符合规范。
  * 用法：
- *   node .codebuddy/skills/scripts/check-commit-msg.mjs                           校验最近一次提交
- *   node .codebuddy/skills/scripts/check-commit-msg.mjs <消息文件>                 校验指定消息
- *   node .codebuddy/skills/scripts/check-commit-msg.mjs <消息文件> --type 需求     需求类强制要求需求背景
- *   node .codebuddy/skills/scripts/check-commit-msg.mjs <消息文件> --type 变更     变更类不强制需求背景
+ *   node .claude/skills/scripts/check-commit-msg.mjs                           校验最近一次提交
+ *   node .claude/skills/scripts/check-commit-msg.mjs <消息文件>                 校验指定消息
+ *   node .claude/skills/scripts/check-commit-msg.mjs <消息文件> --type 需求     需求类强制要求需求背景
+ *   node .claude/skills/scripts/check-commit-msg.mjs <消息文件> --type 变更     变更类不强制需求背景
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ const skillsDir = path.resolve(scriptDir, '..');
 const workspace = findWorkspaceRoot(skillsDir);
 
 if (process.argv.includes('--help')) {
-  console.log('用法：node .codebuddy/skills/scripts/check-commit-msg.mjs [消息文件] [--type 需求|变更]');
+  console.log('用法：node .claude/skills/scripts/check-commit-msg.mjs [消息文件] [--type 需求|变更]');
   console.log('不传文件时校验最近一次提交（git log -1）。');
   console.log('--type 需求：要求提交信息包含非空的“需求背景：”行；--type 变更：不强制。');
   console.log('也可用环境变量 COMMIT_TYPE=需求|变更。');

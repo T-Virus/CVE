@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * skill 脚本回归测试：覆盖提交信息校验、结构校验与子目录项目识别。
- * 用法：node .codebuddy/skills/scripts/test-skill-scripts.mjs
+ * 用法：node .claude/skills/scripts/test-skill-scripts.mjs
  * 退出码：0 = 全部通过；1 = 存在失败
  */
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { localSkillsDir } from './lib/projects.mjs';
+import { findWorkspaceRoot, localSkillsDir } from './lib/projects.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillsDir = path.resolve(scriptDir, '..');
@@ -54,7 +54,7 @@ const isProjectLocal = name => name === 'projects.json' || /\.bak-\d+$/.test(nam
 function makeTempProject () {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-'));
   const project = path.join(tempRoot, 'project');
-  const tempSkills = path.join(project, '.codebuddy', 'skills');
+  const tempSkills = path.join(project, '.custom-agent', 'skills');
   copyDir(skillsDir, tempSkills, isProjectLocal);
   return { tempRoot, project, tempSkills };
 }
@@ -898,11 +898,13 @@ try {
 {
   const t = makeTempProject();
   try {
-    const globalPkg = path.join(t.tempRoot, 'global', 'skills', 'pkg');
+    const globalPkg = path.join(t.tempRoot, 'global', '.other-tool', 'skills', 'pkg');
     fs.mkdirSync(globalPkg, { recursive: true });
     const local = localSkillsDir(t.tempSkills, t.project);
     const fromGlobal = localSkillsDir(globalPkg, t.project);
-    check('全局安装配置落在项目本地', { status: local === t.tempSkills && fromGlobal === t.tempSkills ? 0 : 1, stdout: '', stderr: `${local} | ${fromGlobal}` }, 0);
+    const workspaceRoot = findWorkspaceRoot(t.tempSkills);
+    const ok = local === t.tempSkills && fromGlobal === t.tempSkills && path.resolve(workspaceRoot) === path.resolve(t.project);
+    check('任意隐藏目录 <.*>/skills 的本地配置与工作区识别', { status: ok ? 0 : 1, stdout: '', stderr: `${local} | ${fromGlobal} | ${workspaceRoot}` }, 0);
   } finally {
     cleanup(t.tempRoot);
   }
@@ -1053,7 +1055,7 @@ function jsonResult (ok, detail) {
     });
     check('全局技能目录 + WORKSPACE_ROOT 自检', res, 0);
     check('全局安装不写入安装目录', jsonResult(
-      fs.existsSync(path.join(t.project, '.codebuddy', 'skills', 'projects.json'))
+      fs.existsSync(path.join(t.tempSkills, 'projects.json'))
       && !fs.existsSync(path.join(globalSkills, 'projects.json'))
     ), 0);
   } finally {

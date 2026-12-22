@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * CodeBuddy skill 结构与项目适配校验。
- * 用法：node .codebuddy/skills/scripts/validate-skills.mjs
+ * 用法：node .claude/skills/scripts/validate-skills.mjs
  * 退出码：0 = 通过（允许警告），1 = 存在错误
  */
 import fs from 'node:fs';
@@ -12,8 +12,8 @@ import { validateProjectsConfig, normalizeRel, findWorkspaceRoot } from './lib/p
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 if (args.includes('--help')) {
-  console.log('用法：node .codebuddy/skills/scripts/validate-skills.mjs [--skills <技能目录>]');
-  console.log('默认校验脚本所在目录的上一级（.codebuddy/skills）。');
+  console.log('用法：node .claude/skills/scripts/validate-skills.mjs [--skills <技能目录>]');
+  console.log('默认校验脚本所在目录的上一级（.claude/skills）。');
   process.exit(0);
 }
 const skillsArgIndex = args.indexOf('--skills');
@@ -165,7 +165,7 @@ if (fs.existsSync(readmeFile) && fs.existsSync(usageFile)) {
   const readme = read(readmeFile).replace(/\r\n/g, '\n');
   const usage = read(usageFile).replace(/\r\n/g, '\n');
   const escapeForUsage = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  for (const file of ['requirement-implementation/SKILL.md', 'change-implementation/SKILL.md', 'frontend-development-standards/SKILL.md', 'commit-convention/SKILL.md', 'project-profile.example.md']) {
+  for (const file of ['requirement-implementation/SKILL.md', 'change-implementation/SKILL.md', 'frontend-development-standards/SKILL.md', 'commit-convention/SKILL.md', 'frontend-source-security-scanner/SKILL.md', 'project-profile.example.md']) {
     const source = read(path.join(skillsDir, file)).replace(/\r\n/g, '\n').trimEnd();
     if (!readme.includes(source)) errors.push(`README.md: 内嵌定义与 ${file} 不一致，请重新同步`);
     if (!usage.includes(escapeForUsage(source))) errors.push(`usage.html: 内嵌定义与 ${file} 不一致，请重新同步`);
@@ -414,7 +414,7 @@ if (!projects.length) {
   warnings.push('未找到前端项目 package.json，跳过项目适配检查');
 } else {
   if (projects.some(dir => path.resolve(dir) !== root)) {
-    notes.push(`前端项目位于子目录（${projects.map(dir => rel(dir)).join(', ')}）。CodeBuddy 只加载工作区根目录下的 .codebuddy/skills：工作区请设为仓库根，或把 .codebuddy/skills 放到项目目录根。`);
+    notes.push(`前端项目位于子目录（${projects.map(dir => rel(dir)).join(', ')}）。工作区请设为仓库根，或把技能目录（如 .claude/skills）放到项目目录根。`);
   }
   for (const dir of projects) {
     try {

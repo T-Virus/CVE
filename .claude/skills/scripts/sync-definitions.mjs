@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 将 5 个 SKILL.md 与项目档案模板同步到 README.md / usage.html 的可复制定义区块。
- * 用法：node .codebuddy/skills/scripts/sync-definitions.mjs
+ * 用法：node .claude/skills/scripts/sync-definitions.mjs
  */
 import fs from 'node:fs';
 import path from 'node:path';

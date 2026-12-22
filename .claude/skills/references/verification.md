@@ -1,6 +1,6 @@
 # 验证方案（代码逻辑 + 业务合理性）
 
-本文件是 skill 验证的完整清单。项目接入后至少执行“代码逻辑校验”；发布前在 CodeBuddy 环境执行“业务功能合理性验证”。
+本文件是 skill 验证的完整清单。项目接入后至少执行“代码逻辑校验”；发布前在目标 AI 工具环境执行“业务功能合理性验证”。
 
 ## 一、代码逻辑校验（可自动化）
 
@@ -9,16 +9,16 @@
 | 语法检查 | `node --check <file>`（逐个 `.mjs`） | 全部通过 |
 | ESLint | `npm run lint`（消费项目） | 0 error / 0 warning（先安装该项目依赖） |
 | 类型检查 | `npm run type-check`（消费项目） | `tsc --checkJs` 无错误；未安装 TypeScript 时提示并跳过 |
-| 结构校验 | `node .codebuddy/skills/scripts/validate-skills.mjs` | 0 错误 / 0 警告 |
-| 单元/回归 | `node .codebuddy/skills/scripts/test-skill-scripts.mjs` | 全部通过 |
+| 结构校验 | `node .claude/skills/scripts/validate-skills.mjs` | 0 错误 / 0 警告 |
+| 单元/回归 | `node .claude/skills/scripts/test-skill-scripts.mjs` | 全部通过 |
 | 跨版本 | Node 18 / 20 / 24 分别运行脚本 | 脚本通过；低于 18 明确提示（setup / self-check 输出 Node 版本警告） |
 | 幂等性 | self-check / install-git-hooks 各执行两次 | 无意外改动、无重复备份 |
 | 项目检查 | `npm run lint -- --no-fix`（按 `projects.json` 对应项目） | 无新增错误 |
 | 空白检查 | `git diff --check` | 通过 |
 
-依次执行结构校验与脚本回归：`node .codebuddy/skills/scripts/validate-skills.mjs` && `node .codebuddy/skills/scripts/test-skill-scripts.mjs`。
+依次执行结构校验与脚本回归：`node .claude/skills/scripts/validate-skills.mjs` && `node .claude/skills/scripts/test-skill-scripts.mjs`。
 
-## 二、业务功能合理性验证（CodeBuddy 环境人工验收）
+## 二、业务功能合理性验证（人工验收）
 
 ### 2.1 触发规则矩阵
 
@@ -61,7 +61,7 @@
 - 多项目全局：每个受影响项目一份报告；≥2 个项目时生成任务汇总；只有 1 个项目受影响时按单项目处理
 - 报告产出：文件名带项目/范围；索引按项目标注；共享改动用 `--project repo`
 - 报告影响面：顶部包含范围、模块、接口、字段、其他影响面、受影响文件、重点验证；文件清单自动生成；缺省项显示“未提供”
-- pre-commit 对暂存区的 `.codebuddy/skills/` 或根级 `scripts/*.{mjs,cjs,js}`（仅已存在文件）改动生效；删除文件不误报
+- pre-commit 对暂存区的 `.claude/skills/` 或根级 `scripts/*.{mjs,cjs,js}`（仅已存在文件）改动生效；删除文件不误报
 - pre-push：落后上游时阻止 push 并提示 pull --rebase；push 前实跑 validate 与回归
 - pre-push 可用 `SKIP_SKILL_PRE_PUSH_CHECKS=1` 跳过校验（仍检查上游）
 - commit-msg 包装串联原 Gerrit hook，非法提交信息被拦截
@@ -69,7 +69,7 @@
 
 ### 2.5 验收记录
 
-每次发布前在 CodeBuddy 中按 2.1–2.4 实测，记录：
+每次发布前在目标 AI 工具中按 2.1–2.4 实测，记录：
 
 ```text
 场景 | 预期 | 实际 | 结果（通过/失败/待复测）
@@ -83,20 +83,20 @@
 
 ```bash
 # 提交前：生成独立报告并交付用户确认（显式 --out 便于提交后更新同一份）
-node .codebuddy/skills/scripts/verification-report.mjs --input results.json --out docs/report.html --run
+node .claude/skills/scripts/verification-report.mjs --input results.json --out docs/report.html --run
 
 # 用户确认并提交后：保留同一输入 JSON，以相同 --out 更新同一报告
-node .codebuddy/skills/scripts/verification-report.mjs --input results.json --out docs/report.html
+node .claude/skills/scripts/verification-report.mjs --input results.json --out docs/report.html
 
 # 全局范围：每个受影响项目各生成一份报告
-node .codebuddy/skills/scripts/verification-report.mjs --input results.json --project web --run
-node .codebuddy/skills/scripts/verification-report.mjs --input results.json --project admin --run
+node .claude/skills/scripts/verification-report.mjs --input results.json --project web --run
+node .claude/skills/scripts/verification-report.mjs --input results.json --project admin --run
 
 # 跨项目共享文件：生成仓库级报告
-node .codebuddy/skills/scripts/verification-report.mjs --input results.json --project repo
+node .claude/skills/scripts/verification-report.mjs --input results.json --project repo
 
 # 全局多项目：各项目报告完成后生成任务汇总
-node .codebuddy/skills/scripts/verification-report.mjs --summary docs/verify-task/summary.json
+node .claude/skills/scripts/verification-report.mjs --summary docs/verify-task/summary.json
 
 # 可选：--lang zh|en；--format html|json|md；--dry-run 只预览命令不执行；--config <path> 指定配置文件
 ```
@@ -194,7 +194,7 @@ node .codebuddy/skills/scripts/verification-report.mjs --summary docs/verify-tas
 提交后更新同一份报告（保留输入 JSON，脚本会把“待提交”替换为实际哈希）：
 
 ```bash
-node .codebuddy/skills/scripts/verification-report.mjs \
+node .claude/skills/scripts/verification-report.mjs \
   --input docs/verify-<task>/results.json \
   --out docs/verification-report-<task>.html
 ```

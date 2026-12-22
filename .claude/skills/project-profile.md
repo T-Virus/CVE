@@ -8,7 +8,7 @@
 - 项目根：`mcp-server`（唯一项目，见 projects.json）
 - Git 仓库根：`.`
 - 项目模式：单项目（见 projects.json；defaultProject：frontend-workflow-mcp）
-- 包管理器：npm（mcp-server 子目录）；skill 校验脚本直接用 `node .codebuddy/skills/scripts/...` 运行
+- 包管理器：npm（mcp-server 子目录）；skill 校验脚本直接用 `node .claude/skills/scripts/...` 运行
 
 ## 提交与推送
 
@@ -42,4 +42,4 @@
 ## 项目特殊约束
 
 - `docs/cve/` 为扫描器报告输出目录（SARIF / Markdown / HTML / JSON / SBOM 等，可由 `python -m scanner scan ... --out` 重新生成），不入库
-- `mcp-server/workflow/` 是工具无关的工作流包副本，与 `.codebuddy/skills` 同源：同步功能修复时两侧都要改，并分别跑 `npm test` 与 `test-skill-scripts.mjs` 回归
+- `mcp-server/workflow/` 是工具无关的工作流包副本，与 `.claude/skills` 同源：同步功能修复时两侧都要改，并分别跑 `npm test` 与 `test-skill-scripts.mjs` 回归

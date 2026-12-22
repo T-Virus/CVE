@@ -7,9 +7,9 @@ description: 前端开发编码规范。当编写、修改或评审前端代码�
 
 ## 项目清单（先读）
 
-- 读取 `.codebuddy/skills/projects.json`：技术栈、框架、语言、UI 库、目录与命令以目标项目条目为准
+- 读取 `.claude/skills/projects.json`：技术栈、框架、语言、UI 库、目录与命令以目标项目条目为准
 - `project-profile.md` 只保留仓库级提交 / 推送约定，不再提供项目级规范
-- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 首次接入或清单缺失：运行 `node .claude/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
 - 清单缺失时按扫描结果 / 最近的 `package.json` 探测；仍不确定再问用户
 - 项目既有规范优先；本 skill 中的 Vue / React / 移动端示例仅作参考
 - 其他框架（Svelte、Solid、原生等）按其项目既有模式执行

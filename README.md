@@ -9,17 +9,17 @@
 - 触发语：`源码扫描：<路径>`（也接受英文冒号 `源码扫描: <路径>`；路径可带引号、可为 URL）。
 - 行为：`<路径>` 按工作区根目录解析为扫描目标，Skill 以全量报告（SARIF/Markdown/HTML/JSON/CycloneDX + SaaSBOM）输出到 `docs/cve/` 并做 SARIF 校验；未指定额外参数时不阻断、原生引擎按可用性回退。缺少路径时先向用户确认。
 - 回报：finding 数与严重度分布、报告路径、退出码含义（`1` 为确认可阻断漏洞，`2/3/4` 为工具问题），并转述报告的降级提示与能力边界。
-- 详细约定见 `.codebuddy/skills/frontend-source-security-scanner/SKILL.md` 的“触发规则（用户输入提示词）”。
+- 详细约定见 `.claude/skills/frontend-source-security-scanner/SKILL.md` 的“触发规则（用户输入提示词）”。
 
 ## 目录结构
 
-- `.codebuddy/skills/frontend-source-security-scanner/`
+- `.claude/skills/frontend-source-security-scanner/`
   - `scanner/`：CLI、还原层、四类检测器（secrets / dangerousApi / endpoint / deps）、离线复核、处置与风险定级、报告、SBOM、审计、规则库与插件加载。
   - `rust_ext/`：可选 Rust/pyO3 tree-sitter 匹配器（`scanner_rust_ext.pyd` 已构建；`target/` 构建缓存不入库，`python rust_ext/build.py` 可重建）。
   - `vendor/`：vendored tree-sitter JavaScript grammar（pybind 为 cp312-win_amd64，其他平台自动回退 Python AST）。
   - `references/`、`assets/`：标准映射、接口契约、威胁建模、决策口径、Stage-Gate、配置/VEX/CI 模板。
   - `tests/fixtures/`：`vulnerable/`（含漏洞样例，20 条 finding；依赖 lodash 4.17.20 / minimist 1.2.5）、`cleaned/`（同一应用修复后版本，应零命中）、`safe/`、混淆与 SourceMap 样例、逐规则正/反例及独立样例。
-- `.codebuddy/skills/`（仓库级）：除扫描器外还包含 4 个前端工作流 Skill（`requirement-implementation` / `change-implementation` / `frontend-development-standards` / `commit-convention`）与共享脚本、`projects.json` / `project-profile.md` 本地配置。
+- `.claude/skills/`（仓库级）：除扫描器外还包含 4 个前端工作流 Skill（`requirement-implementation` / `change-implementation` / `frontend-development-standards` / `commit-convention`）与共享脚本、`projects.json` / `project-profile.md` 本地配置。
 - `docs/cve/`：当前扫描输出目录，由扫描器自动创建：`results.sarif`、`results.md`、`results.html`、`results.json`、`sbom.cdx.json`、`saasbom.cdx.json`、`audit.jsonl`、`eval.json`。
 - `mcp-server/`：工具无关的标准 MCP Server（stdio / JSON-RPC 2.0），把 4 个前端工作流 Skill 与安全扫描 Skill 暴露为 tools / resources / prompts；接入方式见 `mcp-server/README.md`，不使用 CodeBuddy 前缀或命中日志。
 
@@ -43,7 +43,7 @@ python -m scanner eval --dataset tests/fixtures/independent/cases.jsonl
 ## 当前验证状态
 
 ```bash
-cd .codebuddy/skills/frontend-source-security-scanner
+cd .claude/skills/frontend-source-security-scanner
 python -m unittest discover -s tests        # 85 项通过
 python -m scanner rules --verify            # 规则库 manifest 校验通过
 python -m scanner validate ../../../docs/cve/results.sarif   # SARIF 2.1.0 校验通过
@@ -54,11 +54,11 @@ python -m scanner eval                      # 105 例，误报率/漏报率 0%�
 工作流 Skills 校验（仓库根执行）：
 
 ```bash
-node .codebuddy/skills/scripts/validate-skills.mjs      # 0 错误 / 0 警告
-node .codebuddy/skills/scripts/test-skill-scripts.mjs   # 全部通过
+node .claude/skills/scripts/validate-skills.mjs      # 0 错误 / 0 警告
+node .claude/skills/scripts/test-skill-scripts.mjs   # 全部通过
 ```
 
-MCP Server 独立校验：`cd mcp-server && npm test`（22 项端到端测试通过，含真实扫描与 SARIF 校验）；工具/资源/提示词数量以 `mcp-server/README.md` 为准。
+MCP Server 独立校验：`cd mcp-server && npm test`（23 项端到端测试通过，含真实扫描与 SARIF 校验）；工具/资源/提示词数量以 `mcp-server/README.md` 为准。
 
 - G5：Rust/pyO3 tree-sitter、Python 结构化 AST、vendored tree-sitter grammar、降级正则四路差分一致；原生路径启用时 SARIF 标 `properties.gateStatus.G5=passed`。扩展缺失时按配置回退 Python 路径，`engine.requireRust: true` 则退出码 4，不静默降级。
 - G7：`eval.json` 包含开发/回归 fixtures 与独立构造样例，**不是独立人工标注集**；100% 不外推为真实场景准确率，可用 `eval --dataset` 接入外部标注集。

@@ -1,6 +1,6 @@
 # 前缀触发规则
 
-本文件是需求 / 变更两个实现 skill 前缀规则的**唯一来源**。修改时只改本文件，并同步 README「触发规则」段与两个 `SKILL.md` 的 `description`（`description` 是 CodeBuddy 的匹配入口，无法引用外部文件）。
+本文件是需求 / 变更两个实现 skill 前缀规则的**唯一来源**。修改时只改本文件，并同步 README「触发规则」段与两个 `SKILL.md` 的 `description`（`description` 是各 AI 工具的匹配入口，无法引用外部文件）。
 
 ## 匹配边界
 

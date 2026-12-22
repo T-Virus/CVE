@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * 安装 Git hooks：
- * - 默认安装 pre-commit：保留并串联原 hook；暂存区包含 .codebuddy/skills 或根级 scripts/ 改动时运行测试与校验
+ * - 默认安装 pre-commit：保留并串联原 hook；暂存区包含 .claude/skills 或根级 scripts/ 改动时运行测试与校验
  * - 默认安装 pre-push：落后上游时阻止 push；push 前实跑结构校验与脚本回归
  * - --commit-msg：额外安装 commit-msg 包装，串联原有 hook（如 Gerrit Change-Id）并运行提交信息校验（setup --hooks 默认传入）
- * 用法：node .codebuddy/skills/scripts/install-git-hooks.mjs [--commit-msg] [--no-pre-push]
+ * 用法：node .claude/skills/scripts/install-git-hooks.mjs [--commit-msg] [--no-pre-push]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,7 @@ const installPrePush = !process.argv.includes('--no-pre-push');
 const uninstall = process.argv.includes('--uninstall');
 
 if (process.argv.includes('--help')) {
-  console.log('用法：node .codebuddy/skills/scripts/install-git-hooks.mjs [--commit-msg] [--no-pre-push] [--uninstall]');
+  console.log('用法：node .claude/skills/scripts/install-git-hooks.mjs [--commit-msg] [--no-pre-push] [--uninstall]');
   console.log('默认安装 pre-commit 与 pre-push（保留并串联原 hook）；--commit-msg 同时安装 commit-msg 包装（setup --hooks 默认传入）。');
   console.log('--no-pre-push：不安装 pre-push；--uninstall：移除本工具安装的 hook，并恢复 .orig。');
   console.log('hook 使用 NODE_BIN 或 PATH 中的 node。');
@@ -106,7 +106,7 @@ fs.mkdirSync(hooksPath, { recursive: true });
 
 preserveExisting(preCommitFile, preCommitOrig, 'pre-commit');
 writeHook(preCommitFile, `#!/bin/sh
-# 由 .codebuddy/skills/scripts/install-git-hooks.mjs 生成
+# 由 install-git-hooks.mjs 生成
 HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -x "$HOOK_DIR/pre-commit.orig" ]; then
   "$HOOK_DIR/pre-commit.orig" "$@" || exit $?
@@ -121,7 +121,7 @@ console.log(`已安装 pre-commit：${preCommitFile}`);
 if (installPrePush) {
   preserveExisting(prePushFile, prePushOrig, 'pre-push');
   writeHook(prePushFile, `#!/bin/sh
-# 由 .codebuddy/skills/scripts/install-git-hooks.mjs 生成
+# 由 install-git-hooks.mjs 生成
 HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -x "$HOOK_DIR/pre-push.orig" ]; then
   "$HOOK_DIR/pre-push.orig" "$@" || exit $?
@@ -137,7 +137,7 @@ NODE="\${NODE_BIN:-node}"
 if (installCommitMsg) {
   preserveExisting(commitMsgFile, commitMsgOrig, 'commit-msg');
   writeHook(commitMsgFile, `#!/bin/sh
-# 由 .codebuddy/skills/scripts/install-git-hooks.mjs 生成
+# 由 install-git-hooks.mjs 生成
 HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -x "$HOOK_DIR/commit-msg.orig" ]; then
   "$HOOK_DIR/commit-msg.orig" "$@" || exit $?

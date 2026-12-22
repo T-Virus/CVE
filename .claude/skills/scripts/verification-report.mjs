@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 生成“每次使用 skill”的 HTML 验证报告。
- * 用法：node .codebuddy/skills/scripts/verification-report.mjs --input <json> [--out <path>] [--run] [--dry-run] [--project <name|repo>] [--summary <json>] [--format html|json|md] [--lang zh|en]
+ * 用法：node .claude/skills/scripts/verification-report.mjs --input <json> [--out <path>] [--run] [--dry-run] [--project <name|repo>] [--summary <json>] [--format html|json|md] [--lang zh|en]
  * 每次调用生成一份独立报告：默认文件名精确到毫秒，同名时自动追加序号，不覆盖历史报告。
  *
  * input JSON（schemaVersion = 1）：
@@ -63,7 +63,7 @@ const workspace = findWorkspaceRoot(skillsDir);
 const projectSkillsDir = localSkillsDir(skillsDir, workspace);
 
 if (process.argv.includes('--help')) {
-  console.log('用法：node .codebuddy/skills/scripts/verification-report.mjs --input <json> [--out <path>] [--run] [--dry-run] [--project <name|repo>] [--summary <json>] [--format html|json|md] [--lang zh|en]');
+  console.log('用法：node .claude/skills/scripts/verification-report.mjs --input <json> [--out <path>] [--run] [--dry-run] [--project <name|repo>] [--summary <json>] [--format html|json|md] [--lang zh|en]');
   console.log('把本轮验证命令与结果写成 JSON，生成报告；默认输出 docs/verification-report-<项目|repo>-<时间戳>-<毫秒>.<ext>。');
   console.log('每次调用生成一份独立报告：同名时自动追加序号，不覆盖历史报告；显式 --out 由调用方负责唯一性。');
   console.log('--run：读取 projects.json 对应项目与 checks，在目标项目根执行命令并补全 results；写入型命令（--fix / --write）只标记 not-run，不自动执行；--dry-run 只预览不执行。');

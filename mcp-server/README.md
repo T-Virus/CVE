@@ -2,7 +2,7 @@
 
 将前端需求实现、变更修复、编码规范、验证报告、提交规范与前端源码安全扫描封装为 **标准 MCP Server**（stdio / JSON-RPC 2.0），供任意支持 MCP 的 AI 客户端使用，不绑定 Trae、CodeBuddy、Claude、Cursor 或其他特定工具，也不需要工具专属的触发词、前缀或命中日志。
 
-当前 Server 版本 `1.3.0`，内嵌工具无关工作流包 `workflow/` 版本 `1.11.3`（与 `.codebuddy/skills` 同源）。
+当前 Server 版本 `1.3.0`，内嵌工具无关工作流包 `workflow/` 版本 `1.11.3`（与 `.claude/skills` 同源）。
 
 ## 启动
 
@@ -10,7 +10,7 @@
 cd mcp-server
 npm install
 npm start                # 等价于 node src/server.mjs（stdio 传输）
-npm test                 # 22 项端到端 MCP 冒烟测试（含真实扫描与 SARIF 校验）
+npm test                 # 23 项端到端 MCP 冒烟测试（含真实扫描与 SARIF 校验）
 ```
 
 环境变量（均可选）：
@@ -18,10 +18,10 @@ npm test                 # 22 项端到端 MCP 冒烟测试（含真实扫描与
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `WORKSPACE_ROOT` | 目标仓库根目录 | 启动时 `cwd` 所在的 Git 根，否则 `cwd` |
-| `WORKFLOW_CONFIG_DIR` | `projects.json` / `project-profile.md` 所在目录 | 未设置时按工作流包与目标工作区的关系选择包内 `workflow/` 或 `<WORKSPACE_ROOT>/.workflow`；当前仓库默认读 `mcp-server/workflow`，要复用 `.codebuddy/skills` 下的本地配置需显式设置 |
+| `WORKFLOW_CONFIG_DIR` | `projects.json` / `project-profile.md` 所在目录 | 未设置时按工作流包与目标工作区的关系选择包内 `workflow/` 或 `<WORKSPACE_ROOT>/.workflow`；当前仓库默认读 `mcp-server/workflow`，要复用 `.claude/skills` 下的本地配置需显式设置 |
 | `NODE_BIN` | 安装到 Git hooks 中的 Node 可执行文件；MCP 自身脚本固定使用 `process.execPath` | `node` |
 | `PYTHON_BIN` | 扫描器使用的 Python 可执行文件 | 自动探测 `python` / `python3` |
-| `SCANNER_DIR` | 扫描器 Skill 目录（含 `scanner/__main__.py`） | 从工作区向上查找 `frontend-source-security-scanner` 或 `.codebuddy/skills/frontend-source-security-scanner`，并回退到 Git 根与包内目录 |
+| `SCANNER_DIR` | 扫描器 Skill 目录（含 `scanner/__main__.py`） | 从工作区向上查找 `frontend-source-security-scanner`，以及任意 `<.目录>/skills/frontend-source-security-scanner`（不限定工具目录名），并回退到 Git 根与包内目录 |
 
 ## 接入任意 MCP 客户端
 
@@ -65,9 +65,9 @@ CodeBuddy 只读取用户级 MCP 配置，不读取仓库内的 `mcp.json`：
 }
 ```
 
-保存后在「我的 MCP」中查看连接状态与工具数；本 Server 应显示 21 个 tools、22 个 resources、5 个 prompts。若目标仓库不是当前工作区，需把 `WORKSPACE_ROOT` 写成**字面绝对路径**加入 `env`（`env` 的值不会自动展开 `${workspaceFolder}`）。`args` / `cwd` 支持路径变量。当前仓库的 `projects.json` / `project-profile.md` 位于 `.codebuddy/skills`；若要让 MCP 复用同一份本地配置，在 `env` 中追加 `"WORKFLOW_CONFIG_DIR": "${workspaceFolder}/.codebuddy/skills"`。
+保存后在「我的 MCP」中查看连接状态与工具数；本 Server 应显示 21 个 tools、22 个 resources、5 个 prompts。若目标仓库不是当前工作区，需把 `WORKSPACE_ROOT` 写成**字面绝对路径**加入 `env`（`env` 的值不会自动展开 `${workspaceFolder}`）。`args` / `cwd` 支持路径变量。当前仓库的 `projects.json` / `project-profile.md` 位于 `.claude/skills`；若要让 MCP 复用同一份本地配置，在 `env` 中追加 `"WORKFLOW_CONFIG_DIR": "${workspaceFolder}/.claude/skills"`。
 
-扫描器依赖 Python 3.9+（核心依赖 PyYAML，`validate_sarif` 另需 `jsonschema`）。当前仓库会自动定位到 `.codebuddy/skills/frontend-source-security-scanner`；其他部署可用 `SCANNER_DIR` 指定扫描器目录。先用 `scanner_status` 确认可用性。
+扫描器依赖 Python 3.9+（核心依赖 PyYAML，`validate_sarif` 另需 `jsonschema`）。当前仓库会自动定位到 `.claude/skills/frontend-source-security-scanner`（任意 `<.目录>/skills/` 均可自动发现，不限定工具目录名）；其他部署可用 `SCANNER_DIR` 指定扫描器目录。先用 `scanner_status` 确认可用性。
 
 ## Tools
 
@@ -128,7 +128,7 @@ mcp-server/
 └── tests/server.test.mjs   # MCP 客户端端到端测试
 ```
 
-`mcp-server/workflow/` 可整体复制到任意仓库或全局安装，不依赖本仓库的 `.codebuddy/`、`docs/cve/` 或任何 AI 工具目录。安全扫描工具通过 `SCANNER_DIR` 或向上的目录探测定位独立安装的 Python 扫描器 Skill，不把扫描器源码复制进 MCP 包。
+`mcp-server/workflow/` 可整体复制到任意仓库或全局安装，不依赖本仓库的 `.claude/skills/`、`docs/cve/` 或任何 AI 工具目录。安全扫描工具通过 `SCANNER_DIR` 或向上的目录探测定位独立安装的 Python 扫描器 Skill，不把扫描器源码复制进 MCP 包。
 
 ## 能力边界
 

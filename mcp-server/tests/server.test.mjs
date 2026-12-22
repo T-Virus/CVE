@@ -204,7 +204,20 @@ await test('install_workflow_hooks installs and removes hooks', async () => {
   }
 });
 
-const scannerRoot = path.resolve(root, '..', '.codebuddy', 'skills', 'frontend-source-security-scanner');
+const repoRoot = path.resolve(root, '..');
+const scannerCandidates = [path.join(repoRoot, 'frontend-source-security-scanner')];
+try {
+  for (const entry of fs.readdirSync(repoRoot, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name.length > 1 && entry.name.startsWith('.')) {
+      scannerCandidates.push(path.join(repoRoot, entry.name, 'skills', 'frontend-source-security-scanner'));
+    }
+  }
+} catch {
+  // 无法读取仓库根时仅使用直连目录候选
+}
+const scannerRoot = process.env.SCANNER_DIR
+  ? path.resolve(process.env.SCANNER_DIR)
+  : scannerCandidates.find(dir => fs.existsSync(path.join(dir, 'scanner', '__main__.py'))) || scannerCandidates[0];
 const vulnerableFixture = path.join(scannerRoot, 'tests', 'fixtures', 'vulnerable');
 
 await test('scanner_status / scanner reference resource', async () => {
@@ -216,6 +229,21 @@ await test('scanner_status / scanner reference resource', async () => {
   assert.ok(guide.content[0].text.includes('标准'));
   const config = await client.readResource({ uri: 'scanner://config-template' });
   assert.ok(config.contents[0].text.length > 0);
+});
+
+await test('scanner_status discovers scanner under any hidden skills directory', async () => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-mcp-hidden-'));
+  try {
+    const expected = path.join(workspace, '.custom-agent', 'skills', 'frontend-source-security-scanner');
+    fs.mkdirSync(path.join(expected, 'scanner'), { recursive: true });
+    fs.writeFileSync(path.join(expected, 'scanner', '__main__.py'), 'print("stub")\n', 'utf8');
+    const status = await client.callTool({ name: 'scanner_status', arguments: { workspaceRoot: workspace } });
+    const data = JSON.parse(status.content[0].text);
+    assert.equal(data.available, true, JSON.stringify(data));
+    assert.equal(path.resolve(data.scannerDir), path.resolve(expected));
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
 });
 
 await test('scanner_rules verifies rule library', async () => {

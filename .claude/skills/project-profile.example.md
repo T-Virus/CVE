@@ -1,8 +1,8 @@
 # 项目档案（模板）
 
-> 复制为 `project-profile.md` 后填写。本档案只记录**仓库级**约定；项目级信息（项目根、技术栈、目录、验证命令）统一由 `.codebuddy/skills/projects.json` 提供。
+> 复制为 `project-profile.md` 后填写。本档案只记录**仓库级**约定；项目级信息（项目根、技术栈、目录、验证命令）统一由 `.claude/skills/projects.json` 提供。
 >
-> 运行 `node .codebuddy/skills/scripts/setup.mjs` 会生成 `projects.json` 与本档案骨架；即使只有 1 个前端项目也使用项目清单。
+> 运行 `node .claude/skills/scripts/setup.mjs` 会生成 `projects.json` 与本档案骨架；即使只有 1 个前端项目也使用项目清单。
 
 ## 基本信息
 

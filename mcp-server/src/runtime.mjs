@@ -166,6 +166,19 @@ function pythonCommand () {
   return 'python';
 }
 
+function hiddenSkillDirs (base) {
+  let entries = [];
+  try {
+    entries = fs.readdirSync(base, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries
+    .filter(entry => entry.isDirectory() && entry.name.length > 1 && entry.name.startsWith('.'))
+    .map(entry => entry.name)
+    .sort();
+}
+
 export function scannerDir (workspace) {
   const candidates = [];
   if (process.env.SCANNER_DIR) {
@@ -189,10 +202,10 @@ export function scannerDir (workspace) {
     addParents(pkgRoot);
   }
   for (const base of bases) {
-    candidates.push(
-      path.join(base, 'frontend-source-security-scanner'),
-      path.join(base, '.codebuddy', 'skills', 'frontend-source-security-scanner')
-    );
+    candidates.push(path.join(base, 'frontend-source-security-scanner'));
+    for (const dir of hiddenSkillDirs(base)) {
+      candidates.push(path.join(base, dir, 'skills', 'frontend-source-security-scanner'));
+    }
   }
   candidates.push(path.join(WORKFLOW_ROOT, 'frontend-source-security-scanner'));
   return candidates.find(dir => fs.existsSync(path.join(dir, 'scanner', '__main__.py'))) || candidates[0];

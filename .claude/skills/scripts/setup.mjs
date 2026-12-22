@@ -2,7 +2,7 @@
 /**
  * 一键接入（项目清单模式）：扫描前端项目、生成/更新 projects.json 与仓库级档案，并运行结构校验。
  * 即使只有 1 个前端项目也生成项目清单；未识别到前端框架时按最近的 package.json 建兜底条目。
- * 用法：node .codebuddy/skills/scripts/setup.mjs [--hooks]
+ * 用法：node .claude/skills/scripts/setup.mjs [--hooks]
  */
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -15,7 +15,7 @@ const workspace = findWorkspaceRoot(skillsDir);
 const projectSkillsDir = localSkillsDir(skillsDir, workspace);
 
 if (process.argv.includes('--help')) {
-  console.log('用法：node .codebuddy/skills/scripts/setup.mjs [--hooks]');
+  console.log('用法：node .claude/skills/scripts/setup.mjs [--hooks]');
   console.log('自动识别前端项目、生成/更新 projects.json 与仓库级 project-profile.md，并运行 validate-skills.mjs。');
   console.log('统一使用项目清单：即使只有 1 个前端项目也生成 projects.json；未识别到前端框架时按最近的 package.json 建兜底条目。');
   console.log('--hooks：同时安装 pre-commit、pre-push 与 commit-msg（commit-msg 串联原 hook 并校验提交信息）。');
@@ -41,7 +41,7 @@ if (!detected.length) {
 } else {
   console.log(`检测到 ${detected.length} 个前端项目：${describeProjects(detected)}`);
 }
-console.log('项目级目录、技术栈与命令统一写入 .codebuddy/skills/projects.json。');
+console.log(`项目级目录、技术栈与命令统一写入 ${normalizeRel(path.relative(workspace, projectSkillsDir)) || '.'}/projects.json。`);
 
 function run (script, args) {
   try {
@@ -62,4 +62,4 @@ if (withHooks) {
   run('install-git-hooks.mjs', ['--commit-msg']);
 }
 
-console.log('\n接入完成。下一步：补充 projects.json 中的项目信息与 project-profile.md 的仓库级约定，然后提交 .codebuddy/skills。');
+console.log(`\n接入完成。下一步：补充 projects.json 中的项目信息与 project-profile.md 的仓库级约定，然后提交 ${normalizeRel(path.relative(gitRoot, projectSkillsDir)) || '.'}。`);

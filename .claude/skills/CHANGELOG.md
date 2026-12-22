@@ -8,14 +8,15 @@
 
 - `install-git-hooks.mjs` 支持在非 Git 工作区优雅卸载（`--uninstall` 直接退出 0），git 探测改为捕获 stderr，不再向控制台泄漏 `fatal: not a git repository`
 - `pre-commit.mjs` 的 `git rev-parse` 改为捕获 stderr，非 Git 目录下不再泄漏 git fatal 输出
-- 适配 CodeBuddy 项目级技能目录：将全部 `.trae/skills`、`.claude/skills` 路径与 Trae 品牌文案统一改为 `.codebuddy/skills` / CodeBuddy，包含 4 个 `SKILL.md`、共享规则、脚本工作区定位、Git hooks 检测、发布清单、README / usage.html 与报告模板
+- 适配项目级技能目录与品牌：文档 / 脚本路径统一为 `.claude/skills`，README / usage.html 文案同步 CodeBuddy；脚本工作区定位、全局配置目录、Git hooks 暂存区检测与 MCP 扫描器发现按任意 `<.目录>/skills` 识别，不再限定固定目录名，包含 4 个 `SKILL.md`、共享规则、发布清单、报告模板与扫描器
+- 修正文档中不存在的根 `package.json` 校验脚本（`npm run validate` / `npm test` / `npm run check`），改为直接运行 `node .claude/skills/scripts/...`
 - 补齐 `projects.json` 中文档已引用的别名（`web` → `dc`、`wap` → `h5`），修正 `project-profile.md` 的技能目录路径
-- 修正文档中不存在的根 `package.json` 校验脚本（`npm run validate` / `npm test` / `npm run check`），改为直接运行 `node .codebuddy/skills/scripts/...`
 - 恢复 `frontend-source-security-scanner/scanner/ast.py` 的增量行号统计优化，避免压缩产物上的 O(n²) tokenize 退化
 
 ### Changed
 
-- 同步 `mcp-server/workflow` 与 `.codebuddy/skills` 的脚本修复：MCP 侧 `check-commit-msg.mjs` 捕获 git stderr、`setup.mjs` 按 `WORKSPACE_ROOT` 扫描工作区；MCP Server 升级 1.3.0，内嵌工作流包版本对齐 1.11.3
+- 新增工具无关 MCP Server（`mcp-server/`，21 tools / 22 resources / 5 prompts）与根 README / LICENSE
+- 同步 `mcp-server/workflow` 与 `.claude/skills` 的脚本修复：MCP 侧 `check-commit-msg.mjs` 捕获 git stderr、`setup.mjs` 按 `WORKSPACE_ROOT` 扫描工作区；MCP Server 升级 1.3.0，内嵌工作流包版本对齐 1.11.3
 - 按当前交付仓库重建 `projects.json` / `project-profile.md`：移除不存在的 `web-sdwan` / `wap-sdwan` 条目，登记唯一项目 `mcp-server`（npm / `npm run test`）；仓库信息改为 CVE（GitHub），推送约定区分 GitHub 与 Gerrit
 - 命中「需求 / 变更 / RDC」后不再强制开场 `git pull`、脏工作树不再停止：仅在工作树干净时尝试 `git pull --ff-only`，脏树、无 upstream、冲突或网络失败只提示后继续；上游落后仍由 pre-push 在推送前拦截
 - 同步调整两个实现 skill、`prefix-rules.md`、上传包入口、`README` / `usage.html` 摘要及 `validate-skills.mjs` 的必含项与回归用例

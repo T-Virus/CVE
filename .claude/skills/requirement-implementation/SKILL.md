@@ -19,7 +19,7 @@ description: 需求（新增功能）实现工作流。仅在用户消息开头�
 - 引用/列表符号（`>`、`-`）开头不算，不触发
 - **RDC 只给单号/标题时不实现**：先记录工单，要求用户补充需求或变更内容；按内容判断走向，不按标题猜测；**RDC 首行不解析项目标签**，范围在后续内容指定，未指定按全局
 - 无前缀时按普通任务直接处理，不加载本 skill，也不追问前缀
-- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.codebuddy/skills/references/prefix-rules.md`
+- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.claude/skills/references/prefix-rules.md`
 
 ## 触发反馈（必做）
 
@@ -45,11 +45,11 @@ description: 需求（新增功能）实现工作流。仅在用户消息开头�
 
 ## 项目清单（先读）
 
-- 先读 `.codebuddy/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
+- 先读 `.claude/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
 - 按 `--project` → 改动文件最长匹配 → 当前目录 → `defaultProject` 确定目标项目；跨项目或无法判定时列出候选问用户，不猜测
 - 目标项目的 lint / format / 类型检查 / 单测 / build 在项目 `root` 目录执行
 - `project-profile.md` 只保留仓库级提交 / 推送 / 工单约定，不再记录项目级信息
-- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 首次接入或清单缺失：运行 `node .claude/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
 - 清单缺失时按扫描结果 / 最近的 `package.json` 探测，并提示生成清单；仍不确定再问用户
 - 项目已有规范（目录、组件库、状态管理、请求封装、测试设施）优先于本 skill 的示例
 - 本 skill 中的 Vue/React、npm/pnpm 与命令仅作示例

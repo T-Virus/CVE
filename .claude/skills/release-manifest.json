@@ -3,6 +3,7 @@
   "version": "1.11.3",
   "description": "CodeBuddy project-level skills for frontend requirement, change, coding standards, and commit workflow",
   "compatibility": {
+    "claude": "project skills (.claude/skills)",
     "codebuddy": "project skills (.codebuddy/skills)",
     "node": ">=18"
   },
@@ -77,6 +78,6 @@
       }
     ]
   },
-  "entry": ".codebuddy/skills",
+  "entry": ".claude/skills",
   "license": "Internal use only"
 }

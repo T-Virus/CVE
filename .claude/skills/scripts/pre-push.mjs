@@ -14,7 +14,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillsDir = path.resolve(scriptDir, '..');
 
 if (process.argv.includes('--help')) {
-  console.log('用法：node .codebuddy/skills/scripts/pre-push.mjs');
+  console.log('用法：node .claude/skills/scripts/pre-push.mjs');
   console.log('检查本地分支是否落后上游；实跑 validate-skills.mjs 与 test-skill-scripts.mjs。');
   console.log('SKIP_SKILL_PRE_PUSH_CHECKS=1 可跳过校验（仍检查上游）。');
   process.exit(0);

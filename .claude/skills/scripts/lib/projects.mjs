@@ -32,10 +32,11 @@ const BUILDERS = {
   turbopack: 'Turbopack'
 };
 const SKIP_DIRS = new Set([
-  'node_modules', '.git', '.codebuddy', 'docs', 'dist', 'build', 'coverage',
+  'node_modules', '.git', '.claude', '.codebuddy', 'docs', 'dist', 'build', 'coverage',
   'vendor', 'target', 'out', '.next', '.nuxt', '.output', 'release',
   '.cache', 'test-results', 'e2e-results'
 ]);
+const isHiddenDirName = name => typeof name === 'string' && name.length > 1 && name.startsWith('.');
 
 export function normalizeRel (value) {
   return String(value || '')
@@ -104,21 +105,21 @@ export function findGitRoot (start) {
   }
 }
 
-// 定位工作区根：优先 WORKSPACE_ROOT；其次 .codebuddy/skills 的父目录；全局技能回退到 cwd 的 Git 根或 cwd
+// 定位工作区根：优先 WORKSPACE_ROOT；其次任意 <.目录>/skills 的父目录；全局技能回退到 cwd 的 Git 根或 cwd
 export function findWorkspaceRoot (skillsDir) {
   if (process.env.WORKSPACE_ROOT) return path.resolve(process.env.WORKSPACE_ROOT);
   const abs = path.resolve(skillsDir);
   const parent = path.dirname(abs);
-  // 单技能包布局（项目内 .codebuddy/skills/<name> 或全局 ~/.codebuddy/skills/<name>）：
+  // 单技能包布局（项目内 <.目录>/skills/<name> 或全局同类目录）：
   // skillsDir 指向 skills 下的包名目录，工作区由当前 cwd 决定，不能把安装目录当成项目根。
-  if (path.basename(parent) === 'skills' && /^\.codebuddy/.test(path.basename(path.dirname(parent)))) {
+  if (path.basename(parent) === 'skills' && isHiddenDirName(path.basename(path.dirname(parent)))) {
     return findGitRoot(process.cwd()) || process.cwd();
   }
   let dir = abs;
   while (true) {
     const upper = path.dirname(dir);
     if (upper === dir) break;
-    if (path.basename(dir) === 'skills' && path.basename(upper) === '.codebuddy') {
+    if (path.basename(dir) === 'skills' && isHiddenDirName(path.basename(upper))) {
       return path.dirname(upper);
     }
     dir = upper;
@@ -127,14 +128,41 @@ export function findWorkspaceRoot (skillsDir) {
   return gitRoot || path.resolve(skillsDir, '../..');
 }
 
+function toolDirOf (target) {
+  const parts = path.resolve(target).split(path.sep);
+  const skillsIndex = parts.lastIndexOf('skills');
+  if (skillsIndex > 0 && isHiddenDirName(parts[skillsIndex - 1])) return parts[skillsIndex - 1];
+  return '';
+}
+
+function workspaceSkillDirs (workspace) {
+  let entries = [];
+  try {
+    entries = fs.readdirSync(workspace, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries
+    .filter(entry => entry.isDirectory() && isHiddenDirName(entry.name))
+    .map(entry => entry.name)
+    .filter(name => fs.existsSync(path.join(workspace, name, 'skills')))
+    .sort();
+}
+
 /**
- * 项目本地技能目录：项目内安装时返回 skillsDir 本身；全局安装时返回工作区的 .codebuddy/skills。
+ * 项目本地技能目录：项目内安装时返回 skillsDir 本身；全局安装时返回工作区已使用的
+ * 任意 <.目录>/skills（按工作区现状与安装路径选择）。
  * projects.json / project-profile.md 是项目本地配置，全局技能不应把配置写进安装目录。
  */
 export function localSkillsDir (skillsDir, workspace) {
   const rel = path.relative(workspace, skillsDir).replace(/\\/g, '/');
   if (!rel || (!rel.startsWith('..') && !path.isAbsolute(rel))) return skillsDir;
-  return path.join(workspace, '.codebuddy', 'skills');
+  const fromInstall = toolDirOf(skillsDir);
+  const existing = workspaceSkillDirs(workspace);
+  if (fromInstall && existing.includes(fromInstall)) return path.join(workspace, fromInstall, 'skills');
+  if (existing.length) return path.join(workspace, existing[0], 'skills');
+  if (fromInstall) return path.join(workspace, fromInstall, 'skills');
+  return path.join(workspace, '.claude', 'skills');
 }
 
 function readPackage (dir) {

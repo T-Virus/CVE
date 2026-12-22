@@ -36,13 +36,13 @@
 
 ## 接入与验证
 
-1. 本仓库技能已位于 `.codebuddy/skills`；接入其他项目时复制到目标工作区根目录的 `.codebuddy/skills`
-2. 运行 `node .codebuddy/skills/scripts/setup.mjs --hooks`（`--hooks` 可选，安装 pre-commit、pre-push 与 commit-msg）
+1. 本仓库技能已位于 `.claude/skills`；接入其他项目时复制到目标工作区根目录的 `.claude/skills`
+2. 运行 `node .claude/skills/scripts/setup.mjs --hooks`（`--hooks` 可选，安装 pre-commit、pre-push 与 commit-msg）
 3. 核对生成的 `projects.json`（项目根 / 命令 / 路径），补充 `project-profile.md` 中的仓库级“待确认”项
-4. 运行 `node .codebuddy/skills/scripts/validate-skills.mjs` 与 `node .codebuddy/skills/scripts/test-skill-scripts.mjs`
-5. 提交 `.codebuddy/skills`
+4. 运行 `node .claude/skills/scripts/validate-skills.mjs` 与 `node .claude/skills/scripts/test-skill-scripts.mjs`
+5. 提交 `.claude/skills`
 
-- 每次调用（确认提交前）的验证报告：`node .codebuddy/skills/scripts/verification-report.mjs --input <json> --run`；可用 `--config <path>` 指定配置文件（默认读取技能目录下的 `verification.config.json`）
+- 每次调用（确认提交前）的验证报告：`node .claude/skills/scripts/verification-report.mjs --input <json> --run`；可用 `--config <path>` 指定配置文件（默认读取技能目录下的 `verification.config.json`）
 - 指定目标项目：`--project <name>`，例如 `verification-report.mjs --input results.json --project web --run`；`--project` 支持 `name`、`aliases` 与 `root`（含末级目录），大小写不敏感、全角字母数字归一化为半角；`repo` / `仓库` / `仓库级` 生成仓库级报告
 - 报告流程：实现与自测 → 生成独立报告（单项目一份；全局每个受影响项目一份，≥2 个项目再加任务汇总）→ 用户确认 → 按项目逐批 commit / push → 同一报告更新 commit 哈希
 - 报告命名：`verification-report-<项目|repo|all>-<时间戳>.html`（默认时间戳为 17 位 `YYYYMMDDHHmmssSSS`，精确到毫秒；同名追加 `-1` / `-2` 序号）；任务汇总 `verification-report-summary-<时间戳>.html`；`--out <path>` 可显式指定文件
@@ -58,11 +58,11 @@
 
 ## 分发与本地配置
 
-技能以目录形式分发：把技能目录（本仓库为 `.codebuddy/skills`）复制到消费项目工作区根目录的 `.codebuddy/skills`。仓库不提供打包脚本，直接用 Node 运行校验：
+技能以目录形式分发：把技能目录（本仓库为 `.claude/skills`）复制到消费项目工作区根目录的 `.claude/skills`。脚本识别技能目录时不限定工具目录名，会自动发现工作区内任意 `<.目录名>/skills/`；仓库不提供打包脚本，直接用 Node 运行校验：
 
 ```bash
-node .codebuddy/skills/scripts/validate-skills.mjs       # 结构 / 约定校验
-node .codebuddy/skills/scripts/test-skill-scripts.mjs    # 脚本回归
+node .claude/skills/scripts/validate-skills.mjs       # 结构 / 约定校验
+node .claude/skills/scripts/test-skill-scripts.mjs    # 脚本回归
 ```
 
 - 项目级 `projects.json`、仓库级 `project-profile.md` 与 `project-profile.md.bak-*` 属于本地配置，不随技能目录分发；升级 skill 时保留原文件
@@ -71,7 +71,7 @@ node .codebuddy/skills/scripts/test-skill-scripts.mjs    # 脚本回归
 
 ## 项目清单（projects.json，默认模式）
 
-多前端项目是默认假设：一份 `.codebuddy/skills` 放仓库根，项目级信息统一写入 `projects.json`。
+多前端项目是默认假设：一份 `.claude/skills` 放仓库根，项目级信息统一写入 `projects.json`。
 
 - `setup.mjs` / `self-check.mjs --write` 扫描 `package.json`，优先登记含前端框架依赖（Vue / React / Svelte / Angular / Next / Nuxt 等）且带 `dev` / `start` / `serve` / `build` 脚本的包；服务端与纯工具包不进入清单
 - 即使只有 1 个前端项目也生成 `projects.json`，档案文案显示“单项目”；未识别到前端框架时，按最近的 `package.json` 建一条兜底项目
@@ -86,7 +86,7 @@ node .codebuddy/skills/scripts/test-skill-scripts.mjs    # 脚本回归
 
 ## 仓库定位
 
-本仓库是前端源码安全扫描 Skill 交付包，并包含 4 个前端工作流 Skill 与一个工具无关的 MCP Server（`mcp-server/`）；技能统一位于 `.codebuddy/skills/`。当前 `projects.json` 与 `project-profile.md` 是消费项目 `sdnc_ione`（`web-sdwan` / `wap-sdwan`）的本地配置示例；本仓库并无这两个前端项目，接入其他项目时请按目标仓库运行 `setup.mjs` 重新生成。
+本仓库是前端源码安全扫描 Skill 交付包，并包含 4 个前端工作流 Skill 与一个工具无关的 MCP Server（`mcp-server/`）；技能统一位于 `.claude/skills/`。当前 `projects.json` 与 `project-profile.md` 是消费项目 `sdnc_ione`（`web-sdwan` / `wap-sdwan`）的本地配置示例；本仓库并无这两个前端项目，接入其他项目时请按目标仓库运行 `setup.mjs` 重新生成。
 
 <!-- skill-definitions:start -->
 
@@ -120,7 +120,7 @@ description: 需求（新增功能）实现工作流。仅在用户消息开头�
 - 引用/列表符号（`>`、`-`）开头不算，不触发
 - **RDC 只给单号/标题时不实现**：先记录工单，要求用户补充需求或变更内容；按内容判断走向，不按标题猜测；**RDC 首行不解析项目标签**，范围在后续内容指定，未指定按全局
 - 无前缀时按普通任务直接处理，不加载本 skill，也不追问前缀
-- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.codebuddy/skills/references/prefix-rules.md`
+- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.claude/skills/references/prefix-rules.md`
 
 ## 触发反馈（必做）
 
@@ -146,11 +146,11 @@ description: 需求（新增功能）实现工作流。仅在用户消息开头�
 
 ## 项目清单（先读）
 
-- 先读 `.codebuddy/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
+- 先读 `.claude/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
 - 按 `--project` → 改动文件最长匹配 → 当前目录 → `defaultProject` 确定目标项目；跨项目或无法判定时列出候选问用户，不猜测
 - 目标项目的 lint / format / 类型检查 / 单测 / build 在项目 `root` 目录执行
 - `project-profile.md` 只保留仓库级提交 / 推送 / 工单约定，不再记录项目级信息
-- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 首次接入或清单缺失：运行 `node .claude/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
 - 清单缺失时按扫描结果 / 最近的 `package.json` 探测，并提示生成清单；仍不确定再问用户
 - 项目已有规范（目录、组件库、状态管理、请求封装、测试设施）优先于本 skill 的示例
 - 本 skill 中的 Vue/React、npm/pnpm 与命令仅作示例
@@ -396,7 +396,7 @@ description: 变更（修改既有功能/缺陷修复）实现工作流。仅在
 - 引用/列表符号（`>`、`-`）开头不算，不触发
 - **RDC 只给单号/标题时不实现**：先记录工单，要求用户补充需求或变更内容；按内容判断走向，不按标题猜测；**RDC 首行不解析项目标签**，范围在后续内容指定，未指定按全局
 - 无前缀时按普通任务直接处理，不加载本 skill，也不追问前缀
-- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.codebuddy/skills/references/prefix-rules.md`
+- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.claude/skills/references/prefix-rules.md`
 
 ## 触发反馈（必做）
 
@@ -422,11 +422,11 @@ description: 变更（修改既有功能/缺陷修复）实现工作流。仅在
 
 ## 项目清单（先读）
 
-- 先读 `.codebuddy/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
+- 先读 `.claude/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
 - 按 `--project` → 改动文件最长匹配 → 当前目录 → `defaultProject` 确定目标项目；跨项目或无法判定时列出候选问用户，不猜测
 - 目标项目的 lint / format / 类型检查 / 单测 / build 在项目 `root` 目录执行
 - `project-profile.md` 只保留仓库级提交 / 推送 / 工单约定，不再记录项目级信息
-- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 首次接入或清单缺失：运行 `node .claude/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
 - 清单缺失时按扫描结果 / 最近的 `package.json` 探测，并提示生成清单；仍不确定再问用户
 - 项目已有规范（目录、组件库、状态管理、请求封装、测试设施）优先于本 skill 的示例
 - 本 skill 中的 Vue/React、npm/pnpm 与命令仅作示例
@@ -637,9 +637,9 @@ description: 前端开发编码规范。当编写、修改或评审前端代码�
 
 ## 项目清单（先读）
 
-- 读取 `.codebuddy/skills/projects.json`：技术栈、框架、语言、UI 库、目录与命令以目标项目条目为准
+- 读取 `.claude/skills/projects.json`：技术栈、框架、语言、UI 库、目录与命令以目标项目条目为准
 - `project-profile.md` 只保留仓库级提交 / 推送约定，不再提供项目级规范
-- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 首次接入或清单缺失：运行 `node .claude/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
 - 清单缺失时按扫描结果 / 最近的 `package.json` 探测；仍不确定再问用户
 - 项目既有规范优先；本 skill 中的 Vue / React / 移动端示例仅作参考
 - 其他框架（Svelte、Solid、原生等）按其项目既有模式执行
@@ -788,12 +788,12 @@ description: 生成、检查 Git 提交信息及执行提交推送时使用。�
 
 ## 项目清单（先读）
 
-- 读取 `.codebuddy/skills/projects.json`：`检查` 行在目标项目 `root` 下执行；提交按 Git 仓库整体原子拆分，不把多个项目混进一次提交
+- 读取 `.claude/skills/projects.json`：`检查` 行在目标项目 `root` 下执行；提交按 Git 仓库整体原子拆分，不把多个项目混进一次提交
 - 需求 / 变更带项目标签（`【h5】` / `[h5]` / 裸 `h5` / `aliases` 别名；分隔符支持冒号、逗号、顿号、分号、空白、连接符等）时只提交该项目；不带标签按全局处理，按项目逐批提交
 - 全局范围的提交顺序按 `projects.json` 项目顺序；跨项目共享文件（不在任何项目 `root` 下）单独作为仓库级提交
 - 提交前确认暂存区只包含当前批次项目；用 `git status` / `git diff --cached --stat` 核对，发现其他项目改动先拆出
 - `project-profile.md` 只提供仓库级提交模板、工单系统与推送方式，不再记录项目根或项目级命令
-- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 首次接入或清单缺失：运行 `node .claude/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
 - 档案或清单不存在时先探测：`package.json` + 锁文件 + lint/format 配置 + `.git/hooks/commit-msg` + `git remote -v` + 近 20 条提交；仍不确定再问用户
 - 项目已有规范（commitlint / Conventional Commits / `.gitmessage` / CONTRIBUTING）优先于本 skill 的默认模板
 - 本 skill 中的 `refs/for`、RDC、模块名与命令仅作示例，不代表当前项目约定
@@ -885,7 +885,7 @@ RDC:MSR-78641: 【IONE-SCC-DC】【SP015】【软终端】通过H5开通软终�
 
 ## 仓库根与项目根
 
-- 前端项目可能在仓库子目录（示例：`apps/web/`）。以 `.codebuddy/skills/projects.json` 对应项目的 `root` 为项目根；清单缺失时按最近 `package.json` 探测。lint / build / test 命令在该目录执行
+- 前端项目可能在仓库子目录（示例：`apps/web/`）。以 `.claude/skills/projects.json` 对应项目的 `root` 为项目根；清单缺失时按最近 `package.json` 探测。lint / build / test 命令在该目录执行
 - Git 命令可在项目目录执行，路径按当前目录；若在仓库根执行，子项目要带前缀（如 `apps/web/src/...`）
 - 检查优先只读：`--no-fix`、`prettier --check`；会写文件的 `format` / `lint --fix` 不作为提交验证命令
 - 只检查本次改动文件；全量检查发现的既有问题注明"非本提交引入"，不顺手格式化无关文件
@@ -945,14 +945,14 @@ git commit -F- <<'EOF'
 检查：
 - ...
 EOF
-node .codebuddy/skills/scripts/check-commit-msg.mjs
+node .claude/skills/scripts/check-commit-msg.mjs
 git pull
 git push origin HEAD:refs/for/<分支名称>
 ```
 
-- **推送前先校验提交信息**：运行 `node .codebuddy/skills/scripts/check-commit-msg.mjs`；需求类可加 `--type 需求` 强制要求 `需求背景：` 非空；有错误先 `commit --amend` 修正，不绕过
-- 需求类示例：`node .codebuddy/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG --type 需求`
-- 也可用环境变量：`COMMIT_TYPE=需求 node .codebuddy/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG`
+- **推送前先校验提交信息**：运行 `node .claude/skills/scripts/check-commit-msg.mjs`；需求类可加 `--type 需求` 强制要求 `需求背景：` 非空；有错误先 `commit --amend` 修正，不绕过
+- 需求类示例：`node .claude/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG --type 需求`
+- 也可用环境变量：`COMMIT_TYPE=需求 node .claude/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG`
 - 需求类提交可直接：`COMMIT_TYPE=需求 git commit -F <消息文件>`（`setup --hooks` 默认安装 commit-msg 包装；写了 `需求背景：` 就自动校验其非空并拒绝 `Co-Authored-By`；要使需求类**必须**写该行，仍需设置 `COMMIT_TYPE=需求` 或显式 `--type 需求`）
 - **推送前必须先 `git pull`**：同步当前分支上游；冲突解决后重新执行检查，再 push；即使没有冲突也要 pull
 - **Gerrit**：推送必须使用 `git push origin HEAD:refs/for/<分支名称>`；**禁止直接 `git push`、`git push origin <分支>` 或推送到 `refs/heads/*`**
@@ -1177,9 +1177,9 @@ Rust/pyO3 扩展位于 `rust_ext/`，用 `python rust_ext/build.py` 构建（需
 ````markdown
 # 项目档案（模板）
 
-> 复制为 `project-profile.md` 后填写。本档案只记录**仓库级**约定；项目级信息（项目根、技术栈、目录、验证命令）统一由 `.codebuddy/skills/projects.json` 提供。
+> 复制为 `project-profile.md` 后填写。本档案只记录**仓库级**约定；项目级信息（项目根、技术栈、目录、验证命令）统一由 `.claude/skills/projects.json` 提供。
 >
-> 运行 `node .codebuddy/skills/scripts/setup.mjs` 会生成 `projects.json` 与本档案骨架；即使只有 1 个前端项目也使用项目清单。
+> 运行 `node .claude/skills/scripts/setup.mjs` 会生成 `projects.json` 与本档案骨架；即使只有 1 个前端项目也使用项目清单。
 
 ## 基本信息
 
@@ -1258,7 +1258,7 @@ Rust/pyO3 扩展位于 `rust_ext/`，用 `python rust_ext/build.py` 构建（需
 ## 目录结构
 
 ```text
-.codebuddy/skills/          # 仓库内技能目录；接入项目时复制为 .codebuddy/skills
+.claude/skills/          # 仓库内技能目录；接入项目时复制为 .claude/skills
 ├── README.md
 ├── usage.html
 ├── VERSION
@@ -1316,23 +1316,23 @@ Rust/pyO3 扩展位于 `rust_ext/`，用 `python rust_ext/build.py` 构建（需
 ## 版本与发布
 
 - 版本：`VERSION` / `release-manifest.json`；变更记录：`CHANGELOG.md`
-- 校验：`node .codebuddy/skills/scripts/validate-skills.mjs`（结构 / 约定）、`node .codebuddy/skills/scripts/test-skill-scripts.mjs`（脚本回归）
+- 校验：`node .claude/skills/scripts/validate-skills.mjs`（结构 / 约定）、`node .claude/skills/scripts/test-skill-scripts.mjs`（脚本回归）
 - 市场元数据在 `release-manifest.json` 的 `marketplace` 字段；报告模板在 `templates/verification-report.html`
-- 技能目录位于 `.codebuddy/skills`；`projects.json`、`project-profile.md` 与备份文件为项目本地配置，不随技能目录分发
+- 技能目录位于 `.claude/skills`；`projects.json`、`project-profile.md` 与备份文件为项目本地配置，不随技能目录分发
 
 ## 升级 Skills
 
 1. 保留项目自己的 `projects.json` 与 `project-profile.md`
 2. 用新版覆盖 `SKILL.md`、`examples/`、`references/`、`templates/`、`scripts/`、`README.md`、`usage.html`、`verification.config.json`、`verification.schema.json`、`project-profile.example.md`、`projects.example.json`、`release-manifest.json`、`VERSION`、`CHANGELOG.md`、`LICENSE`
-3. 运行 `node .codebuddy/skills/scripts/setup.mjs` 校验
-4. 提交更新后的 `.codebuddy/skills`
+3. 运行 `node .claude/skills/scripts/setup.mjs` 校验
+4. 提交更新后的 `.claude/skills`
 
 ## 维护规则
 
 1. 修改 `SKILL.md` 后同步检查 `examples/`
 2. 修改前缀规则时以 `references/prefix-rules.md` 为准，同步 README 与两个 `SKILL.md` 的 `description`
-3. 修改 `scripts/` 后运行 `node .codebuddy/skills/scripts/test-skill-scripts.mjs` 与 `node .codebuddy/skills/scripts/validate-skills.mjs`
-4. 发布前运行 `node .codebuddy/skills/scripts/validate-skills.mjs` 与 `node .codebuddy/skills/scripts/test-skill-scripts.mjs`
+3. 修改 `scripts/` 后运行 `node .claude/skills/scripts/test-skill-scripts.mjs` 与 `node .claude/skills/scripts/validate-skills.mjs`
+4. 发布前运行 `node .claude/skills/scripts/validate-skills.mjs` 与 `node .claude/skills/scripts/test-skill-scripts.mjs`
 5. 不写死项目差异：项目级信息统一由 `projects.json` 提供，仓库级约定由 `project-profile.md` 提供
-6. 修改 `SKILL.md` 或项目档案模板后，运行 `node .codebuddy/skills/scripts/sync-definitions.mjs` 同步 README / usage.html 内的可复制定义
+6. 修改 `SKILL.md` 或项目档案模板后，运行 `node .claude/skills/scripts/sync-definitions.mjs` 同步 README / usage.html 内的可复制定义
 7. 版本变更同步 `VERSION`、`release-manifest.json` 与 `CHANGELOG.md`
