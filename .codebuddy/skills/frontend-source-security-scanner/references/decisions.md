@@ -24,7 +24,7 @@
 | `skippedFiles` 字段 | 早期只在 `scan.stats` 中标注 | 报告 JSON 顶层 `stats.skippedFiles` 与 `scan.stats.skippedFiles` 同时存在且内容一致 |
 | 配置 `baseline` / `vex` | 示例曾写死路径，契约未说明默认 | 两者默认 `null`（不启用）；配置优先级 `CLI > 环境变量 > .scanner.yml > 默认` 不变 |
 | AST 差分测试 | §8.5 / D.6 / §15 要求 Rust tree-sitter 与 Python 差分一致 | 默认主路径为 `python-ast`；扩展构建后 `python -m scanner diff --rust --tree-sitter` 对 Rust/pyO3 tree-sitter、Python AST、vendored tree-sitter JavaScript grammar 与降级正则四路比对一致；`--rust`/`--tree-sitter` 模式 SARIF `properties.gateStatus.G5=passed`。扩展缺失时自动回退，`requireRust: true` 时退出码 4 |
-| 误报率 / 漏报率 / 准确率阈值 | §15–§16 给出 <15% / <10% / ≥85%，要求标注评测集 | `python -m scanner eval` 对 86 例开发/回归 fixtures + 12 例独立构造样例达标（0%/0%/100%），`eval.json` 分列 `independentSet`；数据集非独立人工标注集，支持 `--dataset` 接入外部标注集 |
+| 误报率 / 漏报率 / 准确率阈值 | §15–§16 给出 <15% / <10% / ≥85%，要求标注评测集 | `python -m scanner eval` 对 93 例开发/回归 fixtures + 12 例独立构造样例（共 105 例，50 正例 / 55 反例）达标（0%/0%/100%），`eval.json` 分列 `independentSet`；数据集非独立人工标注集，支持 `--dataset` 接入外部标注集 |
 | 离线复核与 CI 卡点 | §10.2 要求 `≥0.85 + confirmed` 才卡点；CI 模板示例使用 `--fail-on high` | 离线启发式下 B 类规则通常为 `suspected`，不参与阻断且报告级别降为 `note`；需在线/插件 reviewer 确认后才可能阻断。`--fail-on` 只对可阻断 finding 生效 |
 | SourceMap 还原源 | §6 要求还原后源码进入检测层，但早期实现跳过危险 API 检测 | `sourcesContent` 还原源与明文源码走同一检测流水线，含危险 API、密钥与接口线索检测 |
 | CVSS v4 评分 | §11.1 要求 v4.0 优先，早期固定为 7.5 | 按 FIRST 官方 CVSS v4.0 参考实现移植 MacroVector 查表与插值计算，源码见 `scanner/cvss4.py` |

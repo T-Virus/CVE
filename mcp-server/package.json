@@ -1,0 +1,27 @@
+{
+  "name": "frontend-workflow-mcp",
+  "version": "1.3.0",
+  "description": "Tool-agnostic MCP Server for frontend requirement, change, coding standards, verification and commit workflows",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "frontend-workflow-mcp": "src/server.mjs"
+  },
+  "main": "src/server.mjs",
+  "files": [
+    "src",
+    "workflow",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node tests/server.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.24.2"
+  },
+  "license": "MIT"
+}

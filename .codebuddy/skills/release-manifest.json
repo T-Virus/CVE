@@ -1,0 +1,82 @@
+{
+  "name": "codebuddy-frontend-skills",
+  "version": "1.11.3",
+  "description": "CodeBuddy project-level skills for frontend requirement, change, coding standards, and commit workflow",
+  "compatibility": {
+    "codebuddy": "project skills (.codebuddy/skills)",
+    "node": ">=18"
+  },
+  "skills": [
+    "requirement-implementation",
+    "change-implementation",
+    "frontend-development-standards",
+    "commit-convention"
+  ],
+  "marketplace": {
+    "schemaVersion": 1,
+    "skills": [
+      {
+        "name": "requirement-implementation",
+        "displayName": "前端需求实现",
+        "description": "「需求」/「RDC」前缀触发的实现工作流：需求拆分、方案、实现、验收与交付；RDC 需补充内容后按内容路由。",
+        "tags": [
+          "frontend",
+          "requirement",
+          "workflow"
+        ],
+        "companions": [
+          "frontend-development-standards",
+          "commit-convention"
+        ]
+      },
+      {
+        "name": "change-implementation",
+        "displayName": "前端变更实现",
+        "description": "「变更」/「RDC」前缀触发的变更工作流：复现、根因、最小改动、回归验证；RDC 需补充内容后按内容路由。",
+        "tags": [
+          "frontend",
+          "bugfix",
+          "change",
+          "regression"
+        ],
+        "companions": [
+          "frontend-development-standards",
+          "commit-convention"
+        ]
+      },
+      {
+        "name": "frontend-development-standards",
+        "displayName": "前端开发规范",
+        "description": "目录命名、组件设计、状态、接口层、样式、类型、测试、可访问性、性能与安全的编码基线。",
+        "tags": [
+          "frontend",
+          "standards",
+          "review",
+          "a11y",
+          "performance"
+        ],
+        "companions": [
+          "requirement-implementation",
+          "change-implementation"
+        ]
+      },
+      {
+        "name": "commit-convention",
+        "displayName": "提交信息规范",
+        "description": "结构化提交信息：需求背景、三行变更、逐行验证/检查、Gerrit refs/for 与 pull 后再 push。",
+        "tags": [
+          "git",
+          "commit",
+          "gerrit",
+          "review"
+        ],
+        "companions": [
+          "requirement-implementation",
+          "change-implementation"
+        ]
+      }
+    ]
+  },
+  "entry": ".codebuddy/skills",
+  "license": "Internal use only"
+}

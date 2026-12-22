@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前端源码安全扫描报告 — tests/fixtures/vulnerable</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #1b2531;
+  --muted: #5f6b7a;
+  --line: #dbe2ea;
+  --accent: #16324f;
+  --accent-2: #24547d;
+  --soft: #eef3f8;
+  --critical: #a4261d;
+  --high: #b45309;
+  --medium: #8a6d0b;
+  --low: #1d4ed8;
+  --info: #475569;
+  --page-width: 1400px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.skip-link { position: absolute; left: -9999px; top: 0; }
+.skip-link:focus { left: 12px; top: 12px; z-index: 30; padding: 8px 14px; background: #fff; border: 2px solid var(--accent); }
+.report-header { background: linear-gradient(135deg, #16324f, #24547d); color: #fff; }
+.header-inner { width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px 16px; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; opacity: .8; margin: 0 0 4px; }
+.report-header h1 { margin: 0; font-size: 23px; line-height: 1.3; }
+.meta-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 12px; }
+.meta-strip div { min-width: 0; }
+.meta-strip dt { display: inline; opacity: .72; margin-right: 5px; }
+.meta-strip dd { display: inline; margin: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.meta-strip code { background: none; padding: 0; color: inherit; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px 18px; min-height: 0; overflow: hidden; align-items: stretch; }
+.sidebar { align-self: stretch; min-height: 0; }
+.sidebar-inner { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 32, 50, .04); }
+.nav-heading { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; display: flex; justify-content: space-between; }
+.nav-count { font-variant-numeric: tabular-nums; color: var(--accent-2); }
+.search { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; }
+.search:focus { border-color: var(--accent-2); outline: 2px solid rgba(36,84,125,.18); }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.tab { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--muted); padding: 5px 4px; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px; line-height: 1.2; transition: background .12s ease, border-color .12s ease; }
+.tab .n { font-size: 10px; opacity: .8; font-variant-numeric: tabular-nums; }
+.tab:disabled { opacity: .45; cursor: default; }
+.tab:hover:not(:disabled) { background: var(--soft); border-color: #c3cfdd; }
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.tab.critical.active { background: var(--critical); border-color: var(--critical); }
+.tab.high.active { background: var(--high); border-color: var(--high); }
+.tab.medium.active { background: var(--medium); border-color: var(--medium); }
+.tab.low.active { background: var(--low); border-color: var(--low); }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c7d2de transparent; padding-right: 2px; }
+.tree::-webkit-scrollbar, main::-webkit-scrollbar { width: 8px; }
+.tree::-webkit-scrollbar-thumb, main::-webkit-scrollbar-thumb { background: #c7d2de; border-radius: 8px; }
+.tree ul { padding-left: 13px; border-left: 1px solid var(--line); margin-left: 7px; }
+.tree-node { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: inherit; font-size: 11px; padding: 4px 6px; text-align: left; cursor: pointer; }
+.tree-node:hover { background: var(--soft); }
+.tree-node.active { background: var(--accent); color: #fff; font-weight: 600; }
+.tree-node.current:not(.active) { background: var(--soft); }
+.tree-node.all { margin-bottom: 6px; font-weight: 600; }
+.tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.tree-node .n { font-size: 10px; opacity: .8; }
+.tree-leaf { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 6px; color: var(--muted); }
+.tree-leaf .tree-label { flex: 1 1 auto; }
+.tree-counts { display: inline-flex; gap: 2px; flex: none; }
+.tree-counts i { font-style: normal; font-size: 9px; min-width: 14px; text-align: center; border-radius: 7px; padding: 0 3px; background: var(--soft); color: var(--muted); }
+.tree-counts i.critical { background: #fdeceb; color: var(--critical); }
+.tree-counts i.high { background: #fff1e5; color: var(--high); }
+.tree-counts i.medium { background: #fdf6d8; color: var(--medium); }
+.tree-counts i.low { background: #e8efff; color: var(--low); }
+.tree-dir > summary { cursor: pointer; list-style: none; font-size: 11px; color: var(--muted); padding: 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tree-dir > summary::-webkit-details-marker { display: none; }
+.tree-dir > summary::before { content: "▾"; font-size: 9px; }
+.tree-dir:not([open]) > summary::before { content: "▸"; }
+.tree-dir > summary .tree-label { flex: 1 1 auto; }
+.workspace-toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 6px rgba(16, 32, 50, .06); }
+.workspace-toolbar .search { flex: 1 1 220px; width: auto; }
+.workspace-toolbar .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 0; }
+.workspace-toolbar .tab { padding: 5px 10px; }
+.toolbar-count { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; font-variant-numeric: tabular-nums; }
+.index-table thead th { position: sticky; top: 64px; z-index: 3; }
+.index-table tr.active { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent-2); }
+.filter-row { cursor: pointer; }
+.filter-row:hover td, .filter-row.active td { background: var(--soft); }
+.filter-row.active td:first-child { font-weight: 700; color: var(--accent-2); }
+mark.hit { background: #fff2a8; color: inherit; padding: 0 1px; border-radius: 2px; }
+.hint { flex: none; font-size: 10px; color: var(--muted); margin: 8px 0 0; }
+kbd { font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
+.side-actions { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.link-btn { font: inherit; font-size: 11px; color: var(--accent-2); background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; cursor: pointer; text-decoration: none; }
+.link-btn:hover { border-color: var(--accent-2); }
+main { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #c7d2de transparent; }
+main > section { margin-bottom: 22px; scroll-margin-top: 72px; }
+h2 { display: flex; align-items: baseline; gap: 8px; font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+h2 .count { font-size: 11px; color: var(--muted); font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--soft); font-variant-numeric: tabular-nums; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.card { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; }
+.card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--line); }
+.card .num { display: block; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.card .cap { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.card.critical .num { color: var(--critical); }
+.card.high .num { color: var(--high); }
+.card.medium .num { color: var(--medium); }
+.card.low .num { color: var(--low); }
+.card.critical::before { background: var(--critical); }
+.card.high::before { background: var(--high); }
+.card.medium::before { background: var(--medium); }
+.card.low::before { background: var(--low); }
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+caption { text-align: left; font-weight: 600; padding-bottom: 6px; font-size: 12px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+th[scope="col"] { background: var(--soft); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; min-width: 50px; }
+.bar > span { display: block; height: 100%; background: var(--accent-2); }
+.bar.critical > span { background: var(--critical); }
+.bar.high > span { background: var(--high); }
+.bar.medium > span { background: var(--medium); }
+.bar.low > span { background: var(--low); }
+.index-table { font-size: 12px; }
+.index-table tbody tr { cursor: pointer; }
+.index-table tbody tr:hover { background: var(--soft); }
+.index-table a { color: var(--ink); text-decoration: none; }
+.index-table .rule { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.index-table .where { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.index-table td:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+.sortable:hover { color: var(--accent-2); }
+.sortable .arrow { font-size: 9px; opacity: .6; margin-left: 2px; }
+.sortable.sorted { color: var(--accent-2); }
+.sortable.sorted .arrow { opacity: 1; }
+.sort-note { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+.finding-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.finding { margin-bottom: 0; scroll-margin-top: 72px; }
+.finding > summary { cursor: default; list-style: none; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.finding > summary::-webkit-details-marker, .finding > summary::after { display: none; }
+.finding-head { display: flex; align-items: flex-start; gap: 12px; }
+.seq { flex: none; font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); padding-top: 2px; }
+.title-block { flex: 1 1 auto; min-width: 0; }
+.title-block h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.rule-pill { font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; background: #16324f; color: #fff; border-radius: 4px; padding: 2px 7px; }
+.finding-name { font-weight: 600; }
+.finding-loc { font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+.std-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.std-chip { font-size: 10px; font-weight: 600; color: #415a72; background: #e7eef6; border-radius: 4px; padding: 2px 6px; }
+.badge { display: inline-block; flex: none; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--soft); color: var(--info); white-space: nowrap; }
+.badge.critical { background: #fdeceb; color: var(--critical); }
+.badge.high { background: #fff1e5; color: var(--high); }
+.badge.medium { background: #fdf6d8; color: var(--medium); }
+.badge.low { background: #e8efff; color: var(--low); }
+.metric-grid { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.metric { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; padding: 0; }
+.metric-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.metric-value { font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-value small { font-size: 10px; font-weight: 600; color: var(--muted); }
+.metric-value.risk { color: var(--critical); font-size: 13px; }
+.metric-value .overdue { color: var(--critical); font-size: 10px; }
+.finding-body { padding: 14px 0 16px; }
+.finding-body h4 { display: flex; align-items: center; gap: 7px; margin: 18px 0 9px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.finding-body h4::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--accent-2); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; }
+code { background: var(--soft); padding: 1px 4px; border-radius: 3px; font-size: .92em; }
+pre { margin: 0; padding: 10px 12px; background: #0f1b27; color: #e8eef5; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; }
+pre code { background: none; padding: 0; color: inherit; }
+.code-frame { overflow: hidden; }
+.code-frame-head { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; background: #1b2a3a; color: #93a9bf; font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.code-frame pre { border-radius: 0; }
+.fix-callout { padding: 10px 12px; background: #eef7f1; border-left: 3px solid #2f855a; font-size: 13px; line-height: 1.65; color: #1c4532; overflow-wrap: anywhere; }
+.detail-rows { margin-top: 8px; }
+.detail-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.detail-row:last-child { border-bottom: 0; }
+.row-label { font-size: 11px; font-weight: 700; color: var(--muted); padding-top: 2px; }
+.detail-row p { margin: 0; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.code-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.code-card { overflow: hidden; }
+.code-card-head { padding: 5px 10px; font-size: 11px; font-weight: 700; }
+.code-card.before .code-card-head { background: #fdeceb; color: #b91c1c; }
+.code-card.after .code-card-head { background: #e8f5ee; color: #1b7a43; }
+.code-card pre { border-radius: 0; font-size: 11px; }
+.drawer-foot { flex: none; display: flex; justify-content: space-between; gap: 8px; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--line); font-size: 11px; }
+.drawer-foot a { color: var(--accent-2); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+.drawer-foot a:hover { border-color: var(--accent-2); background: var(--soft); }
+.drawer-foot .nav-disabled { color: #aab6c3; padding: 5px 10px; }
+.drawer-backdrop { position: fixed; inset: 0; z-index: 28; background: rgba(16, 32, 50, .38); opacity: 0; transition: opacity .18s ease; will-change: opacity; }
+.drawer-backdrop.open { opacity: 1; }
+.drawer { position: fixed; top: 0; right: 0; z-index: 29; display: flex; flex-direction: column; width: min(720px, 94vw); height: 100vh; min-height: 0; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(16, 32, 50, .18); transform: translateX(100%); transition: transform .2s ease; will-change: transform; contain: layout style; }
+.drawer.open { transform: translateX(0); }
+.drawer-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.drawer-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; }
+.drawer-close { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; color: var(--accent-2); cursor: pointer; }
+.drawer-close:hover { border-color: var(--accent-2); }
+.drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 22px; contain: layout style; }
+.drawer-body .finding { margin-bottom: 0; }
+.callout { border-left: 4px solid var(--medium); background: #fffbeb; padding: 10px 13px; border-radius: 4px; font-size: 12px; }
+ul.notes { margin: 0; padding: 12px 14px 12px 30px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+footer.report-footer { border-top: 1px solid var(--line); background: var(--surface); padding: 6px 0; color: var(--muted); font-size: 11px; box-shadow: 0 -1px 3px rgba(16, 32, 50, .04); }
+footer.report-footer .header-inner { padding: 6px 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .sidebar-inner { height: auto; max-height: 168px; }
+}
+@media (max-width: 760px) {
+  .index-table th:nth-child(6), .index-table td:nth-child(6),
+  .index-table th:nth-child(7), .index-table td:nth-child(7) { display: none; }
+}
+@media (max-width: 620px) {
+  .layout { padding: 10px 12px; }
+  .header-inner, footer.report-footer .header-inner { padding: 14px 12px; }
+  .report-header h1 { font-size: 19px; }
+  .finding-head { flex-wrap: wrap; }
+  .drawer { width: 100vw; }
+  .detail-row { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { height: auto; overflow: visible; display: block; }
+  body { background: #fff; font-size: 9.5pt; }
+  .report-header { background: none !important; color: #000; border-bottom: 2pt solid #000; }
+  .header-inner, .layout { max-width: none; padding: 0; }
+  .sidebar, .workspace-toolbar, .finding-toolbar, .drawer-foot, .skip-link, .search, .tabs, .side-actions, .hint { display: none !important; }
+  .drawer-backdrop, .drawer-head { display: none !important; }
+  .drawer { position: static !important; display: block !important; width: auto !important; height: auto !important; max-height: none !important; transform: none !important; box-shadow: none; border-left: 0; overflow: visible; }
+  .drawer-body { overflow: visible; padding: 0; }
+  .drawer-body .finding[hidden] { display: block !important; }
+  .layout { display: block; overflow: visible; }
+  main { overflow: visible; height: auto; padding-right: 0; }
+  .workspace-toolbar { position: static; box-shadow: none; }
+  .index-table thead th { position: static; }
+  .finding, .panel, .card { break-inside: avoid; page-break-inside: avoid; }
+  details.finding:not([open]) > *:not(summary) { display: block !important; }
+  pre { background: #f3f4f6 !important; color: #111 !important; border: 1px solid #ccc; }
+  .code-frame-head { background: #f3f4f6 !important; color: #111 !important; border-bottom: 1px solid #ccc; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="report-header"><div class="header-inner">
+<p class="eyebrow">安全评估报告</p>
+<h1>前端源码安全扫描报告</h1>
+<dl class="meta-strip">
+<div><dt>扫描目标</dt><dd><code>tests/fixtures/vulnerable</code></dd></div>
+<div><dt>扫描 ID</dt><dd><code>1bdc814a-819c-4a43-a7b9-4ed8f3870c3e</code></dd></div>
+<div><dt>时间</dt><dd><code>2026-12-22T01:59:21.949675+00:00 → 2026-12-22T01:59:22.109116+00:00 (159 ms)</code></dd></div>
+<div><dt>引擎</dt><dd><code>rust</code></dd></div>
+<div><dt>规则库</dt><dd><code>5.8.1 (3a37d31b7022)</code></dd></div>
+<div><dt>还原质量（平均 / 最低）</dt><dd><code>1.0 / 1.0</code></dd></div>
+</dl>
+</div></header>
+<div class="layout">
+<aside class="sidebar" aria-label="scan file tree"><div class="sidebar-inner">
+<div class="nav-heading"><span>扫描文件</span><span class="nav-count" id="visible-count">20 / 20</span></div>
+<nav class="tree" aria-label="scan file tree">
+<button type="button" class="tree-node all active" data-file="all"><span class="tree-label">全部文件</span><span class="n">20</span></button>
+<ul>
+<li><button type="button" class="tree-node file" data-file="package-lock.json" title="package-lock.json"><span class="tree-label">package-lock.json</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 2">2</i></span></button></li>
+<li><span class="tree-leaf file" title="package.json"><span class="tree-label">package.json</span></span></li>
+<li><button type="button" class="tree-node file" data-file="webpack.config.js" title="webpack.config.js"><span class="tree-label">webpack.config.js</span><span class="tree-counts"><i class="low" title="低危 1">1</i></span></button></li>
+<li><details class="tree-dir" open><summary><span class="tree-label">app.js.map</span><span class="tree-counts"><i class="critical" title="严重 1">1</i></span></summary><ul><li><details class="tree-dir" open><summary><span class="tree-label">src</span><span class="tree-counts"><i class="critical" title="严重 1">1</i></span></summary><ul><li><button type="button" class="tree-node file" data-file="app.js.map:src/original.js" title="app.js.map:src/original.js"><span class="tree-label">original.js</span><span class="tree-counts"><i class="critical" title="严重 1">1</i></span></button></li></ul></details></li></ul></details></li>
+<li><details class="tree-dir" open><summary><span class="tree-label">src</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 4">4</i><i class="medium" title="中危 8">8</i><i class="low" title="低危 2">2</i></span></summary><ul><li><button type="button" class="tree-node file" data-file="src/app.js" title="src/app.js"><span class="tree-label">app.js</span><span class="tree-counts"><i class="critical" title="严重 1">1</i><i class="high" title="高危 4">4</i><i class="medium" title="中危 8">8</i><i class="low" title="低危 2">2</i></span></button></li></ul></details></li>
+</ul></nav>
+<div class="side-actions">
+<a class="link-btn" id="back-to-summary" href="#summary">返回摘要</a>
+<button type="button" class="link-btn" id="reset-filters" hidden>重置筛选</button>
+</div>
+<p class="hint"><kbd>/</kbd> 搜索 · <kbd>j</kbd>/<kbd>k</kbd> 下一条/上一条 · Esc 关闭/清除</p>
+</div></aside>
+<main id="main">
+<div class="workspace-toolbar">
+<label class="sr-only" for="report-filter">按规则、文件或证据搜索</label>
+<input class="search" id="report-filter" type="search" autocomplete="off" placeholder="搜索规则 / 文件 / 证据…（按 / 聚焦）">
+<div class="tabs" role="tablist" aria-label="severity filter">
+<button type="button" class="tab active" data-sev="all" role="tab" aria-selected="true">全部<span class="n">20</span></button>
+<button type="button" class="tab critical" data-sev="critical" role="tab" aria-selected="false">严重<span class="n">3</span></button>
+<button type="button" class="tab high" data-sev="high" role="tab" aria-selected="false">高危<span class="n">6</span></button>
+<button type="button" class="tab medium" data-sev="medium" role="tab" aria-selected="false">中危<span class="n">8</span></button>
+<button type="button" class="tab low" data-sev="low" role="tab" aria-selected="false">低危<span class="n">3</span></button>
+<button type="button" class="tab info" data-sev="info" role="tab" aria-selected="false" disabled>提示<span class="n">0</span></button>
+</div>
+<span class="toolbar-count" id="scope-label" data-all="全部文件">全部文件</span>
+</div>
+<section id="summary" aria-labelledby="summary-h">
+<h2 id="summary-h">执行摘要</h2><div class="cards">
+<div class="card"><span class="num">5</span><span class="cap">文件</span></div>
+<div class="card"><span class="num">2</span><span class="cap">依赖</span></div>
+<div class="card"><span class="num">20</span><span class="cap">命中</span></div>
+<div class="card"><span class="num">0</span><span class="cap">抑制</span></div>
+</div>
+<div class="tables">
+<div class="panel"><table><caption>严重度分布</caption>
+<thead><tr><th scope="col">分类</th><th scope="col" class="num">数量</th><th scope="col">占比</th></tr></thead><tbody>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="critical" tabindex="0"><td><span class="badge class="critical"">critical</span></td><td class="num">3</td><td><div class="bar class="critical"" role="img" aria-label="critical 15.0%"><span style="width:15.0%"></span></div></td></tr>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="high" tabindex="0"><td><span class="badge class="high"">high</span></td><td class="num">6</td><td><div class="bar class="high"" role="img" aria-label="high 30.0%"><span style="width:30.0%"></span></div></td></tr>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="medium" tabindex="0"><td><span class="badge class="medium"">medium</span></td><td class="num">8</td><td><div class="bar class="medium"" role="img" aria-label="medium 40.0%"><span style="width:40.0%"></span></div></td></tr>
+<tr class="filter-row" data-filter-kind="sev" data-filter-value="low" tabindex="0"><td><span class="badge class="low"">low</span></td><td class="num">3</td><td><div class="bar class="low"" role="img" aria-label="low 15.0%"><span style="width:15.0%"></span></div></td></tr>
+<tr><td><span class="badge class="info"">info</span></td><td class="num">0</td><td><div class="bar class="info"" role="img" aria-label="info 0.0%"><span style="width:0.0%"></span></div></td></tr>
+</tbody></table></div>
+<div class="panel"><table><caption>判定</caption>
+<thead><tr><th scope="col">分类</th><th scope="col" class="num">数量</th></tr></thead><tbody>
+<tr class="filter-row" data-filter-kind="verdict" data-filter-value="confirmed" tabindex="0"><td><span class="badge">confirmed</span></td><td class="num">7</td></tr>
+<tr class="filter-row" data-filter-kind="verdict" data-filter-value="suspected" tabindex="0"><td><span class="badge">suspected</span></td><td class="num">13</td></tr>
+</tbody></table></div>
+<div class="panel"><table><caption>VEX 状态</caption>
+<thead><tr><th scope="col">分类</th><th scope="col" class="num">数量</th></tr></thead><tbody>
+<tr class="filter-row" data-filter-kind="vex" data-filter-value="affected" tabindex="0"><td><span class="badge">affected</span></td><td class="num">20</td></tr>
+</tbody></table></div>
+</div>
+<p class="sort-note">点击上方分布表的任意分类可筛选；再次点击取消筛选。</p>
+</section>
+<section id="index" aria-labelledby="index-h">
+<h2 id="index-h">问题清单<span class="count" id="findings-count">20</span></h2>
+<p class="sort-note">按严重度、风险分从高到低排序；点击清单表头可排序，点击左侧文件树或分级 Tab 可筛选，点击清单行在右侧抽屉查看详情，按 j/k 逐条浏览。</p>
+<p class="panel" id="no-match" hidden>没有匹配的发现，请调整搜索词或严重度筛选。</p>
+<div class="panel"><table class="index-table">
+<thead><tr>
+<th scope="col">#</th><th scope="col" class="sortable" data-sort="sev" tabindex="0" aria-sort="none">严重度分布<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="rule" tabindex="0" aria-sort="none">规则<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="where" tabindex="0" aria-sort="none">位置<span class="arrow">↕</span></th><th scope="col" class="sortable num" data-sort="risk" tabindex="0" aria-sort="none">风险<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="sla" tabindex="0" aria-sort="none">SLA<span class="arrow">↕</span></th><th scope="col" class="sortable" data-sort="verdict" tabindex="0" aria-sort="none">判定<span class="arrow">↕</span></th>
+</tr></thead><tbody>
+<tr class="index-row" data-sev="critical" data-file="app.js.map:src/original.js" data-sev-rank="0" data-risk="9.1" data-sla="24" data-target="#finding-1" data-verdict="confirmed" data-vex="affected" tabindex="0"><td>01</td><td><span class="badge critical">严重</span></td><td><span class="rule">aws-access-key</span></td><td class="where">app.js.map:src/original.js:1</td><td class="num">9.1</td><td>24h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="critical" data-file="src/app.js" data-sev-rank="0" data-risk="9.1" data-sla="24" data-target="#finding-2" data-verdict="confirmed" data-vex="affected" tabindex="0"><td>02</td><td><span class="badge critical">严重</span></td><td><span class="rule">aws-access-key</span></td><td class="where">src/app.js:1</td><td class="num">9.1</td><td>24h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="critical" data-file="package-lock.json" data-sev-rank="0" data-risk="2.94" data-sla="24" data-target="#finding-3" data-verdict="confirmed" data-vex="affected" tabindex="0"><td>03</td><td><span class="badge critical">严重</span></td><td><span class="rule">known-cve</span></td><td class="where">package-lock.json:8</td><td class="num">2.94</td><td>24h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="5.46" data-sla="72" data-target="#finding-4" data-verdict="suspected" data-vex="affected" tabindex="0"><td>04</td><td><span class="badge high">高危</span></td><td><span class="rule">jwt-token</span></td><td class="where">src/app.js:3</td><td class="num">5.46</td><td>72h</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="5.46" data-sla="72" data-target="#finding-5" data-verdict="suspected" data-vex="affected" tabindex="0"><td>05</td><td><span class="badge high">高危</span></td><td><span class="rule">proto-write</span></td><td class="where">src/app.js:8</td><td class="num">5.46</td><td>72h</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="5.28" data-sla="72" data-target="#finding-6" data-verdict="suspected" data-vex="affected" tabindex="0"><td>06</td><td><span class="badge high">高危</span></td><td><span class="rule">eval-usage</span></td><td class="where">src/app.js:6</td><td class="num">5.28</td><td>72h</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="src/app.js" data-sev-rank="1" data-risk="4.92" data-sla="72" data-target="#finding-7" data-verdict="suspected" data-vex="affected" tabindex="0"><td>07</td><td><span class="badge high">高危</span></td><td><span class="rule">innerHTML-assign</span></td><td class="where">src/app.js:7</td><td class="num">4.92</td><td>72h</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="high" data-file="package-lock.json" data-sev-rank="1" data-risk="2.22" data-sla="72" data-target="#finding-8" data-verdict="confirmed" data-vex="affected" tabindex="0"><td>08</td><td><span class="badge high">高危</span></td><td><span class="rule">known-cve</span></td><td class="where">package-lock.json:6</td><td class="num">2.22</td><td>72h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="high" data-file="package-lock.json" data-sev-rank="1" data-risk="2.16" data-sla="72" data-target="#finding-9" data-verdict="confirmed" data-vex="affected" tabindex="0"><td>09</td><td><span class="badge high">高危</span></td><td><span class="rule">known-cve</span></td><td class="where">package-lock.json:6</td><td class="num">2.16</td><td>72h</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="6.5" data-sla="336" data-target="#finding-10" data-verdict="confirmed" data-vex="affected" tabindex="0"><td>10</td><td><span class="badge medium">中危</span></td><td><span class="rule">target-origin-wildcard</span></td><td class="where">src/app.js:9</td><td class="num">6.5</td><td>14d</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="5.46" data-sla="336" data-target="#finding-11" data-verdict="suspected" data-vex="affected" tabindex="0"><td>11</td><td><span class="badge medium">中危</span></td><td><span class="rule">generic-api-key</span></td><td class="where">src/app.js:2</td><td class="num">5.46</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-12" data-verdict="suspected" data-vex="affected" tabindex="0"><td>12</td><td><span class="badge medium">中危</span></td><td><span class="rule">postmessage-no-origin</span></td><td class="where">src/app.js:10</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-13" data-verdict="suspected" data-vex="affected" tabindex="0"><td>13</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:11</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.9" data-sla="336" data-target="#finding-14" data-verdict="suspected" data-vex="affected" tabindex="0"><td>14</td><td><span class="badge medium">中危</span></td><td><span class="rule">hidden-admin-endpoint</span></td><td class="where">src/app.js:12</td><td class="num">3.9</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.3" data-sla="336" data-target="#finding-15" data-verdict="suspected" data-vex="affected" tabindex="0"><td>15</td><td><span class="badge medium">中危</span></td><td><span class="rule">high-entropy-string</span></td><td class="where">src/app.js:2</td><td class="num">3.3</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="3.18" data-sla="336" data-target="#finding-16" data-verdict="suspected" data-vex="affected" tabindex="0"><td>16</td><td><span class="badge medium">中危</span></td><td><span class="rule">pii-hardcoded</span></td><td class="where">src/app.js:4</td><td class="num">3.18</td><td>14d</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="medium" data-file="src/app.js" data-sev-rank="2" data-risk="1.59" data-sla="336" data-target="#finding-17" data-verdict="confirmed" data-vex="affected" tabindex="0"><td>17</td><td><span class="badge medium">中危</span></td><td><span class="rule">sourcemap-exposed</span></td><td class="where">src/app.js:14</td><td class="num">1.59</td><td>14d</td><td>confirmed</td></tr>
+<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="3.18" data-sla="0" data-target="#finding-18" data-verdict="suspected" data-vex="affected" tabindex="0"><td>18</td><td><span class="badge low">低危</span></td><td><span class="rule">hidden-route</span></td><td class="where">src/app.js:12</td><td class="num">3.18</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="low" data-file="src/app.js" data-sev-rank="3" data-risk="2.58" data-sla="0" data-target="#finding-19" data-verdict="suspected" data-vex="affected" tabindex="0"><td>19</td><td><span class="badge low">低危</span></td><td><span class="rule">internal-info-exposure</span></td><td class="where">src/app.js:13</td><td class="num">2.58</td><td>next-iteration</td><td>suspected</td></tr>
+<tr class="index-row" data-sev="low" data-file="webpack.config.js" data-sev-rank="3" data-risk="0.774" data-sla="0" data-target="#finding-20" data-verdict="suspected" data-vex="affected" tabindex="0"><td>20</td><td><span class="badge low">低危</span></td><td><span class="rule">devserver-exposed</span></td><td class="where">webpack.config.js:2</td><td class="num">0.774</td><td>next-iteration</td><td>suspected</td></tr>
+</tbody></table></div></section>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<section id="findings" class="drawer" aria-labelledby="findings-h" aria-hidden="true" hidden>
+<div class="drawer-head">
+<h2 id="findings-h">发现详情<span class="count" id="details-count">20</span></h2>
+<button type="button" class="drawer-close" id="drawer-close" aria-label="关闭">关闭</button>
+</div>
+<div class="drawer-body"><div id="drawer-content">
+</div></div>
+<nav class="drawer-foot" aria-label="finding navigation">
+<a id="drawer-prev" data-label="← 上一条" href="#finding-1" data-goto="1">← 上一条</a>
+<a id="drawer-next" data-label="下一条 →" href="#finding-2" data-goto="2">下一条 →</a>
+</nav>
+</section>
+<template id="finding-template"><details class="finding" id="finding-0" open><summary><div class="finding-head"><span class="seq" data-field="seq"></span><div class="title-block"><h3><span class="rule-pill" data-field="rule"></span><span class="finding-name" data-field="name"></span></h3><div class="finding-loc" data-field="loc"></div><div class="std-chips" data-field="chips"></div></div><span class="badge" data-field="badge"></span></div></summary><div class="finding-body"><div class="metric-grid"><div class="metric"><span class="metric-label">风险</span><span class="metric-value risk" data-field="risk"></span></div><div class="metric"><span class="metric-label">AI 判定</span><span class="metric-value"><span data-field="verdict"></span> <small data-field="confidence"></small></span></div><div class="metric"><span class="metric-label">SSVC</span><span class="metric-value" data-field="decision"></span></div><div class="metric"><span class="metric-label">SLA</span><span class="metric-value"><span data-field="sla"></span> <span class="overdue" data-role="overdue">(已超期)</span></span></div><div class="metric"><span class="metric-label">VEX</span><span class="metric-value" data-field="vex"></span></div><div class="metric"><span class="metric-label">分级</span><span class="metric-value"><span data-field="sev"></span> <small>/ <span data-field="level"></span></small></span></div></div><h4>证据</h4><div class="code-frame"><div class="code-frame-head"><span data-field="frameLoc"></span><span>snippet</span></div><pre><code data-field="snippet"></code></pre></div><h4>修复建议</h4><div class="fix-callout" data-field="remediation">无</div><div class="detail-rows"><div class="detail-row" data-detail="problem"><span class="row-label">问题说明</span><p></p></div><div class="detail-row" data-detail="risk"><span class="row-label">风险</span><p></p></div><div class="detail-row" data-detail="standardsRef"><span class="row-label">标准引用</span><p></p></div><div class="detail-row" data-detail="verification"><span class="row-label">验证方式</span><p></p></div></div><div class="code-pair"><div class="code-card before" data-code="before"><div class="code-card-head">修复前</div><pre><code></code></pre></div><div class="code-card after" data-code="after"><div class="code-card-head">修复后</div><pre><code></code></pre></div></div></div></details></template>
+<section id="notes" aria-labelledby="notes-h">
+<h2 id="notes-h">降级与提示</h2><ul class="notes">
+<li>Rust/pyO3 扩展已启用（tree-sitter JavaScript grammar，tree-sitter-javascript 0.25）；差分见 `python -m scanner diff --rust --tree-sitter`</li>
+<li>未配置 --fail-on / report.failOn：本次只生成报告，不按严重度阻断（退出码 0）</li>
+<li>部分高危 finding 因离线复核未达到 `confirmed + confidence&gt;=0.85`，已降为 note 且不参与 `--fail-on` 卡点；可用在线/插件 reviewer 复核后再阻断。</li>
+<li>CWE-1321 未列入 OWASP Top 10 2025 官方映射清单；A08:2025 为按数据完整性语义的派生归类，仅供排序参考。</li>
+</ul></section>
+<section id="boundaries" aria-labelledby="boundaries-h">
+<h2 id="boundaries-h">能力边界与残余风险</h2><ul class="notes">
+<li>主能力：SAST / SCA（依赖 CVE）/ Secret 检测；SCA 离线库为经核实的精选集，未命中不等于无 CVE（完整覆盖可接入 OSV 在线源）；部分覆盖 IaC / 前端构建配置；不覆盖 DAST、IAST、服务端 API 越权与许可证合规。</li>
+<li>Rust/pyO3 tree-sitter 路径已启用，并与 Python 结构化 AST、降级正则差分一致（G5 通过）。 AI 复核评测集由开发/回归 fixtures 与独立构造样例组成，非独立人工标注集；量化指标以 python -m scanner eval 输出为准（G7），不外推为真实场景准确率。</li>
+<li>强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围；扫描未报不等于无漏洞。</li>
+</ul></section>
+</main></div>
+<footer class="report-footer"><div class="header-inner">
+由 scanner 生成 v5.8.1 — 修复建议仅供人工确认后执行。
+</div></footer>
+<script type="application/json" id="report-data">{"rules":{"m1":{"name":"AWS Access Key 硬编码","remediation":"移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。","standards":["CWE-798","A07:2025","V2.10","V6.4"],"problem":"移除前端长期凭证，改由服务端通过 STS 下发短期凭证；轮换已泄漏密钥。","risk":"凭证可被任何人从前端产物提取并直接调用后端服务。","standardsRef":"CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V6.4","verification":"轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。","before":"const key = \"AKIA****N4K6\";","after":"const key = await fetchStsToken();"},"m2":{"name":"依赖已知 CVE","remediation":"升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。","standards":["CWE-1104","CWE-1395","A03:2025","V14.2"],"problem":"升级到修复版本；不可升级时提交 VEX 不可利用声明并加基线。","risk":"受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。","standardsRef":"CWE:CWE-1104, CWE:CWE-1395, OWASP2025:A03:2025, ASVS:V14.2","verification":"升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。","before":"\"lodash\": \"4.17.20\"","after":"\"lodash\": \"4.17.21\""},"m3":{"name":"JWT 硬编码","remediation":"不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。","standards":["CWE-798","A07:2025","V2.10","V14.3"],"problem":"不要在前端存储长期 JWT；使用 HttpOnly Cookie 或短期令牌。","risk":"凭证可被任何人从前端产物提取并直接调用后端服务。","standardsRef":"CWE:CWE-798, OWASP2025:A07:2025, ASVS:V2.10, ASVS:V14.3","verification":"轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。","before":"const token='****';","after":"// 服务端通过 HttpOnly Cookie 下发短期令牌"},"m4":{"name":"__proto__ / prototype 写入","remediation":"对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。","standards":["CWE-1321","A08:2025","V5.3"],"problem":"对象合并使用白名单或 Object.create(null)，禁止用户可控键写入原型。","risk":"用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。","standardsRef":"CWE:CWE-1321, OWASP2025:A08:2025, ASVS:V5.3","verification":"构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。","before":"obj.__proto__ = untrusted;","after":"Object.assign(Object.create(null), safeKeys);"},"m5":{"name":"eval 调用","remediation":"用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。","standards":["CWE-95","A05:2025","V5.2"],"problem":"用 JSON.parse 或显式函数代替 eval，禁止执行用户可控字符串。","risk":"用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。","standardsRef":"CWE:CWE-95, OWASP2025:A05:2025, ASVS:V5.2","verification":"构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。","before":"eval(userInput);","after":"const value = JSON.parse(userInput);"},"m6":{"name":"innerHTML 赋值","remediation":"使用 textContent 或先经 DOMPurify 净化后再赋值。","standards":["CWE-79","A05:2025","V5.3"],"problem":"使用 textContent 或先经 DOMPurify 净化后再赋值。","risk":"用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。","standardsRef":"CWE:CWE-79, OWASP2025:A05:2025, ASVS:V5.3","verification":"构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。","before":"el.innerHTML = userInput;","after":"el.textContent = userInput;"},"m7":{"name":"postMessage targetOrigin 通配符","remediation":"将 targetOrigin 改为明确的受信源，不使用通配符。","standards":["CWE-346","A07:2025","V4.2"],"problem":"将 targetOrigin 改为明确的受信源，不使用通配符。","risk":"用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。","standardsRef":"CWE:CWE-346, OWASP2025:A07:2025, ASVS:V4.2","verification":"构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。","before":"win.postMessage(data, \"*\");","after":"win.postMessage(data, \"https://trusted.example\");"},"m8":{"name":"通用 apiKey/secret/token 赋值","remediation":"改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。","standards":["CWE-798","A07:2025","V14.3"],"problem":"改为从环境变量或服务端接口获取，并在构建期注入非敏感占位值。","risk":"凭证可被任何人从前端产物提取并直接调用后端服务。","standardsRef":"CWE:CWE-798, OWASP2025:A07:2025, ASVS:V14.3","verification":"轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。","before":"const apiKey='****';","after":"const apiKey = window.__PUBLIC_CONFIG__.apiKey;"},"m9":{"name":"message 事件缺少 origin 校验","remediation":"在处理前校验 event.origin 白名单，并校验消息结构。","standards":["CWE-346","A07:2025","V4.2"],"problem":"在处理前校验 event.origin 白名单，并校验消息结构。","risk":"用户可控数据可触达执行或渲染 sink，导致 XSS 或任意代码执行。","standardsRef":"CWE:CWE-346, OWASP2025:A07:2025, ASVS:V4.2","verification":"构造恶意输入验证净化与 CSP 生效，再运行扫描确认该规则不再命中。","before":"window.addEventListener(\"message\", handler);","after":"if (event.origin !== \"https://trusted.example\") return;"},"m10":{"name":"疑似未授权端点","remediation":"确认服务端鉴权；移除前端硬编码的内部端点线索。","standards":["CWE-425","CWE-540","A01:2025","V1.4","V4.1"],"problem":"确认服务端鉴权；移除前端硬编码的内部端点线索。","risk":"暴露内部入口信息，辅助攻击者探测未授权接口。","standardsRef":"CWE:CWE-425, CWE:CWE-540, OWASP2025:A01:2025, ASVS:V1.4, ASVS:V4.1","verification":"服务端验证鉴权；前端不应持有内部端点线索。","before":"fetch(\"/admin/debug\");","after":"// 移除前端内部端点，改由服务端代理"},"m11":{"name":"高熵字符串线索","remediation":"确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。","standards":["CWE-547","A02:2025","V14.3"],"problem":"确认是否为凭证；若是资源哈希或 base64，加入基线避免重复报出。","risk":"凭证可被任何人从前端产物提取并直接调用后端服务。","standardsRef":"CWE:CWE-547, OWASP2025:A02:2025, ASVS:V14.3","verification":"轮换凭证后重新扫描；确认前端不再包含该值，后端日志无旧凭证调用。","before":"const seed = \"A1b2C3d4E5f6G7h8I9j0\";","after":"// 确认为资源哈希，加入基线并写明原因"},"m12":{"name":"PII 硬编码","remediation":"移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。","standards":["CWE-359","A01:2025","V8.3"],"problem":"移除真实手机号/身份证/邮箱，测试数据使用保留示例域名。","risk":"个人敏感信息随前端产物公开分发，可能导致隐私泄露与合规风险。","standardsRef":"CWE:CWE-359, OWASP2025:A01:2025, ASVS:V8.3","verification":"重新扫描并确认产物中不再包含真实手机号、身份证号或邮箱，仅保留运行时动态获取的数据。","before":"const email = \"z***@company.com\";","after":"const email = userProfile.email;"},"m13":{"name":"SourceMap 可访问","remediation":"生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。","standards":["CWE-540","A01:2025","V14.2.2"],"problem":"生产构建关闭 sourcemap，或将 .map 上传错误监控后从产物删除。","risk":"受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。","standardsRef":"CWE:CWE-540, OWASP2025:A01:2025, ASVS:V14.2.2","verification":"升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。","before":"//# sourceMappingURL=app.js.map","after":"// 生产构建设置 productionSourceMap: false"},"m14":{"name":"隐藏管理路由","remediation":"确认路由守卫与服务端鉴权，避免暴露管理入口。","standards":["CWE-540","A01:2025","V14.2"],"problem":"确认路由守卫与服务端鉴权，避免暴露管理入口。","risk":"暴露内部入口信息，辅助攻击者探测未授权接口。","standardsRef":"CWE:CWE-540, OWASP2025:A01:2025, ASVS:V14.2","verification":"服务端验证鉴权；前端不应持有内部端点线索。","before":"path: \"/internal/admin\"","after":"path: \"/dashboard\""},"m15":{"name":"内部 IP / 路径信息暴露","remediation":"构建期剥离内部地址与路径；_source map 不要发布到生产。","standards":["CWE-200","A01:2025","V14.3"],"problem":"构建期剥离内部地址与路径；_source map 不要发布到生产。","risk":"暴露内部入口信息，辅助攻击者探测未授权接口。","standardsRef":"CWE:CWE-200, OWASP2025:A01:2025, ASVS:V14.3","verification":"服务端验证鉴权；前端不应持有内部端点线索。","before":"const ip = \"192.168.1.10\";","after":"// 构建期剥离内部地址"},"m16":{"name":"开发服务器配置外露","remediation":"仅在本地启用 devServer，限制 host 与 allowedHosts。","standards":["CWE-16","A02:2025","V14.2"],"problem":"仅在本地启用 devServer，限制 host 与 allowedHosts。","risk":"受影响依赖或构建配置可被客户端利用，或泄露源码与内部结构。","standardsRef":"CWE:CWE-16, OWASP2025:A02:2025, ASVS:V14.2","verification":"升级依赖或关闭 SourceMap 后重新扫描，并用浏览器确认 .map 返回 404。","before":"devServer: { host: \"0.0.0.0\" }","after":"devServer: { host: \"127.0.0.1\" }"}},"items":[{"idx":1,"rule":"aws-access-key","meta":"m1","sev":"critical","sevName":"严重","severity":"critical","level":"error","loc":"app.js.map:src/original.js:1","file":"app.js.map:src/original.js","snippet":"const leaked = \"AKIA****N4K6\";","risk":"9.1","verdict":"confirmed","confidence":"0.98","decision":"track","sla":"24h","overdue":false,"vex":"affected","search":"aws-access-key aws access key 硬编码 app.js.map:src/original.js:1 const leaked = \"akia****n4k6\"; cwe-798, a07:2025, v2.10, v6.4 confirmed"},{"idx":2,"rule":"aws-access-key","meta":"m1","sev":"critical","sevName":"严重","severity":"critical","level":"error","loc":"src/app.js:1","file":"src/app.js","snippet":"const AWS_KEY = \"AKIA****N4K6\";","risk":"9.1","verdict":"confirmed","confidence":"0.98","decision":"track","sla":"24h","overdue":false,"vex":"affected","search":"aws-access-key aws access key 硬编码 src/app.js:1 const aws_key = \"akia****n4k6\"; cwe-798, a07:2025, v2.10, v6.4 confirmed"},{"idx":3,"rule":"known-cve","meta":"m2","sev":"critical","sevName":"严重","severity":"critical","level":"error","loc":"package-lock.json:8","file":"package-lock.json","snippet":"minimist@1.2.5 — CVE-2021-44906 minimist prototype pollution","risk":"2.94","verdict":"confirmed","confidence":"0.94","decision":"defer","sla":"24h","overdue":false,"vex":"affected","search":"known-cve 依赖已知 cve package-lock.json:8 minimist@1.2.5 — cve-2021-44906 minimist prototype pollution cwe-1104, cwe-1395, a03:2025, v14.2 confirmed"},{"idx":4,"rule":"jwt-token","meta":"m3","sev":"high","sevName":"高危","severity":"high","level":"note","loc":"src/app.js:3","file":"src/app.js","snippet":"const token='****';","risk":"5.46","verdict":"suspected","confidence":"0.75","decision":"track","sla":"72h","overdue":false,"vex":"affected","search":"jwt-token jwt 硬编码 src/app.js:3 const token='****'; cwe-798, a07:2025, v2.10, v14.3 suspected"},{"idx":5,"rule":"proto-write","meta":"m4","sev":"high","sevName":"高危","severity":"high","level":"note","loc":"src/app.js:8","file":"src/app.js","snippet":"obj.__proto__ = {};","risk":"5.46","verdict":"suspected","confidence":"0.77","decision":"track","sla":"72h","overdue":false,"vex":"affected","search":"proto-write __proto__ / prototype 写入 src/app.js:8 obj.__proto__ = {}; cwe-1321, a08:2025, v5.3 suspected"},{"idx":6,"rule":"eval-usage","meta":"m5","sev":"high","sevName":"高危","severity":"high","level":"note","loc":"src/app.js:6","file":"src/app.js","snippet":"eval(userInput);","risk":"5.28","verdict":"suspected","confidence":"0.77","decision":"track","sla":"72h","overdue":false,"vex":"affected","search":"eval-usage eval 调用 src/app.js:6 eval(userinput); cwe-95, a05:2025, v5.2 suspected"},{"idx":7,"rule":"innerHTML-assign","meta":"m6","sev":"high","sevName":"高危","severity":"high","level":"note","loc":"src/app.js:7","file":"src/app.js","snippet":"el.innerHTML = userInput;","risk":"4.92","verdict":"suspected","confidence":"0.73","decision":"track","sla":"72h","overdue":false,"vex":"affected","search":"innerhtml-assign innerhtml 赋值 src/app.js:7 el.innerhtml = userinput; cwe-79, a05:2025, v5.3 suspected"},{"idx":8,"rule":"known-cve","meta":"m2","sev":"high","sevName":"高危","severity":"high","level":"error","loc":"package-lock.json:6","file":"package-lock.json","snippet":"lodash@4.17.20 — CVE-2020-8203 lodash prototype pollution via zipObjectDeep","risk":"2.22","verdict":"confirmed","confidence":"0.91","decision":"defer","sla":"72h","overdue":false,"vex":"affected","search":"known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2020-8203 lodash prototype pollution via zipobjectdeep cwe-1104, cwe-1395, a03:2025, v14.2 confirmed"},{"idx":9,"rule":"known-cve","meta":"m2","sev":"high","sevName":"高危","severity":"high","level":"error","loc":"package-lock.json:6","file":"package-lock.json","snippet":"lodash@4.17.20 — CVE-2021-23337 Command Injection in lodash","risk":"2.16","verdict":"confirmed","confidence":"0.91","decision":"defer","sla":"72h","overdue":false,"vex":"affected","search":"known-cve 依赖已知 cve package-lock.json:6 lodash@4.17.20 — cve-2021-23337 command injection in lodash cwe-1104, cwe-1395, a03:2025, v14.2 confirmed"},{"idx":10,"rule":"target-origin-wildcard","meta":"m7","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:9","file":"src/app.js","snippet":"otherWindow.postMessage(payload, \"*\");","risk":"6.5","verdict":"confirmed","confidence":"0.835","decision":"track","sla":"14d","overdue":false,"vex":"affected","search":"target-origin-wildcard postmessage targetorigin 通配符 src/app.js:9 otherwindow.postmessage(payload, \"*\"); cwe-346, a07:2025, v4.2 confirmed"},{"idx":11,"rule":"generic-api-key","meta":"m8","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:2","file":"src/app.js","snippet":"const apiKey='****';","risk":"5.46","verdict":"suspected","confidence":"0.635","decision":"track","sla":"14d","overdue":false,"vex":"affected","search":"generic-api-key 通用 apikey/secret/token 赋值 src/app.js:2 const apikey='****'; cwe-798, a07:2025, v14.3 suspected"},{"idx":12,"rule":"postmessage-no-origin","meta":"m9","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:10","file":"src/app.js","snippet":"window.addEventListener(\"message\", function (event) { handle(event.data); });","risk":"3.9","verdict":"suspected","confidence":"0.615","decision":"track","sla":"14d","overdue":false,"vex":"affected","search":"postmessage-no-origin message 事件缺少 origin 校验 src/app.js:10 window.addeventlistener(\"message\", function (event) { handle(event.data); }); cwe-346, a07:2025, v4.2 suspected"},{"idx":13,"rule":"hidden-admin-endpoint","meta":"m10","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:11","file":"src/app.js","snippet":"fetch(\"/admin/internal/debug\");","risk":"3.9","verdict":"suspected","confidence":"0.555","decision":"track","sla":"14d","overdue":false,"vex":"affected","search":"hidden-admin-endpoint 疑似未授权端点 src/app.js:11 fetch(\"/admin/internal/debug\"); cwe-425, cwe-540, a01:2025, v1.4, v4.1 suspected"},{"idx":14,"rule":"hidden-admin-endpoint","meta":"m10","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:12","file":"src/app.js","snippet":"const route = { path: \"/admin/console\" };","risk":"3.9","verdict":"suspected","confidence":"0.555","decision":"track","sla":"14d","overdue":false,"vex":"affected","search":"hidden-admin-endpoint 疑似未授权端点 src/app.js:12 const route = { path: \"/admin/console\" }; cwe-425, cwe-540, a01:2025, v1.4, v4.1 suspected"},{"idx":15,"rule":"high-entropy-string","meta":"m11","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:2","file":"src/app.js","snippet":"const apiKey='****';","risk":"3.3","verdict":"suspected","confidence":"0.555","decision":"track","sla":"14d","overdue":false,"vex":"affected","search":"high-entropy-string 高熵字符串线索 src/app.js:2 const apikey='****'; cwe-547, a02:2025, v14.3 suspected"},{"idx":16,"rule":"pii-hardcoded","meta":"m12","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:4","file":"src/app.js","snippet":"const phone = \"138****5678\";","risk":"3.18","verdict":"suspected","confidence":"0.595","decision":"track","sla":"14d","overdue":false,"vex":"affected","search":"pii-hardcoded pii 硬编码 src/app.js:4 const phone = \"138****5678\"; cwe-359, a01:2025, v8.3 suspected"},{"idx":17,"rule":"sourcemap-exposed","meta":"m13","sev":"medium","sevName":"中危","severity":"medium","level":"note","loc":"src/app.js:14","file":"src/app.js","snippet":"//# sourceMappingURL=app.js.map","risk":"1.59","verdict":"confirmed","confidence":"0.835","decision":"defer","sla":"14d","overdue":false,"vex":"affected","search":"sourcemap-exposed sourcemap 可访问 src/app.js:14 //# sourcemappingurl=app.js.map cwe-540, a01:2025, v14.2.2 confirmed"},{"idx":18,"rule":"hidden-route","meta":"m14","sev":"low","sevName":"低危","severity":"low","level":"note","loc":"src/app.js:12","file":"src/app.js","snippet":"const route = { path: \"/admin/console\" };","risk":"3.18","verdict":"suspected","confidence":"0.46","decision":"track","sla":"next-iteration","overdue":false,"vex":"affected","search":"hidden-route 隐藏管理路由 src/app.js:12 const route = { path: \"/admin/console\" }; cwe-540, a01:2025, v14.2 suspected"},{"idx":19,"rule":"internal-info-exposure","meta":"m15","sev":"low","sevName":"低危","severity":"low","level":"note","loc":"src/app.js:13","file":"src/app.js","snippet":"const host = \"192.168.1.10\";","risk":"2.58","verdict":"suspected","confidence":"0.44","decision":"track","sla":"next-iteration","overdue":false,"vex":"affected","search":"internal-info-exposure 内部 ip / 路径信息暴露 src/app.js:13 const host = \"192.168.1.10\"; cwe-200, a01:2025, v14.3 suspected"},{"idx":20,"rule":"devserver-exposed","meta":"m16","sev":"low","sevName":"低危","severity":"low","level":"note","loc":"webpack.config.js:2","file":"webpack.config.js","snippet":"devServer: { host: '0.0.0.0', allowedHosts: true }","risk":"0.774","verdict":"suspected","confidence":"0.54","decision":"defer","sla":"next-iteration","overdue":false,"vex":"affected","search":"devserver-exposed 开发服务器配置外露 webpack.config.js:2 devserver: { host: '0.0.0.0', allowedhosts: true } cwe-16, a02:2025, v14.2 suspected"}]}</script>
+<script>(function () {
+  var input = document.getElementById('report-filter');
+  var count = document.getElementById('visible-count');
+  var empty = document.getElementById('no-match');
+  var findingsCount = document.getElementById('findings-count');
+  var detailsCount = document.getElementById('details-count');
+  var reset = document.getElementById('reset-filters');
+  var scopeLabel = document.getElementById('scope-label');
+  var summary = document.getElementById('summary');
+  var notes = document.getElementById('notes');
+  var boundaries = document.getElementById('boundaries');
+  var backToSummary = document.getElementById('back-to-summary');
+  var findings = document.getElementById('findings');
+  var backdrop = document.getElementById('drawer-backdrop');
+  var drawerClose = document.getElementById('drawer-close');
+  var drawerBody = document.querySelector('.drawer-body');
+  var drawerContent = document.getElementById('drawer-content');
+  var drawerPrev = document.getElementById('drawer-prev');
+  var drawerNext = document.getElementById('drawer-next');
+  var reportDataEl = document.getElementById('report-data');
+  var template = document.getElementById('finding-template');
+  var main = document.querySelector('main');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('tr.index-row'));
+  var treeNodes = Array.prototype.slice.call(document.querySelectorAll('.tree-node'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var filterRows = Array.prototype.slice.call(document.querySelectorAll('.filter-row'));
+  var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('.sortable'));
+  var indexBody = document.querySelector('.index-table tbody');
+  var data = { rules: {}, items: [] };
+  if (reportDataEl) {
+    try {
+      data = JSON.parse(reportDataEl.textContent || '{}') || data;
+    } catch (e) {
+      data = { rules: {}, items: [] };
+    }
+  }
+  var itemByTarget = {};
+  var rowByTarget = {};
+  var rowInfos = [];
+  (data.items || []).forEach(function (item) {
+    if (item && item.idx) itemByTarget['#finding-' + item.idx] = item;
+  });
+  rows.forEach(function (row, index) {
+    var target = row.getAttribute('data-target') || '';
+    var item = (data.items || [])[index] || {};
+    rowByTarget[target] = row;
+    rowInfos.push({
+      row: row,
+      file: row.getAttribute('data-file') || 'all',
+      sev: row.getAttribute('data-sev') || 'all',
+      verdict: row.getAttribute('data-verdict') || '',
+      vex: row.getAttribute('data-vex') || '',
+      search: (item.search || '').toLowerCase()
+    });
+  });
+  var drawerOpen = false;
+  var state = { q: '', file: 'all', sev: 'all', verdict: 'all', vex: 'all' };
+  var sortState = { key: null, dir: 1 };
+  var currentRow = null;
+  var activeRow = null;
+  var total = rows.length;
+  var hasHighlights = false;
+  var applyTimer = 0;
+  var activeFrame = 0;
+  var currentDrawerItem = null;
+
+  function scrollMainTop() {
+    if (main) main.scrollTop = 0;
+  }
+
+  function clearHighlights() {
+    if (!hasHighlights) return;
+    var marks = document.querySelectorAll('mark.hit');
+    for (var i = 0; i < marks.length; i += 1) {
+      var mark = marks[i];
+      mark.parentNode.replaceChild(document.createTextNode(mark.textContent), mark);
+    }
+    hasHighlights = false;
+  }
+
+  function highlightIn(root, query) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var parent = node.parentElement;
+        if (!parent || parent.closest('pre, script, style, mark')) return NodeFilter.FILTER_REJECT;
+        return node.nodeValue.toLowerCase().indexOf(query) !== -1
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      var lower = text.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var pos = 0;
+      var idx;
+      while ((idx = lower.indexOf(query, pos)) !== -1) {
+        if (idx > pos) frag.appendChild(document.createTextNode(text.slice(pos, idx)));
+        var mark = document.createElement('mark');
+        mark.className = 'hit';
+        mark.textContent = text.slice(idx, idx + query.length);
+        frag.appendChild(mark);
+        pos = idx + query.length;
+      }
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function highlight(query) {
+    if (!query) return;
+    var visible = visibleRows();
+    for (var i = 0; i < visible.length; i += 1) highlightIn(visible[i], query);
+    var card = drawerContent && drawerContent.querySelector('details.finding');
+    if (card) highlightIn(card, query);
+    hasHighlights = true;
+  }
+
+  function visibleRows() {
+    var result = [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (!rows[i].hidden) result.push(rows[i]);
+    }
+    return result;
+  }
+
+  function hasFilters() {
+    return state.file !== 'all' || state.sev !== 'all' ||
+      state.verdict !== 'all' || state.vex !== 'all' || !!state.q;
+  }
+
+  function syncControls() {
+    tabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-sev') === state.sev;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    filterRows.forEach(function (row) {
+      var kind = row.getAttribute('data-filter-kind');
+      row.classList.toggle('active', state[kind] === row.getAttribute('data-filter-value'));
+    });
+    treeNodes.forEach(function (node) {
+      node.classList.toggle('active', node.getAttribute('data-file') === state.file);
+    });
+    if (scopeLabel) {
+      scopeLabel.textContent = state.file === 'all'
+        ? (scopeLabel.getAttribute('data-all') || 'All files')
+        : state.file;
+    }
+    var specificFile = state.file !== 'all';
+    if (summary) summary.hidden = specificFile;
+    if (notes) notes.hidden = specificFile;
+    if (boundaries) boundaries.hidden = specificFile;
+    if (reset) reset.hidden = !hasFilters();
+  }
+
+  function markActive(row) {
+    if (activeRow === row) return;
+    if (activeRow) activeRow.classList.remove('active');
+    activeRow = row;
+    currentRow = row;
+    if (row) row.classList.add('active');
+    var file = row ? (row.getAttribute('data-file') || '') : '';
+    treeNodes.forEach(function (node) {
+      node.classList.toggle('current', !!row && node.getAttribute('data-file') === file);
+    });
+  }
+
+  function updateActive() {
+    var pool = visibleRows();
+    if (!pool.length) { markActive(null); return; }
+    var active = pool[0];
+    for (var i = 0; i < pool.length; i += 1) {
+      if (pool[i].getBoundingClientRect().top > 170) break;
+      active = pool[i];
+    }
+    markActive(active);
+  }
+
+  function scheduleActive() {
+    if (activeFrame) return;
+    activeFrame = requestAnimationFrame(function () {
+      activeFrame = 0;
+      updateActive();
+    });
+  }
+
+  function apply() {
+    state.q = (input.value || '').trim().toLowerCase();
+    var shown = 0;
+    for (var i = 0; i < rowInfos.length; i += 1) {
+      var info = rowInfos[i];
+      var ok = true;
+      if (state.file !== 'all' && info.file !== state.file) ok = false;
+      if (state.sev !== 'all' && info.sev !== state.sev) ok = false;
+      if (state.verdict !== 'all' && info.verdict !== state.verdict) ok = false;
+      if (state.vex !== 'all' && info.vex !== state.vex) ok = false;
+      if (ok && state.q && info.search.indexOf(state.q) === -1) ok = false;
+      if (info.row.hidden !== !ok) info.row.hidden = !ok;
+      if (ok) shown += 1;
+    }
+    if (count) count.textContent = shown + ' / ' + total;
+    if (findingsCount) findingsCount.textContent = shown;
+    if (detailsCount) detailsCount.textContent = shown;
+    if (empty) empty.hidden = shown !== 0 || total === 0;
+    syncControls();
+    clearHighlights();
+    highlight(state.q);
+    if (drawerOpen && currentRow && currentRow.hidden) closeDrawer();
+    scheduleActive();
+  }
+
+  function scheduleApply() {
+    if (applyTimer) clearTimeout(applyTimer);
+    applyTimer = setTimeout(function () {
+      applyTimer = 0;
+      apply();
+    }, 120);
+  }
+
+  function setDrawerNav(link, targetRow) {
+    if (!link) return;
+    link.textContent = link.getAttribute('data-label') || '';
+    if (targetRow) {
+      var target = targetRow.getAttribute('data-target');
+      link.href = target;
+      link.setAttribute('data-goto', target.replace('#finding-', ''));
+      link.classList.remove('nav-disabled');
+    } else {
+      link.removeAttribute('href');
+      link.removeAttribute('data-goto');
+      link.classList.add('nav-disabled');
+    }
+  }
+
+  function setField(root, name, value) {
+    var el = root.querySelector('[data-field="' + name + '"]');
+    if (el) el.textContent = value == null ? '' : String(value);
+  }
+
+  function buildCard(item) {
+    if (!template || !template.content) return null;
+    var frag = template.content.cloneNode(true);
+    var card = frag.querySelector('details.finding');
+    if (!card) return null;
+    var meta = (data.rules || {})[item.meta] || {};
+    card.id = 'finding-' + item.idx;
+    card.className = 'finding ' + item.sev;
+    card.setAttribute('data-sev', item.sev);
+    card.setAttribute('data-file', item.file);
+    card.setAttribute('data-verdict', item.verdict);
+    card.setAttribute('data-vex', item.vex);
+    card.open = true;
+    setField(card, 'seq', ('0' + item.idx).slice(-2));
+    setField(card, 'rule', item.rule);
+    setField(card, 'name', meta.name || '');
+    setField(card, 'loc', item.loc);
+    setField(card, 'frameLoc', item.loc);
+    setField(card, 'badge', item.sevName);
+    setField(card, 'risk', item.risk);
+    setField(card, 'verdict', item.verdict);
+    setField(card, 'confidence', item.confidence);
+    setField(card, 'decision', item.decision);
+    setField(card, 'sla', item.sla);
+    setField(card, 'vex', item.vex);
+    setField(card, 'sev', item.severity);
+    setField(card, 'level', item.level);
+    setField(card, 'snippet', item.snippet);
+    setField(card, 'remediation', meta.remediation || '');
+    var badge = card.querySelector('.badge');
+    if (badge) badge.className = 'badge ' + item.sev;
+    var overdue = card.querySelector('[data-role="overdue"]');
+    if (overdue) overdue.hidden = !item.overdue;
+    var chips = card.querySelector('[data-field="chips"]');
+    if (chips) {
+      chips.textContent = '';
+      var list = (meta.standards && meta.standards.length) ? meta.standards : ['—'];
+      list.forEach(function (text) {
+        var chip = document.createElement('span');
+        chip.className = 'std-chip';
+        chip.textContent = text;
+        chips.appendChild(chip);
+      });
+    }
+    ['problem', 'risk', 'standardsRef', 'verification'].forEach(function (key) {
+      var row = card.querySelector('[data-detail="' + key + '"]');
+      if (!row) return;
+      if (!meta[key]) { row.hidden = true; return; }
+      var p = row.querySelector('p');
+      if (p) p.textContent = meta[key];
+    });
+    ['before', 'after'].forEach(function (key) {
+      var box = card.querySelector('[data-code="' + key + '"]');
+      if (!box) return;
+      if (!meta[key]) { box.hidden = true; return; }
+      var code = box.querySelector('code');
+      if (code) code.textContent = meta[key];
+    });
+    return frag;
+  }
+
+  function renderDrawer(item) {
+    if (!drawerContent || !item) return null;
+    var frag = buildCard(item);
+    if (!frag) return null;
+    currentDrawerItem = item;
+    drawerContent.textContent = '';
+    drawerContent.appendChild(frag);
+    return drawerContent.querySelector('details.finding');
+  }
+
+  function renderPrintCards() {
+    if (!drawerContent || !data.items) return;
+    var frag = document.createDocumentFragment();
+    data.items.forEach(function (item) {
+      var built = buildCard(item);
+      if (built) frag.appendChild(built);
+    });
+    drawerContent.textContent = '';
+    drawerContent.appendChild(frag);
+  }
+
+  function openDrawer(row) {
+    if (!row) return;
+    var item = itemByTarget[row.getAttribute('data-target') || ''];
+    if (!item) return;
+    markActive(row);
+    var pool = visibleRows();
+    var at = pool.indexOf(row);
+    setDrawerNav(drawerPrev, at > 0 ? pool[at - 1] : null);
+    setDrawerNav(drawerNext, at >= 0 && at < pool.length - 1 ? pool[at + 1] : null);
+    if (!renderDrawer(item)) return;
+    if (drawerBody) drawerBody.scrollTop = 0;
+    if (findings) {
+      findings.hidden = false;
+      void findings.offsetWidth;
+      findings.classList.add('open');
+      findings.setAttribute('aria-hidden', 'false');
+    }
+    if (backdrop) {
+      backdrop.hidden = false;
+      void backdrop.offsetWidth;
+      backdrop.classList.add('open');
+    }
+    drawerOpen = true;
+    if (drawerClose) drawerClose.focus();
+  }
+
+  function closeDrawer() {
+    if (!drawerOpen) return;
+    drawerOpen = false;
+    if (findings) {
+      findings.classList.remove('open');
+      findings.setAttribute('aria-hidden', 'true');
+      findings.hidden = true;
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.hidden = true;
+    }
+    if (currentRow && currentRow.focus) currentRow.focus();
+  }
+
+  function goTo(row) {
+    openDrawer(row);
+  }
+
+  treeNodes.forEach(function (node) {
+    node.addEventListener('click', function () {
+      var value = node.getAttribute('data-file') || 'all';
+      state.file = state.file === value ? 'all' : value;
+      apply();
+      scrollMainTop();
+    });
+  });
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var value = tab.getAttribute('data-sev') || 'all';
+      state.sev = state.sev === value ? 'all' : value;
+      apply();
+      scrollMainTop();
+    });
+    tab.addEventListener('keydown', function (event) {
+      if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(event.key) === -1) return;
+      event.preventDefault();
+      var enabled = tabs.filter(function (item) { return !item.disabled; });
+      var at = enabled.indexOf(tab);
+      var nextAt = event.key === 'ArrowRight' ? at + 1
+        : event.key === 'ArrowLeft' ? at - 1
+        : event.key === 'Home' ? 0 : enabled.length - 1;
+      nextAt = (nextAt + enabled.length) % enabled.length;
+      enabled[nextAt].focus();
+      enabled[nextAt].click();
+    });
+  });
+
+  filterRows.forEach(function (row) {
+    function toggle() {
+      var kind = row.getAttribute('data-filter-kind');
+      var value = row.getAttribute('data-filter-value');
+      state[kind] = state[kind] === value ? 'all' : value;
+      apply();
+      scrollMainTop();
+    }
+    row.addEventListener('click', toggle);
+    row.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
+    });
+  });
+
+  if (reset) {
+    reset.addEventListener('click', function () {
+      state = { q: '', file: 'all', sev: 'all', verdict: 'all', vex: 'all' };
+      input.value = '';
+      apply();
+      scrollMainTop();
+    });
+  }
+
+  if (backToSummary) {
+    backToSummary.addEventListener('click', function (event) {
+      event.preventDefault();
+      state.file = 'all';
+      apply();
+      scrollMainTop();
+    });
+  }
+
+  input.addEventListener('input', scheduleApply);
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      if (applyTimer) {
+        clearTimeout(applyTimer);
+        applyTimer = 0;
+      }
+      apply();
+      var visible = visibleRows();
+      if (visible.length) { event.preventDefault(); goTo(visible[0]); }
+    }
+  });
+
+  function sortValue(row, key) {
+    if (key === 'sev') return parseFloat(row.getAttribute('data-sev-rank'));
+    if (key === 'risk') return parseFloat(row.getAttribute('data-risk'));
+    if (key === 'sla') return parseFloat(row.getAttribute('data-sla'));
+    if (key === 'rule') return row.cells[2].textContent.trim().toLowerCase();
+    if (key === 'where') return row.cells[3].textContent.trim().toLowerCase();
+    return row.cells[6].textContent.trim().toLowerCase();
+  }
+
+  function sortIndex(key) {
+    if (!indexBody) return;
+    var numeric = ['sev', 'risk', 'sla'].indexOf(key) !== -1;
+    var dir = sortState.key === key ? -sortState.dir : (numeric ? -1 : 1);
+    sortState = { key: key, dir: dir };
+    var localRows = Array.prototype.slice.call(indexBody.querySelectorAll('tr.index-row'));
+    var keyed = localRows.map(function (row) {
+      return { row: row, value: sortValue(row, key) };
+    });
+    keyed.sort(function (a, b) {
+      if (a.value < b.value) return -1 * dir;
+      if (a.value > b.value) return 1 * dir;
+      return 0;
+    });
+    var frag = document.createDocumentFragment();
+    keyed.forEach(function (item) { frag.appendChild(item.row); });
+    indexBody.appendChild(frag);
+    rows = keyed.map(function (item) { return item.row; });
+    sortHeaders.forEach(function (th) {
+      var active = th.getAttribute('data-sort') === key;
+      th.classList.toggle('sorted', active);
+      th.setAttribute('aria-sort', active ? (dir === 1 ? 'ascending' : 'descending') : 'none');
+      var arrow = th.querySelector('.arrow');
+      if (arrow) arrow.textContent = active ? (dir === 1 ? '↑' : '↓') : '↕';
+    });
+  }
+
+  sortHeaders.forEach(function (th) {
+    th.addEventListener('click', function () { sortIndex(th.getAttribute('data-sort')); });
+    th.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        sortIndex(th.getAttribute('data-sort'));
+      }
+    });
+  });
+
+  if (indexBody) {
+    indexBody.addEventListener('click', function (event) {
+      var row = event.target.closest('tr.index-row');
+      if (row) goTo(row);
+    });
+    indexBody.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      var row = event.target.closest('tr.index-row');
+      if (!row) return;
+      event.preventDefault();
+      goTo(row);
+    });
+  }
+
+  if (findings) {
+    findings.addEventListener('click', function (event) {
+      if (event.target.closest('details.finding > summary')) { event.preventDefault(); return; }
+      var nav = event.target.closest('[data-goto]');
+      if (nav) {
+        event.preventDefault();
+        var next = rowByTarget['#finding-' + nav.getAttribute('data-goto')];
+        if (next) goTo(next);
+        return;
+      }
+      var card = event.target.closest('details.finding');
+      if (!card) return;
+      var row = rowByTarget['#' + card.id];
+      if (row) markActive(row);
+    });
+  }
+  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+  if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
+
+  document.addEventListener('keydown', function (event) {
+    var typing = document.activeElement === input;
+    if (event.key === '/' && !typing) { event.preventDefault(); input.focus(); return; }
+    if (event.key === 'Escape') {
+      if (drawerOpen) { event.preventDefault(); closeDrawer(); return; }
+      if (typing) {
+        input.value = '';
+        if (applyTimer) { clearTimeout(applyTimer); applyTimer = 0; }
+        apply();
+        input.blur();
+        return;
+      }
+    }
+    if ((event.key === 'j' || event.key === 'k') && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      var visible = visibleRows();
+      if (!visible.length) return;
+      event.preventDefault();
+      var at = visible.indexOf(currentRow);
+      var step = event.key === 'j' ? 1 : -1;
+      var next = visible[Math.max(0, Math.min(visible.length - 1, at + step))];
+      if (drawerOpen) {
+        goTo(next);
+      } else {
+        markActive(next);
+        next.scrollIntoView({ block: 'center' });
+      }
+    }
+  });
+
+  window.addEventListener('beforeprint', renderPrintCards);
+  window.addEventListener('afterprint', function () {
+    if (currentDrawerItem) renderDrawer(currentDrawerItem);
+    else if (drawerContent) drawerContent.textContent = '';
+  });
+
+  apply();
+})();
+</script>
+</body></html>

@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workflow.local/schemas/verification.schema.json",
+  "title": "Skill verification report input",
+  "type": "object",
+  "required": ["schemaVersion", "results"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "title": { "type": "string" },
+    "type": { "type": "string" },
+    "ticket": { "type": "string" },
+    "summary": { "type": "string" },
+    "project": { "type": "string" },
+    "scope": { "enum": ["global", "single", "project", "repo", "all", "summary"] },
+    "reportId": { "type": "string" },
+    "changeUrl": { "type": "string" },
+    "callPaths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "via": { "type": "string" },
+          "change": { "type": "string" },
+          "risk": { "type": "string" },
+          "location": { "$ref": "#/$defs/location" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "scopeNote": { "type": "string" },
+    "outOfScope": { "type": "array", "items": { "type": "string" } },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "change": { "type": "string" },
+          "impact": { "type": "string" },
+          "risk": { "type": "string" }
+        }
+      }
+    },
+    "apis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "name": { "type": "string" },
+          "method": { "type": "string" },
+          "path": { "type": "string" },
+          "change": { "type": "string" },
+          "request": { "type": "string" },
+          "response": { "type": "string" },
+          "requestResponse": { "type": "string" },
+          "compatibility": { "type": "string" },
+          "risk": { "type": "string" }
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "meaning": { "type": "string" },
+          "change": { "type": "string" },
+          "required": { "type": "string" },
+          "enum": { "type": ["array", "string"], "items": { "type": "string" } },
+          "note": { "type": "string" },
+          "risk": { "type": "string" }
+        }
+      }
+    },
+    "impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["area"],
+        "properties": {
+          "area": { "type": "string" },
+          "change": { "type": "string" },
+          "risk": { "type": "string" }
+        }
+      }
+    },
+    "affectedFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string" },
+          "changeType": { "type": "string" },
+          "additions": { "type": ["number", "string"] },
+          "deletions": { "type": ["number", "string"] },
+          "description": { "type": "string" },
+          "risk": { "type": "string" },
+          "location": { "$ref": "#/$defs/location" }
+        }
+      }
+    },
+    "focus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item"],
+        "properties": {
+          "item": { "type": "string" },
+          "reason": { "type": "string" },
+          "verify": { "type": "string" },
+          "severity": { "type": "string" },
+          "location": { "$ref": "#/$defs/location" },
+          "verifyId": { "type": "string" }
+        }
+      }
+    },
+    "environment": { "type": "string" },
+    "branch": { "type": "string" },
+    "commit": { "type": "string" },
+    "reviewer": { "type": "string" },
+    "changes": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "$ref": "#/$defs/changeFile" } },
+        {
+          "type": "object",
+          "properties": {
+            "stat": { "type": "string" },
+            "patch": { "type": "string" },
+            "truncated": { "type": "boolean" },
+            "files": { "type": "array", "items": { "$ref": "#/$defs/changeFile" } }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "results": { "type": "array", "items": { "$ref": "#/$defs/result" } },
+    "review": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+      },
+      "additionalProperties": true
+    },
+    "acceptance": { "type": "array", "items": { "$ref": "#/$defs/acceptance" } },
+    "dod": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "required": ["item", "status"],
+            "properties": {
+              "item": { "type": "string" },
+              "status": { "$ref": "#/$defs/status" }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "properties": {
+              "item": { "type": "string" },
+              "level": { "type": "string" },
+              "mitigation": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "rollback": { "type": "string" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string" },
+              "note": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "metrics": { "type": "object" },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["command"],
+        "properties": {
+          "name": { "type": "string" },
+          "command": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "conclusion": { "type": "string" },
+    "signoff": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "owner": { "type": "string" },
+            "date": { "type": "string" }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "status": { "enum": ["pass", "fail", "not-run", "skip"] },
+    "location": {
+      "type": "object",
+      "required": ["file"],
+      "properties": {
+        "file": { "type": "string" },
+        "line": { "type": ["integer", "string"] },
+        "endLine": { "type": ["integer", "string"] },
+        "symbol": { "type": "string" },
+        "repoRoot": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "result": {
+      "type": "object",
+      "required": ["name", "status"],
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "$ref": "#/$defs/status" },
+        "command": { "type": "string" },
+        "detail": { "type": "string" },
+        "durationMs": { "type": "number" },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "output": { "type": "string" },
+        "location": { "$ref": "#/$defs/location" },
+        "errorLine": { "type": ["integer", "string"] }
+      },
+      "additionalProperties": true
+    },
+    "finding": {
+      "type": "object",
+      "required": ["severity"],
+      "properties": {
+        "severity": { "enum": ["P0", "P1", "P2", "P3"] },
+        "file": { "type": "string" },
+        "line": { "type": ["integer", "string"] },
+        "issue": { "type": "string" },
+          "suggestion": { "type": "string" },
+          "before": { "type": "string" },
+          "after": { "type": "string" },
+          "code": { "type": "string" },
+          "cause": { "type": "string" },
+          "category": { "type": "string" },
+          "evidence": { "type": "string" },
+          "introduced": { "type": "string", "enum": ["yes", "no", "unknown"] },
+          "fix": { "type": "string" },
+          "fixStatus": { "type": "string", "enum": ["fixed", "pending", "wontfix"] },
+          "verifyId": { "type": "string" },
+          "location": { "$ref": "#/$defs/location" }
+        },
+        "additionalProperties": true
+      },
+      "acceptance": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "id": { "type": "string" },
+        "item": { "type": "string" },
+        "expected": { "type": "string" },
+        "actual": { "type": "string" },
+        "status": { "$ref": "#/$defs/status" },
+        "location": { "$ref": "#/$defs/location" },
+        "repro": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "changeFile": {
+      "type": "object",
+      "required": ["file"],
+      "properties": {
+        "file": { "type": "string" },
+        "additions": { "type": "number" },
+        "deletions": { "type": "number" },
+        "patch": { "type": "string" },
+        "truncated": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

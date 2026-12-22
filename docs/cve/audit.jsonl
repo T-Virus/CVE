@@ -1,0 +1,2 @@
+{"scanId": "1bdc814a-819c-4a43-a7b9-4ed8f3870c3e", "operator": "Administration", "timestamp": "2026-12-22T01:59:22.145594+00:00", "retainUntil": "2027-06-20T01:59:22.145594+00:00", "event": "scan.trigger", "target": "tests/fixtures/vulnerable", "engine": "rust"}
+{"scanId": "1bdc814a-819c-4a43-a7b9-4ed8f3870c3e", "operator": "Administration", "timestamp": "2026-12-22T01:59:22.145594+00:00", "retainUntil": "2027-06-20T01:59:22.145594+00:00", "event": "review.disposition", "verdicts": {"confirmed": 7, "suspected": 13}, "vexStatuses": {"affected": 20}}

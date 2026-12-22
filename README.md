@@ -18,10 +18,10 @@
   - `rust_ext/`：可选 Rust/pyO3 tree-sitter 匹配器（`scanner_rust_ext.pyd` 已构建；`target/` 构建缓存不入库，`python rust_ext/build.py` 可重建）。
   - `vendor/`：vendored tree-sitter JavaScript grammar（pybind 为 cp312-win_amd64，其他平台自动回退 Python AST）。
   - `references/`、`assets/`：标准映射、接口契约、威胁建模、决策口径、Stage-Gate、配置/VEX/CI 模板。
-  - `tests/fixtures/`：`vulnerable/`（含漏洞样例，23 条 finding；依赖 lodash 4.17.20 / minimist 1.2.5）、`cleaned/`（同一应用修复后版本，应零命中）、`safe/`、混淆与 SourceMap 样例、逐规则正/反例及独立样例。
+  - `tests/fixtures/`：`vulnerable/`（含漏洞样例，20 条 finding；依赖 lodash 4.17.20 / minimist 1.2.5）、`cleaned/`（同一应用修复后版本，应零命中）、`safe/`、混淆与 SourceMap 样例、逐规则正/反例及独立样例。
+- `.codebuddy/skills/`（仓库级）：除扫描器外还包含 4 个前端工作流 Skill（`requirement-implementation` / `change-implementation` / `frontend-development-standards` / `commit-convention`）与共享脚本、`projects.json` / `project-profile.md` 本地配置。
 - `docs/cve/`：当前扫描输出目录，由扫描器自动创建：`results.sarif`、`results.md`、`results.html`、`results.json`、`sbom.cdx.json`、`saasbom.cdx.json`、`audit.jsonl`、`eval.json`。
-- `scan-report/`：既有报告产物，保留不动。
-- `docs/design/`：Word 设计文档的 OOXML 解包内容（`word/`、`_rels/`、`docProps/`、`[Content_Types].xml`）。
+- `mcp-server/`：工具无关的标准 MCP Server（stdio / JSON-RPC 2.0），把 4 个前端工作流 Skill 与安全扫描 Skill 暴露为 tools / resources / prompts；接入方式见 `mcp-server/README.md`，不使用 CodeBuddy 前缀或命中日志。
 
 ## 重新生成报告
 
@@ -44,12 +44,21 @@ python -m scanner eval --dataset tests/fixtures/independent/cases.jsonl
 
 ```bash
 cd .codebuddy/skills/frontend-source-security-scanner
-python -m unittest discover -s tests        # 78 项通过
+python -m unittest discover -s tests        # 85 项通过
 python -m scanner rules --verify            # 规则库 manifest 校验通过
 python -m scanner validate ../../../docs/cve/results.sarif   # SARIF 2.1.0 校验通过
 python -m scanner diff tests/fixtures/vulnerable --rust --tree-sitter  # 四路差分一致
-python -m scanner eval                      # 98 例，误报率/漏报率 0%，准确率 100%
+python -m scanner eval                      # 105 例，误报率/漏报率 0%，准确率 100%
 ```
+
+工作流 Skills 校验（仓库根执行）：
+
+```bash
+node .codebuddy/skills/scripts/validate-skills.mjs      # 0 错误 / 0 警告
+node .codebuddy/skills/scripts/test-skill-scripts.mjs   # 全部通过
+```
+
+MCP Server 独立校验：`cd mcp-server && npm test`（22 项端到端测试通过，含真实扫描与 SARIF 校验）；工具/资源/提示词数量以 `mcp-server/README.md` 为准。
 
 - G5：Rust/pyO3 tree-sitter、Python 结构化 AST、vendored tree-sitter grammar、降级正则四路差分一致；原生路径启用时 SARIF 标 `properties.gateStatus.G5=passed`。扩展缺失时按配置回退 Python 路径，`engine.requireRust: true` 则退出码 4，不静默降级。
 - G7：`eval.json` 包含开发/回归 fixtures 与独立构造样例，**不是独立人工标注集**；100% 不外推为真实场景准确率，可用 `eval --dataset` 接入外部标注集。

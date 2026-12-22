@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeBuddy 前端 Skills 使用说明</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-2: #475569;
+    --muted: #94a3b8;
+    --border: #e2e8f0;
+    --brand: #2563eb;
+    --brand-2: #1d4ed8;
+    --brand-soft: #eff6ff;
+    --green: #047857;
+    --green-soft: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 16px rgba(15, 23, 42, .05);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  .shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px 18px 24px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; border-bottom: 1px solid var(--border); }
+  .brand .mark {
+    width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #60a5fa, #2563eb); color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .brand strong { display: block; font-size: 14px; letter-spacing: -.01em; }
+  .brand span { display: block; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+  .nav { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; }
+  .nav a {
+    padding: 7px 10px; border-radius: 8px; color: var(--text-2); font-size: 13px; font-weight: 500;
+  }
+  .nav a:hover { background: var(--brand-soft); color: var(--brand-2); }
+  .side-foot { margin-top: 22px; padding: 12px 10px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 11.5px; }
+  main { min-width: 0; padding: 40px 48px 88px; }
+  .eyebrow {
+    color: var(--brand-2); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  }
+  h1 { margin: 10px 0 10px; font-size: 40px; line-height: 1.15; letter-spacing: -.035em; font-weight: 750; }
+  .lede { margin: 0; max-width: 720px; color: var(--text-2); font-size: 16px; }
+  .hero { padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-2); font-size: 12px;
+  }
+  .pill b { color: var(--text); font-weight: 600; }
+  section { margin-top: 42px; scroll-margin-top: 24px; }
+  h2 { margin: 0 0 14px; font-size: 21px; letter-spacing: -.015em; font-weight: 650; }
+  h3 { margin: 22px 0 10px; font-size: 15px; font-weight: 650; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 14px; }
+  .card-body { padding: 18px 22px; }
+  .card-head { padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 13.5px; font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+  thead th {
+    padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    color: var(--text-2); font-size: 10.5px; font-weight: 600; letter-spacing: .07em;
+    text-transform: uppercase; text-align: left; white-space: nowrap;
+  }
+  tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8fafc; }
+  code { font-family: var(--mono); font-size: 12.5px; }
+  p code, li code, td code { padding: 2px 6px; border-radius: 6px; background: #f1f5f9; color: #0f172a; }
+  pre {
+    margin: 0; border: 1px solid #1e293b; border-radius: 10px; background: #0b1220; color: #e2e8f0;
+    padding: 16px 18px; overflow: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+  }
+  pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+  ol.steps { margin: 0; padding-left: 20px; }
+  ol.steps li { margin-bottom: 7px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+  .callout {
+    display: flex; gap: 12px; padding: 14px 18px; border-radius: var(--radius); font-size: 13.5px;
+    background: var(--brand-soft); border: 1px solid #bfdbfe; color: #1e3a8a;
+  }
+  .callout.warn { background: var(--amber-soft); border-color: var(--amber-border); color: #92400e; }
+  .callout strong { display: block; margin-bottom: 2px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid transparent; font-size: 12px; font-weight: 600; line-height: 1.4;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .ok { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .warn-badge { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+  .info { background: var(--brand-soft); color: var(--brand-2); border-color: #bfdbfe; }
+  details { border-bottom: 1px solid var(--border); }
+  details:last-child { border-bottom: 0; }
+  details summary {
+    display: flex; align-items: center; gap: 8px; padding: 13px 2px; cursor: pointer; list-style: none;
+    font-size: 14px; font-weight: 550; color: var(--text);
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "›"; color: var(--brand); font-size: 16px; transition: transform .15s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details .faq-body { padding: 0 0 14px 18px; color: var(--text-2); font-size: 13.5px; }
+  footer { margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; padding: 16px 14px; border-right: 0; border-bottom: 1px solid var(--border); }
+    .nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+    .nav a { white-space: nowrap; }
+    .side-foot { display: none; }
+    main { padding: 28px 18px 64px; }
+    h1 { font-size: 30px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .sidebar { display: none; }
+    .shell { display: block; }
+    main { padding: 0; max-width: none; }
+    .card { box-shadow: none; }
+    details .faq-body { display: block; }
+  }
+                  /* skill-definitions:style:start */
+  .pre-wrap { position: relative; }
+  .pre-wrap pre { padding-right: 64px; }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px; z-index: 1;
+    border: 1px solid #334155; border-radius: 6px; background: #1e293b; color: #e2e8f0;
+    font: 12px/1.4 var(--mono); padding: 3px 9px; cursor: pointer;
+  }
+  .copy-btn:hover { background: #334155; }
+  @media print { .copy-btn { display: none; } }
+  /* skill-definitions:style:end */
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">TS</span>
+      <div><strong>CodeBuddy Skills</strong><span>使用说明</span></div>
+    </div>
+    <nav class="nav" aria-label="文档导航">
+      <a href="#quickstart">快速开始</a>
+      <a href="#overview">技能概览</a>
+      <a href="#prereq">前置条件</a>
+      <a href="#onboarding">引入步骤</a>
+      <a href="#multiproject">项目清单</a>
+      <a href="#trigger">触发规则</a>
+      <a href="#commit">提交模板</a>
+      <a href="#hooks">可选 hooks</a>
+      <a href="#report">验证与报告</a>
+      <a href="#distribution">分发说明</a>
+      <a href="#definitions">Skill 定义（复制）</a>
+      <a href="#faq">常见问题</a>
+      <a href="#notes">说明与边界</a>
+    </nav>
+    <div class="side-foot">版本 1.11.3</div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">CodeBuddy Skills · Frontend Workflow</div>
+      <h1>使用说明</h1>
+      <p class="lede">需求、变更、编码规范、提交工作流与前端源码安全扫描的一站式接入指南；含触发规则、提交模板、hooks 与每次使用的验证报告。</p>
+      <div class="hero-meta">
+        <span class="pill">版本 <b>1.11.3</b></span>
+        <span class="pill">入口 <b>.codebuddy/skills</b></span>
+        <span class="pill">触发 <b>需求 / 变更 / RDC / 源码扫描</b></span>
+      </div>
+    </header>
+
+    <section id="quickstart">
+      <h2>快速开始</h2>
+      <div class="card"><div class="card-body">
+        <ol class="steps">
+          <li>本仓库技能已位于 <code>.codebuddy/skills</code>；接入其他项目时复制到目标工作区根目录的 <code>.codebuddy/skills</code>。</li>
+          <li>运行接入命令，安装 pre-commit、pre-push 与 commit-msg（可选）。</li>
+          <li>核对生成的 <code>projects.json</code>（项目根 / 命令 / 路径），补充 <code>project-profile.md</code> 的仓库级“待确认”项。</li>
+          <li>运行验证命令，确认接入正常。</li>
+        </ol>
+        <pre><code># 1. 本仓库已位于 .codebuddy/skills；接入其他项目时复制到目标工作区根目录的 .codebuddy/skills
+# 2. 接入并安装 pre-commit + pre-push + commit-msg（可选）
+node .codebuddy/skills/scripts/setup.mjs --hooks
+
+# 3. 验证
+node .codebuddy/skills/scripts/validate-skills.mjs
+node .codebuddy/skills/scripts/test-skill-scripts.mjs</code></pre>
+      </div></div>
+    </section>
+
+    <section id="overview">
+      <h2>技能概览</h2>
+      <div class="card"><div class="table-wrap">
+        <table>
+          <thead><tr><th>场景</th><th>Skill</th><th>产出</th></tr></thead>
+          <tbody>
+            <tr><td>新增页面 / 组件 / 模块 / 路由 / 接口联调</td><td><code>requirement-implementation</code></td><td>可验收功能 + 验证记录 + 提交前独立报告 + 提交信息</td></tr>
+            <tr><td>缺陷修复 / 交互样式调整 / 逻辑修正 / 优化</td><td><code>change-implementation</code></td><td>根因说明 + 最小修复 + 回归结果 + 提交前独立报告</td></tr>
+            <tr><td>编写 / 修改 / 评审前端代码</td><td><code>frontend-development-standards</code></td><td>一致的实现风格 + 评审清单</td></tr>
+            <tr><td>生成提交信息 / 提交 / 推送评审</td><td><code>commit-convention</code></td><td>提交信息 + 评审/推送链接 + 报告 commit 更新</td></tr>
+            <tr><td>前端源码安全扫描 / 密钥泄漏 / 危险 API / 依赖 CVE / SourceMap 泄漏 / CI 安全卡点</td><td><code>frontend-source-security-scanner</code></td><td>SARIF 2.1.0 + Markdown + 自包含 HTML + JSON + CycloneDX 1.6 SBOM / SaaSBOM + 审计记录</td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </section>
+
+    <section id="prereq">
+      <h2>前置条件</h2>
+      <div class="card"><div class="card-body">
+        <ul>
+          <li>CodeBuddy 工作区设为项目根目录，<code>.codebuddy/</code> 已加入可信目录。</li>
+          <li>Node.js ≥ 18（技能脚本与结构 / 回归校验）。</li>
+          <li>具备项目 Git 权限；Gerrit 项目先安装官方 <code>commit-msg</code> hook。</li>
+          <li>前端工作流要求项目存在 <code>package.json</code>；前端可在 <code>apps/web/</code> 等子目录；项目清单由 <code>projects.json</code> 统一登记，单前端项目也会生成。</li>
+          <li>安全扫描 Skill 另需 Python 3.9+（核心依赖 PyYAML；<code>validate</code> 另需 <code>jsonschema</code>），扫描目标为源码、构建产物、SourceMap 或 URL，不依赖 <code>projects.json</code>。</li>
+        </ul>
+      </div></div>
+    </section>
+
+    <section id="onboarding">
+      <h2>引入步骤</h2>
+      <div class="card"><div class="card-body">
+        <ol class="steps">
+          <li>本仓库技能已位于 <code>.codebuddy/skills</code>；接入其他项目时复制到目标工作区根目录的 <code>.codebuddy/skills</code>（前端在 <code>apps/web/</code> 等子目录时也放在工作区根）。</li>
+          <li>运行 <code>node .codebuddy/skills/scripts/setup.mjs --hooks</code>（<code>--hooks</code> 可选，安装 pre-commit、pre-push 与 commit-msg）。</li>
+          <li>按输出补充 <code>project-profile.md</code> 中的“待确认”项；检测到多个前端项目时核对生成的 <code>projects.json</code>。</li>
+          <li>运行验证命令，确认结构与脚本正常。</li>
+          <li>提交 <code>.codebuddy/skills</code>，团队共享同一套规范。</li>
+        </ol>
+      </div></div>
+    </section>
+
+    <section id="multiproject">
+      <h2>项目清单（projects.json，默认模式）</h2>
+      <div class="card"><div class="card-body">
+        <p>多前端项目是默认假设：一份 <code>.codebuddy/skills</code> 放在仓库根，项目级信息统一写入 <code>projects.json</code>，不需要为每个前端复制一套技能。</p>
+        <ul>
+          <li><code>setup.mjs</code> / <code>self-check.mjs --write</code> 扫描 <code>package.json</code>，优先把含前端框架依赖（Vue / React / Svelte / Angular / Next / Nuxt 等）且带 <code>dev</code> / <code>start</code> / <code>serve</code> / <code>build</code> 脚本的包登记到 <code>projects.json</code>；服务端与纯工具包会被忽略。</li>
+          <li>即使只有 1 个前端项目也生成 <code>projects.json</code>；未识别到前端框架时，按最近的 <code>package.json</code> 建兜底项目。</li>
+          <li>项目路由优先级：<code>--project</code> / <code>results.json</code> 的 <code>project</code> → 改动文件最长匹配 → 当前目录 → <code>defaultProject</code>。跨多个项目且未指定时，脚本报错并列出候选。</li>
+          <li>lint / format / 类型检查 / 单测 / build 在目标项目的 <code>root</code> 目录执行；验证报告头部标注项目，<code>--run</code> 只跑目标项目命令。</li>
+          <li><code>project-profile.md</code> 只保留仓库级提交 / 推送 / 工单约定；提交仍是仓库级原子提交，不同项目的改动拆开。</li>
+          <li><code>projects.json</code> 属于本地配置，不随技能目录分发；升级 skill 时保留原文件。</li>
+        </ul>
+        <pre><code># 接入后自动生成 projects.json（示例）
+{
+  "schemaVersion": 1,
+  "defaultProject": "web",
+  "exclude": ["legacy"],
+  "projects": [
+    { "name": "web", "root": "apps/web", "commands": { "lint": "pnpm lint", "build": "pnpm build" } },
+    { "name": "admin", "root": "apps/admin", "commands": { "lint": "pnpm lint", "build": "pnpm build" } }
+  ]
+}
+
+# 指定项目生成验证报告
+node .codebuddy/skills/scripts/verification-report.mjs --input results.json --project web --run</code></pre>
+        <p class="muted">完整字段见 <code>projects.example.json</code> 与 <code>project-profile.example.md</code> 的“项目清单”章节。</p>
+      </div></div>
+    </section>
+
+    <section id="trigger">
+      <h2>触发规则</h2>
+      <p class="muted">需求 / 变更 / RDC 仅在消息开头（忽略前置空白）命中前缀时启动；关键词出现在句中、句尾或直接连写不触发。安全扫描 Skill 使用独立的 <code>源码扫描：&lt;路径&gt;</code> 触发，不要求需求 / 变更前缀。</p>
+      <div class="card"><div class="table-wrap">
+        <table>
+          <thead><tr><th>消息开头</th><th>行为</th><th>范围</th></tr></thead>
+          <tbody>
+            <tr><td><code>需求</code></td><td>进入需求实现流程</td><td>全局</td></tr>
+            <tr><td><code>需求：【h5】</code> / <code>需求:[H5]</code> / <code>需求：h5</code> / <code>需求,h5</code></td><td>进入需求实现流程</td><td>仅 <code>h5</code></td></tr>
+            <tr><td><code>变更</code></td><td>进入变更实现流程</td><td>全局</td></tr>
+            <tr><td><code>变更：【dc】</code> / <code>变更,dc</code> / <code>变更 dc</code></td><td>进入变更实现流程</td><td>标签或裸名匹配到的项目</td></tr>
+            <tr><td><code>RDC</code></td><td>仅标题时等待补充内容；有内容按内容路由</td><td>全局；后续内容可带标签限定</td></tr>
+            <tr><td><code>源码扫描：&lt;路径&gt;</code> / 明确的安全扫描请求</td><td>进入静态安全扫描流程，输出完整报告并校验 SARIF</td><td>路径按工作区根解析；报告写入 <code>docs/cve/</code></td></tr>
+            <tr><td>其他</td><td>按普通任务处理，不加载实现 / 扫描 skill</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div></div>
+      <div class="card" style="margin-top: 14px;"><div class="card-body">
+        <ul>
+          <li>前缀必须在消息开头，后接冒号、逗号、顿号、分号、空白、连接符（<code>-</code> / <code>—</code> / <code>_</code>）、<code>|</code>、<code>/</code>、<code>→</code> 或消息结束；“需求分析”“变更日志”不触发。</li>
+          <li>项目标签支持 <code>【】</code> / <code>[]</code> / <code>（）</code> / <code>()</code> 等与裸项目名（如 <code>变更：dc</code>、<code>变更,dc</code>），也可关键词后直连（<code>变更【dc】</code>、<code>变更dc</code>）；项目名匹配 <code>name</code> / <code>aliases</code> / <code>root</code> 末级目录，大小写不敏感、全角字母归一化为半角；裸名未匹配登记项目时按任务内容处理；只发前缀 + 标签时提示补充任务。</li>
+          <li>不带标签 = 全局范围：只改实际受影响项目，逐项目报告、逐项目提交；未受影响项目不改、不出报告。</li>
+          <li>单项目仓库：无标签直接按唯一项目处理，一份报告、一个提交，不生成任务汇总。</li>
+          <li>未知项目标签列出候选并停止；多个标签要求一次只选一个。</li>
+          <li><code>RDC</code> 不区分大小写；首行不解析项目标签，范围在后续 <code>需求：【项目】</code> / <code>变更：【项目】</code> 或裸 <code>【项目】</code> 中指定。</li>
+          <li>多个前缀以第一个为准；同一任务内的追问、补充、确认沿用当前流程，不要求再次带前缀。</li>
+          <li>以 <code>&gt;</code> / <code>-</code> 引用或列表符号开头不触发。</li>
+          <li>需求 / 变更 / RDC 命中后回复第一行打印 <code>[skill] 命中 &lt;skill&gt;｜前缀：…｜范围：…｜任务：…</code> 日志，未命中不打印。同步代码为可选且不阻塞：仅工作树干净时尝试 <code>git pull --ff-only</code>，脏树或失败只提示后继续；上游落后由 pre-push 在推送前拦截。</li>
+          <li>安全扫描：<code>&lt;路径&gt;</code> 支持目录、文件、<code>.map</code> 与 <code>http(s)</code> URL；默认不按严重度阻断、原生扩展按可用性回退；退出码 <code>1</code> 为确认可阻断 finding，<code>2/3/4</code> 为工具 / 参数 / 依赖问题。缺少路径先向用户确认。</li>
+        </ul>
+      </div></div>
+    </section>
+
+    <section id="commit">
+      <h2>提交模板</h2>
+      <div class="card"><div class="card-body">
+        <pre><code>【变更内容】：【项目名称】【功能模块】&lt;动作+对象+结果&gt;
+
+需求背景：&lt;需求来源 / 业务目标 / 关联单号&gt;
+变更：
+- 现象 / 需求点
+  → 根因 / 现状缺口
+  → 处理
+验证：
+- 一条断言，预期值写死
+结论：&lt;验证结果；未实跑写"待复测"&gt;
+检查：
+- &lt;实际命令与结果&gt;</code></pre>
+        <p class="muted" style="margin: 10px 0 0; font-size: 13px;">项目名称与功能模块都用【】包裹、之间不加空格；模块右括号后直接接内容；需求类写需求背景；结论禁止写“通过 / 已修复 / 已完成”。</p>
+      </div></div>
+    </section>
+
+    <section id="hooks">
+      <h2>可选 hooks</h2>
+      <div class="card"><div class="card-body">
+        <pre><code># 推荐：setup --hooks 默认安装 pre-commit + pre-push + commit-msg
+node .codebuddy/skills/scripts/setup.mjs --hooks
+
+# 或单独安装 pre-commit + pre-push
+node .codebuddy/skills/scripts/install-git-hooks.mjs
+
+# 单独安装 commit-msg 包装（串联原 Gerrit hook）
+node .codebuddy/skills/scripts/install-git-hooks.mjs --commit-msg
+
+# 卸载并恢复原 hook
+node .codebuddy/skills/scripts/install-git-hooks.mjs --uninstall
+
+# hook 使用 NODE_BIN 或 PATH 中的 node
+NODE_BIN=/path/to/node node .codebuddy/skills/scripts/install-git-hooks.mjs</code></pre>
+        <p class="muted" style="margin: 10px 0 0; font-size: 13px;">已有 pre-commit / pre-push / commit-msg 会被保留为 <code>.orig</code> 并串联，不会静默覆盖。pre-push 在落后上游或校验失败时阻止 push；commit-msg 会拒绝含 <code>Co-Authored-By</code> 或不合规模板的提交；<code>--no-pre-push</code> 可跳过安装。</p>
+      </div></div>
+    </section>
+
+    <section id="report">
+      <h2>验证与报告</h2>
+      <div class="callout" style="margin-bottom:14px;">
+        <div><strong>标准流程</strong>实现与自测 → 生成独立报告（单项目一份；全局每个受影响项目一份，≥2 个项目再加任务汇总）→ 交付用户确认 → 按项目逐批 commit / push → 同一报告更新 commit 哈希。报告在确认提交前交付，未确认不提交。</div>
+      </div>
+      <p>实现与自测完成后、确认提交前，把任务信息整理为 JSON；<code>--run</code> 会自动执行项目命令并抓取工作树 git diff。报告顶部固定展示变更范围、功能模块、涉及接口、字段说明、其他影响面、受影响文件与重点验证，缺失项会显示“未提供”。</p>
+      <ul>
+        <li>问题定位：顶部「问题速览」按 P0→P3 列出 Review 问题（问题 / 代码位置 / 根因 / 是否本次引入 / 修复建议）、失败项首条错误与阻塞提示，并提供「复制诊断信息给开发」按钮；底部「代码定位」汇总全部结构化 `location`（按定位串去重），支持 IDE 打开。</li>
+        <li>统一 <code>location</code> 模型 <code>{ file, line, endLine, symbol }</code>：渲染为 <code>src/a.vue:42 · handleChange</code> 并生成 <code>vscode://file/&lt;绝对路径&gt;:42</code> 链接；支持 Review findings、results、affectedFiles、focus、callPaths、acceptance，兼容旧 <code>finding.file</code> / <code>finding.line</code>。</li>
+        <li>Review 诊断字段：<code>cause</code> 根因、<code>category</code> 分类、<code>evidence</code> 证据、<code>introduced</code>（<code>yes|no|unknown</code>）、<code>fix</code> / <code>fixStatus</code>（<code>fixed|pending|wontfix</code>）、<code>verifyId</code> 关联验收项 <code>acceptance[].id</code>；results 失败项支持 <code>location</code> + <code>errorLine</code>，未填时自动从输出首条错误行提取并解析 <code>file:line</code>；<code>callPaths</code> 展示影响链路。</li>
+        <li>受影响文件未提供时自动从 <code>git diff HEAD</code> / <code>git status</code> 生成，并按目标项目 <code>root</code> 过滤；手工条目可覆盖说明与风险。</li>
+        <li>重点验证区始终合并显式 <code>focus</code>、P0/P1 Review 发现、风险项与带风险的模块 / 接口 / 字段 / 文件。</li>
+        <li>代码查看按文件拆分：先看文件概览，再逐个展开 diff；支持“展开全部 / 收起全部”。</li>
+        <li>追溯：报告默认 ID <code>VR-&lt;时间戳&gt;-&lt;项目|repo|all&gt;</code>，可用输入 <code>reportId</code> 覆盖；同一 <code>--out</code> 重生成沿用原 ID；报告头展示 commit 与 change 链接；提交“检查”写报告路径与报告 ID。</li>
+        <li>推送：pre-push 在落后上游或校验失败时阻止；先 <code>git pull --rebase</code>，解决冲突并重新验证后再 push。</li>
+      </ul>
+      <div class="card"><div class="card-body">
+        <pre><code># 提交前：生成独立报告并交付用户确认（显式 --out 便于提交后更新同一份）
+node .codebuddy/skills/scripts/verification-report.mjs --input results.json --out docs/report.html --run
+
+# 用户确认并提交后：保留同一输入 JSON，以相同 --out 更新同一报告
+node .codebuddy/skills/scripts/verification-report.mjs --input results.json --out docs/report.html
+
+# 全局范围：每个受影响项目各生成一份报告
+node .codebuddy/skills/scripts/verification-report.mjs --input results.json --project web --run
+node .codebuddy/skills/scripts/verification-report.mjs --input results.json --project admin --run
+
+# 跨项目共享文件：生成仓库级报告
+node .codebuddy/skills/scripts/verification-report.mjs --input results.json --project repo
+
+# 全局多项目：各项目报告完成后生成任务汇总（仅 HTML）
+node .codebuddy/skills/scripts/verification-report.mjs --summary docs/verify-task/summary.json
+
+# 可选：--lang zh|en；--format html|json|md；--dry-run 只预览命令不执行；--config &lt;path&gt; 指定配置文件</code></pre>
+      </div></div>
+      <h3>results.json 示例</h3>
+      <div class="card"><div class="card-body">
+        <pre><code>{
+  "schemaVersion": 1,
+  "title": "需求：新增告警看板",
+  "type": "需求",
+  "ticket": "MSR-86985",
+  "summary": "新增 chartTimeMode 切换",
+  "project": "web",
+  "environment": "Node 24 / Windows",
+  "commit": "待提交（基于 abc1234）",
+  "scopeNote": "全局范围，涉及 h5 与 dc",
+  "modules": [
+    { "name": "告警看板", "path": "src/views/alarm", "change": "新增维度切换", "risk": "刷新后需保持筛选" }
+  ],
+  "apis": [
+    { "name": "告警列表", "method": "GET", "path": "/api/alarm/list", "change": "新增 dimension 参数", "compatibility": "向后兼容" }
+  ],
+  "fields": [
+    { "name": "dimension", "type": "string", "meaning": "统计维度", "change": "新增", "enum": ["severity", "time"] }
+  ],
+  "impacts": [
+    { "area": "路由", "change": "新增 /alarm/dashboard", "risk": "直达 URL 需初始化" }
+  ],
+  "focus": [
+    { "item": "维度切换后列表刷新", "reason": "核心交互", "verify": "请求带 dimension 且列表更新", "severity": "P1" }
+  ],
+  "callPaths": [
+    { "from": "页面", "via": "fetchList", "to": "列表接口", "location": { "file": "src/api/alarm.js", "line": 12 }, "risk": "分页兼容" }
+  ],
+  "changes": {
+    "stat": "src/views/site/lan.vue | 2 +-",
+    "patch": "diff --git a/src/views/site/lan.vue b/src/views/site/lan.vue\n- if (regResult.length >= 0) {\n+ if (regResult.length === 0) {"
+  },
+  "results": [],
+  "review": {
+    "summary": "自审通过，存在待处理项",
+    "findings": [
+      { "severity": "P2", "location": { "file": "src/views/site/lan.vue", "line": 42, "symbol": "onModeChange" }, "issue": "缺少空态处理", "cause": "切换维度后未判断空数组", "category": "逻辑", "introduced": "yes", "fix": "补充空数据占位", "fixStatus": "pending", "verifyId": "AC-1", "suggestion": "补充空数据占位", "before": "旧代码", "after": "建议代码" }
+    ]
+  },
+  "acceptance": [
+    { "id": "AC-1", "item": "切换后列表刷新", "expected": "请求新维度", "actual": "请求新维度", "status": "pass", "location": { "file": "src/views/site/lan.vue", "line": 60 } }
+  ],
+  "dod": [
+    { "item": "无调试代码", "status": "pass" }
+  ],
+  "conclusion": "验收通过，待环境复测",
+  "signoff": { "owner": "张三", "date": "2026-12-14" },
+  "notes": ["未实跑项写 not-run，禁止写通过"]
+}</code></pre>
+      </div></div>
+      <div class="card" style="margin-top: 14px;"><div class="card-body">
+        <ul>
+          <li><code>status</code>（results / acceptance / dod）：<code>pass</code> / <code>fail</code> / <code>not-run</code> / <code>skip</code>；Review <code>severity</code>：<code>P0</code>–<code>P3</code>；<code>dod</code> 的简写字符串按 <code>skip</code> 处理；P0/P1 视为阻塞，未处理前不提交。</li>
+          <li>整体结果判定：存在 result 失败、P0/P1 Review、acceptance 失败或 DoD 失败即为“失败”；存在 result / acceptance / DoD 待复测或 P2 Review 即为“待复测”；否则“通过”。</li>
+          <li><code>--run</code> 读取 <code>projects.json</code> 对应项目的 lint / format 检查 / 类型检查 / 单测 / build 命令，合并输入 JSON 与配置 <code>checks</code>（按 name 去重），在目标项目根执行并补全 <code>results</code>；<code>--fix</code> / <code>--write</code> / <code>eslint --fix</code> / <code>prettier -w</code> 等写入型命令只标记 <code>not-run</code>，不自动执行。</li>
+          <li>用 <code>--project &lt;name&gt;</code> 或输入 JSON 的 <code>project</code> 指定项目；匹配 <code>name</code> / <code>aliases</code> / <code>root</code>（含末级目录），大小写不敏感、全角归一化；<code>repo</code> / <code>仓库</code> / <code>仓库级</code> 生成仓库级报告；缺省按 <code>--run</code> 抓取的改动文件最长匹配 → 当前目录 → <code>defaultProject</code> 解析，清单缺失时自动探测；报告头部展示项目。</li>
+          <li>报告包含问题速览、变更范围与影响面、影响链路、重点验证、代码查看、验证过程与输出、代码 Review 代码参考、业务验收、DoD、风险/回滚/证据/指标、代码定位索引、结论与签收。</li>
+          <li>支持 <code>--format html|json|md</code>（HTML / 机器可读 JSON / Markdown 摘要）；<code>--dry-run</code> 仅与 <code>--run</code> 生效，只预览命令不执行。</li>
+          <li>默认输出 <code>docs/verification-report-&lt;项目|repo|all&gt;-&lt;17位时间戳&gt;.&lt;ext&gt;</code>（时间戳格式 <code>YYYYMMDDHHmmssSSS</code>），同名追加 <code>-1</code> / <code>-2</code> 序号，保证每次调用独立；HTML 报告同时生成 <code>docs/index.html</code> 历史索引（JSON / Markdown 不更新索引）；<code>--out</code> 指定路径，<code>--lang zh|en</code> 切换语言。</li>
+          <li>报告在用户确认提交前交付，<code>commit</code> 标注“待提交”；未显式提供时按工作树是否有未提交改动自动标注；确认并提交后保留输入 JSON，以相同 <code>--out</code> 重新生成同一报告，脚本会把“待提交”替换为实际哈希。</li>
+          <li>配置默认读取技能目录 <code>verification.config.json</code>（<code>schemaVersion</code> / <code>report.outDir</code> / <code>report.filePrefix</code> / <code>timeoutMs</code> / <code>severity</code> / <code>checks</code>），<code>--config &lt;path&gt;</code> 可覆盖；输入契约见 <code>verification.schema.json</code>。</li>
+        </ul>
+      </div></div>
+    </section>
+
+    <section id="distribution">
+      <h2>分发与本地配置</h2>
+      <p class="muted">技能以目录形式分发，把技能目录复制到消费项目工作区根的 <code>.codebuddy/skills</code>；仓库不提供打包脚本。</p>
+      <div class="card"><div class="card-body">
+        <pre><code>node .codebuddy/skills/scripts/validate-skills.mjs       # 结构 / 约定校验
+node .codebuddy/skills/scripts/test-skill-scripts.mjs    # 脚本回归</code></pre>
+        <ul>
+          <li>技能目录位于仓库 <code>.codebuddy/skills</code>；复制到消费项目的 <code>.codebuddy/skills</code> 后，按“快速开始”执行接入命令。</li>
+          <li>项目级 <code>projects.json</code>、仓库级 <code>project-profile.md</code> 与备份文件 <code>project-profile.md.bak-*</code> 属于本地配置，不随技能目录分发；升级 skill 时保留原文件。</li>
+          <li>接入后首次使用运行 <code>node .codebuddy/skills/scripts/self-check.mjs --write</code> 生成/更新 <code>projects.json</code> 与 <code>project-profile.md</code>。</li>
+          <li>参考：<a href="https://www.codebuddy.ai/docs/zh/ide/User-guide/Overview" target="_blank" rel="noreferrer">CodeBuddy 技能文档</a>。</li>
+        </ul>
+      </div></div>
+    </section>
+
+    <!-- skill-definitions:section:start -->
+<section id="definitions">
+  <h2>Skill 定义（可直接复制）</h2>
+  <p>以下内容与各 <code>SKILL.md</code> / 项目档案模板一致。点击代码块右上角“复制”按钮，粘贴到 CodeBuddy 编辑器即可；修改时以对应源文件为准。</p>
+  <div class="card"><div class="card-body">
+    <h3>requirement-implementation</h3>
+    <p class="muted" style="font-size:13px;">源文件：<code>requirement-implementation/SKILL.md</code></p>
+    <pre><code>---
+name: requirement-implementation
+description: 需求（新增功能）实现工作流。仅在用户消息开头（忽略前置空白）为「需求」或「RDC」，且后接冒号、逗号、顿号、分号、空白、连接符等分隔符、项目标签或消息结束时触发；关键词出现在句中、句尾或其他位置均不触发，“需求分析”这类直接连写不触发；RDC 不区分大小写。分隔符后可带项目范围标签（【h5】/[h5]/裸 h5/别名，项目名大小写不敏感），不带标签按全局处理；全局只改受影响项目，逐项目报告、逐项目提交；RDC 首行不解析标签，范围在后续内容指定。只发前缀没有任务内容时提示补充，不进入实现；RDC 仅给单号/标题时不实现，须等用户补充需求或变更内容，按内容判断走向，不按标题猜测。命中后先打印 [skill] 日志；同步代码为可选且不阻塞（仅工作树干净时尝试 git pull --ff-only，脏树或失败只提示后继续）；先拆分需求与验收标准，复用现有模式实现，再逐项自测；提交调用 commit-convention。
+---
+
+# 需求实现（新增功能）
+
+## 触发条件（仅前缀）
+
+- 仅在消息**开头**（忽略前置空白）为「需求」或「RDC」，且后接分隔符、项目标签或消息结束时进入；分隔符支持冒号、逗号、顿号、分号、空白、`-` / `—` / `_`、`|`、`/`、`→`；关键词后直连标签（`需求【h5】…`、`需求h5…`）也触发；“需求分析”这类直接接非项目文字不触发
+- 分隔符后可带**项目范围标签**：`需求：【h5】…`、`需求:[H5]…`、`需求（h5）…`、`需求：h5 …`、`需求,h5 …`、`需求 h5 …`；`【】` / `[]` / `（）` / `()` / `〈〉` / `《》` / `「」` / `『』` 与裸项目名等价
+- 项目名匹配 `projects.json` 的 `name`、`aliases`（如 `wap` → `h5`）与 `root` 末级目录名；大小写不敏感，全角字母 / 数字归一化为半角
+- 裸名未匹配登记项目时按任务内容处理（默认全局）；显式包裹的未知项目名列出候选并停止
+- **不带标签 = 全局需求**（全量范围），不是默认项目；只有 1 个项目受影响时按单项目执行
+- 未知项目名列出 `projects.json` 候选并停止；多个标签要求用户一次只选一个；只发标签没有内容时提示补充任务
+- `RDC` 不区分大小写；多个前缀同时出现时以第一个为准
+- 只发送前缀、没有任务内容时，提示补充任务，不进入实现流程
+- 同一任务内的追问、补充、确认沿用当前流程，不要求再次带前缀；RDC 后续补充可用 `需求：【项目】…`、`变更：【项目】…`、`需求：项目 …`、`变更,项目 …` 或裸 `【项目】…` 指定范围
+- 引用/列表符号（`&gt;`、`-`）开头不算，不触发
+- **RDC 只给单号/标题时不实现**：先记录工单，要求用户补充需求或变更内容；按内容判断走向，不按标题猜测；**RDC 首行不解析项目标签**，范围在后续内容指定，未指定按全局
+- 无前缀时按普通任务直接处理，不加载本 skill，也不追问前缀
+- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.codebuddy/skills/references/prefix-rules.md`
+
+## 触发反馈（必做）
+
+命中后在回复**第一行**打印一行日志，未命中不打印：
+
+```text
+[skill] 命中 requirement-implementation｜前缀：&lt;需求|RDC&gt;｜范围：&lt;全局|项目名&gt;｜任务：&lt;前 30 字&gt;
+```
+
+- RDC 仅登记工单时写 `[skill] 命中 RDC｜前缀：RDC｜范围：待补充｜任务：&lt;单号/标题&gt;`；后续内容路由到需求实现时再打印实现 skill 日志
+- 范围未识别或裸名不匹配登记项目时写 `全局`；项目名使用 `projects.json` 的 `name`
+- 命中后不强制拉取代码；同步仅作可选提示，见「同步代码」
+- 日志只加一行，不重复、不展开
+
+## 同步代码（可选，不阻塞）
+
+- 命中并确认范围后，仅在仓库工作树干净（无未提交改动、无未跟踪文件）时尝试 `git pull --ff-only` 同步上游
+- 工作树不干净时跳过拉取，仅提示“检测到本地改动，已跳过同步”，直接进入拆分 / 复现；禁止用 `stash` / `reset --hard` / 临时提交本地配置（如 `config/index.js`）来换取干净工作树
+- 无 upstream、网络 / 权限、冲突或拉取失败时只反馈实际错误与 `git status`，不阻塞后续实现；不自动丢弃任何本地改动
+- 上游落后与冲突处理放到推送前：pre-push 守卫已阻止落后上游的 push；推送时按项目约定同步并解决冲突
+- `RDC` 仅登记工单时不拉取；路由到实现时按上述规则处理
+- 团队使用 Gerrit 等 rebase 工作流时，推送前按项目档案执行 `git pull --rebase`
+
+## 项目清单（先读）
+
+- 先读 `.codebuddy/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
+- 按 `--project` → 改动文件最长匹配 → 当前目录 → `defaultProject` 确定目标项目；跨项目或无法判定时列出候选问用户，不猜测
+- 目标项目的 lint / format / 类型检查 / 单测 / build 在项目 `root` 目录执行
+- `project-profile.md` 只保留仓库级提交 / 推送 / 工单约定，不再记录项目级信息
+- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 清单缺失时按扫描结果 / 最近的 `package.json` 探测，并提示生成清单；仍不确定再问用户
+- 项目已有规范（目录、组件库、状态管理、请求封装、测试设施）优先于本 skill 的示例
+- 本 skill 中的 Vue/React、npm/pnpm 与命令仅作示例
+
+## 范围解析与分批
+
+- **带项目标签**：直接锁定该标签对应的项目，不再按改动文件 / 当前目录 / `defaultProject` 推断；标签无法匹配时列出候选并停止
+- **不带标签（全局）**：读取项目清单，判断哪些项目实际受影响；未受影响的项目不改、不出报告
+- **单项目仓库**：无标签直接按唯一项目处理；带标签必须匹配唯一项目；一份报告、一个提交，不生成任务汇总
+- **单项目范围**（多项目中带标签）：实现、检查、报告、提交都只包含该项目
+- **全局范围**：所有受影响项目连续完成实现与自测，不逐项目停顿；每个项目生成一份独立报告；≥2 个受影响项目时再生成一份任务汇总；全部报告确认后，按 `projects.json` 项目顺序逐项目提交
+- **全局但只有 1 个项目受影响**：按单项目执行，不生成任务汇总
+- 报告命名：`verification-report-&lt;项目&gt;-&lt;时间戳&gt;.html`；汇总 `verification-report-summary-&lt;时间戳&gt;.html`；共享改动 `verification-report-repo-&lt;时间戳&gt;.html`
+- 提交批次：一个项目一个提交，不把多个项目混进同一提交；跨项目共享文件（不在任何项目 `root` 下）单独作为仓库级批次
+- 标签只限定范围，不属于任务内容；需求拆解只针对标签指定项目或全局受影响项目
+
+## 适用边界
+
+- **适用**：新增页面、新组件、新模块、新路由、新接口联调、新交互
+- **不适用**：修改已有功能、缺陷修复、样式/交互微调、性能优化 → 使用 `change-implementation`
+- **提交**：两类工作统一走 `commit-convention` 的【变更内容】模板
+
+## 完整案例
+
+需要端到端示范时，读取 `examples/alarm-dashboard.md`（新增看板维度切换：需求拆解、方案、代码、验证、提交推送）。
+
+## 核心原则（基本约定，不可修改）
+
+1. **方案先行。** 先给出需求拆解与改动清单，再写代码。
+2. **读现状再写。** 项目已有的目录、组件、请求封装、状态管理就是规范，优先复用。
+3. **字段原样。** 字段名、枚举值、接口路径、文案不得意译、合并或猜测。
+4. **最小范围。** 不顺手重构、不升级依赖、不批量格式化、不动无关文件。
+5. **未实跑不称通过。** 没执行过的验证写"未实跑/待复测"。
+6. **歧义一次问清。** 列出「问题 + 建议方案 + 备选方案」，不带着假设实现。
+7. **范围变化先停下。** 实现中需求变化时，重新确认范围与验收标准，不悄悄扩大改动。
+
+## 执行流程
+
+### 第 0 步：同步代码（可选）
+
+仅在工作树干净时尝试 `git pull --ff-only`；否则跳过并提示，不阻塞后续步骤。上游检查由 pre-push 在推送前完成。
+
+### 第 1 步：拆分需求（先不写代码）
+
+先记录需求背景，便于后续提交与评审溯源（信息不全时按 `references/intake-template.md` 一次性问清）：
+
+- 来源：RDC / 需求单 / 用户反馈，单号原样保留
+- 业务目标：解决什么问题，影响哪些角色
+- 现状与缺口：现在怎么做，为什么不够
+
+产出一张需求拆解表，每行都必须可核对：
+
+```text
+需求点 | 项目（全局时逐个列出） | 验收标准（写死预期值） | 待确认
+```
+
+- 全局需求：先列出受影响项目，再逐项目拆解验收项；未受影响项目明确写“无改动”
+- 单项目范围：只拆解标签指定项目，不牵扯其他项目
+
+按以下维度检查是否有遗漏：角色与权限、入口、数据来源、字段与格式、交互细节、加载/空/错误/成功四态、边界与兼容（超长、大数量、重复提交、快速切换、刷新保持）、验收数据。
+
+**需求就绪标准（DoR）**：验收标准明确、接口契约已确认、设计/交互稿齐备、权限与角色明确。任一缺失先记为阻塞项，不带着未确认的接口或交互开工。
+
+- 有待确认项：一次性列给用户，等待回复后再继续
+- 无待确认项：直接进入下一步，不要为了提问而提问
+
+### 第 2 步：现状勘察（只读）
+
+- 确认项目根：找到距离源码最近的 `package.json`，命令在该目录执行；git 路径按当前目录，在仓库根执行时子项目要带前缀
+- 读项目说明：`README`、`package.json` 的 scripts、`CLAUDE.md` / `AGENTS.md`、lint / format / tsconfig 配置
+- 找同类实现：相似页面、组件、弹窗、表格、表单、图表，确定本次参照对象
+- 确认基础设施：路由注册、菜单生成、请求封装与错误拦截、状态管理、UI 组件库、权限控制、国际化、埋点
+- 确认可用命令：安装、启动、构建、lint、类型检查、单测
+
+输出一段「现状摘要 + 拟参照的实现」，作为后续方案依据。
+
+### 第 3 步：方案与影响面
+
+方案至少包含：
+
+- **新增点**：页面 / 组件 / 路由 / 接口 / 状态 / 类型分别新增什么
+- **复用点**：哪些现有组件、工具函数、请求封装、样式变量直接复用
+- **数据流**：接口 → 哪一层 → 如何渲染
+- **接口契约**：请求参数、响应结构、错误码、分页与排序、兼容性，与后端确认后再实现
+- **改动文件清单**：页面 / 组件 / 路由 / 菜单 / 接口层 / 状态层 / 权限点 / 国际化 / 埋点 / 样式 / 测试
+
+以下情况**必须先与用户确认再动手**：涉及 ≥3 个文件、改动公共层、新增依赖、接口未定、交互存在分歧。小范围且方案明确的改动可直接实施。
+
+新增文件放在项目对应层级，命名与既有文件一致。
+
+### 第 4 步：实现
+
+编码细节（命名、组件、状态、样式、类型）遵循 `frontend-development-standards` skill；项目既有规范优先。
+
+**通用要求**
+
+- 跟随项目既有模式：同样的功能用同样的写法，命名、目录、分层保持一致
+- 请求统一走项目封装；已有全局错误提示时，不在页面重复弹窗
+- 加载、空、错误、成功四态齐备；异步操作防重复提交
+- 组件卸载时清理定时器、事件监听、订阅与未完成请求，避免竞态和旧数据回填
+- 文案复用已有国际化 key，新增文案补齐所有语言包
+- 不引入项目未使用的新依赖；确有必要时先说明理由与体积影响
+- 不信任前端输入；`v-html` / `dangerouslySetInnerHTML` 等需确认内容可信
+- 沿用项目既定的浏览器与分辨率范围，不擅自提高兼容要求
+
+**新增功能专项**
+
+- 路由：同步注册路由、菜单、面包屑、页面标题与权限点
+- 权限：页面级与按钮级权限与后端一致；无权限时不渲染或禁用并给出说明
+- 接口：请求函数、类型定义、错误码处理与既有接口保持一致
+- 状态：新增状态放在对应状态层；跨页面共享数据避免重复请求
+- 埋点：事件名、参数与触发时机按埋点文档，字段原样，关键路径不遗漏
+- 回退：刷新、返回、直达 URL、权限变化时页面仍能正确初始化
+
+**按需求类型检查**
+
+- 列表：分页/筛选/排序参数与接口一致；字段缺失兜底；刷新后保持筛选条件
+- 详情：字段与接口一一对应；空数据有明确空态；返回路径正确
+- 表单：校验规则与后端一致；提交成功后的跳转、关闭、重置行为明确
+- 弹窗 / 抽屉：打开初始化、关闭清理；防止快速开关的竞态与旧数据回填
+- 导入 / 导出：模板与列头固定；失败行可定位；大数据量考虑分批或提示
+- 图表 / 看板：空/加载/异常有占位；筛选联动正确；单位与精度正确
+
+### 工程质量基线（行业规范）
+
+可访问性、性能、安全、测试、可观测性遵循 `frontend-development-standards` 的基线与评审清单；不适用项在交付说明中注明原因。
+
+### 第 5 步：验收自测
+
+先识别实际检查命令，不假设 `npm run lint` 存在：
+
+- 读 `package.json` 的 `scripts`；按锁文件确定包管理器（`pnpm-lock.yaml` → pnpm，`yarn.lock` → yarn，`package-lock.json` → npm）
+- 优先使用项目已配置的 lint / type-check / test / build script
+- 优先只读检查（`--no-fix`、`prettier --check`）；会写文件的 `format` / `lint --fix` 不作为验收命令
+- 只检查本次改动文件；全量检查发现的既有问题注明"非本次改动引入"，不顺手格式化无关文件
+- 命令非 0 退出时，保留错误摘要（文件:行、规则、信息）并反馈给用户；先修复，属既有问题时注明"非本次改动引入"
+- 未配置写"未配置"，未运行写"未执行"
+
+1. 代码自审：先看 `git diff`，确认改动范围、无调试代码、无空白错误
+2. 构建、类型检查、lint、format、单测（按识别出的项目命令执行）
+3. 对照需求拆解表逐项复测：**一条改动一条断言，预期值写死**
+4. 覆盖异常路径：接口失败、空数据、无权限、重复提交、快速切换
+5. 无法运行的环境，明确写"未实跑 / 待复测"，不得声称通过
+6. 结果用表格记录：`用例 | 操作步骤 | 预期结果 | 实际结果 | 是否通过`
+7. 高风险新增或缺陷修复，在项目有测试设施时补一条可重复的防回归用例
+
+**验证与报告（每次调用必做）**：实现与自测完成后、确认提交前，按 `references/verification.md` 生成独立 HTML 报告并交付；单项目范围只生成一份且不出汇总；全局范围为每个受影响项目各生成一份（`--project &lt;name&gt;`），≥2 个受影响项目时再生成任务汇总（`--summary`）。报告基于当前工作树改动，`commit` 标注“待提交”，与提交信息一并确认后再 commit / push；需要自动跑项目命令时加 `--run`（自动抓取 `git diff`）。未实跑写 `not-run`，P0/P1 未处理前不提交；报告写入代码查看、Review（含 before/after）、acceptance、DoD 与结论。报告顶部必须填写变更范围、功能模块、涉及接口、字段说明、受影响文件与重点验证；文件清单未填时脚本会从 git diff 生成，模块 / 接口 / 字段影响面须显式整理，不得留空。
+
+### 第 6 步：交付
+
+输出：改动文件清单（路径 + 一句话说明）、验证结果（命令 + 关键输出 + 未覆盖项）、风险与遗留（标注"非本次改动引入"）。
+
+- 全局需求：按项目分别输出改动清单、验证结果与报告路径；未受影响项目明确写“无改动”
+- 单项目范围：只输出该项目的结果
+
+项目有 CHANGELOG、组件文档或接口文档要求时，同步更新。涉及开关、灰度或回滚的，按团队发布流程补充说明。
+
+最后调用 `commit-convention` 生成提交信息；全局需求按项目逐批提交，单项目范围只提交该项目；需要推送时按其中的 `refs/for` 规范执行，不自行简化格式。提交信息的“检查”最后一条写报告路径与报告 ID；推送后把 Gerrit change 链接写入报告的 `changeUrl` 并重新生成同一报告。
+
+## 完成标准（DoD）
+
+- [ ] 需求拆解表中的每个验收项都有实际结果
+- [ ] 全局需求已列出受影响项目；未受影响项目未改动、未出报告
+- [ ] 全局需求每个受影响项目有独立报告；提交按项目拆分且未混提
+- [ ] 报告影响面已填写：变更范围、功能模块、涉及接口、字段说明、受影响文件、重点验证
+- [ ] 单项目范围未修改其他项目
+- [ ] 新增路由 / 菜单 / 权限 / 文案已同步
+- [ ] 无调试代码、mock 数据、临时开关、无关 diff
+- [ ] 检查命令按 `package.json` 实际配置执行；报错已反馈并处理
+- [ ] 构建 / 类型 / lint / 测试结果已记录，未执行项注明原因
+- [ ] 工程质量基线（可访问性 / 性能 / 安全 / 测试 / 可观测性）已检查，不适用项注明原因
+- [ ] 已自审 diff，无调试代码、无关改动、空白错误
+- [ ] 项目要求的文档 / CHANGELOG 已同步（如适用）
+- [ ] 范围外问题已记录，未顺手修改
+- [ ] 提交信息按 `commit-convention` 模板生成
+
+## 硬性禁止
+
+- 禁止编造接口、字段或返回结构；以代码、接口文档或实际响应为准
+- 禁止未运行即声称"已验证 / 已通过 / 功能正常"
+- 禁止顺带重构、全文件格式化、升级依赖，制造与需求无关的 diff
+- 禁止把多个需求混在一次改动里
+- 禁止提交调试代码、`console`、mock 数据、临时开关、被注释掉的代码
+
+## 完成后汇报模板
+
+```text
+## 需求背景
+- &lt;需求来源 / 业务目标 / 当前缺口&gt;
+
+## 改动说明
+- &lt;文件路径&gt;：&lt;新增/修改了什么，为什么&gt;
+
+## 代码查看
+- &lt;文件&gt;：&lt;关键 diff / 行号 / 新增删除行数&gt;
+
+## 修改建议
+- &lt;问题&gt;：&lt;代码参考，修改前 / 建议代码&gt;（无则写“无”）
+
+## 验证过程
+- &lt;命令&gt;：&lt;执行步骤、关键输出、退出码&gt;
+
+## 验证结果
+- &lt;命令&gt;：&lt;结果摘要&gt;
+- &lt;用例&gt;：预期 &lt;写死的预期值&gt;，实际 &lt;实际值&gt;，结果 &lt;通过/失败/未实跑&gt;
+
+## 风险与遗留
+- &lt;问题&gt;（是否本次引入：是/否）
+
+## 验证报告
+- 路径：&lt;docs/verification-report-...html&gt;
+- 结果：通过 &lt;x&gt; / 失败 &lt;y&gt; / 待复测 &lt;z&gt;
+- 提交状态：待用户确认（commit 标注“待提交”）
+
+## 提交信息
+&lt;按 commit-convention 生成的完整提交信息&gt;
+```</code></pre>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <h3>change-implementation</h3>
+    <p class="muted" style="font-size:13px;">源文件：<code>change-implementation/SKILL.md</code></p>
+    <pre><code>---
+name: change-implementation
+description: 变更（修改既有功能/缺陷修复）实现工作流。仅在用户消息开头（忽略前置空白）为「变更」或「RDC」，且后接冒号、逗号、顿号、分号、空白、连接符等分隔符、项目标签或消息结束时触发；关键词出现在句中、句尾或其他位置均不触发，“变更日志”这类直接连写不触发；RDC 不区分大小写。分隔符后可带项目范围标签（【h5】/[h5]/裸 h5/别名，项目名大小写不敏感），不带标签按全局处理；全局只改受影响项目，逐项目报告、逐项目提交；RDC 首行不解析标签，范围在后续内容指定。只发前缀没有任务内容时提示补充，不进入实现；RDC 仅给单号/标题时不实现，须等用户补充需求或变更内容，按内容判断走向，不按标题猜测。命中后先打印 [skill] 日志；同步代码为可选且不阻塞（仅工作树干净时尝试 git pull --ff-only，脏树或失败只提示后继续）；先复现定位根因，再做最小改动并回归验证；提交调用 commit-convention。
+---
+
+# 变更实现（修改 / 修复）
+
+## 触发条件（仅前缀）
+
+- 仅在消息**开头**（忽略前置空白）为「变更」或「RDC」，且后接分隔符、项目标签或消息结束时进入；分隔符支持冒号、逗号、顿号、分号、空白、`-` / `—` / `_`、`|`、`/`、`→`；关键词后直连标签（`变更【dc】…`、`变更dc…`）也触发；“变更日志”这类直接接非项目文字不触发
+- 分隔符后可带**项目范围标签**：`变更：【dc】…`、`变更:[H5]…`、`变更（dc）…`、`变更：dc …`、`变更,dc …`、`变更 dc …`；`【】` / `[]` / `（）` / `()` / `〈〉` / `《》` / `「」` / `『』` 与裸项目名等价
+- 项目名匹配 `projects.json` 的 `name`、`aliases`（如 `web` → `dc`）与 `root` 末级目录名；大小写不敏感，全角字母 / 数字归一化为半角
+- 裸名未匹配登记项目时按任务内容处理（默认全局）；显式包裹的未知项目名列出候选并停止
+- **不带标签 = 全局范围**，不是默认项目；只有 1 个项目受影响时按单项目执行
+- 未知项目名列出 `projects.json` 候选并停止；多个标签要求用户一次只选一个；只发标签没有内容时提示补充任务
+- `RDC` 不区分大小写；多个前缀同时出现时以第一个为准
+- 只发送前缀、没有任务内容时，提示补充任务，不进入实现流程
+- 同一任务内的追问、补充、确认沿用当前流程，不要求再次带前缀；RDC 后续补充可用 `需求：【项目】…`、`变更：【项目】…`、`需求：项目 …`、`变更,项目 …` 或裸 `【项目】…` 指定范围
+- 引用/列表符号（`&gt;`、`-`）开头不算，不触发
+- **RDC 只给单号/标题时不实现**：先记录工单，要求用户补充需求或变更内容；按内容判断走向，不按标题猜测；**RDC 首行不解析项目标签**，范围在后续内容指定，未指定按全局
+- 无前缀时按普通任务直接处理，不加载本 skill，也不追问前缀
+- 完整规则（匹配边界、项目范围标签、全局拆分、RDC 流程、示例）见 `.codebuddy/skills/references/prefix-rules.md`
+
+## 触发反馈（必做）
+
+命中后在回复**第一行**打印一行日志，未命中不打印：
+
+```text
+[skill] 命中 change-implementation｜前缀：&lt;变更|RDC&gt;｜范围：&lt;全局|项目名&gt;｜任务：&lt;前 30 字&gt;
+```
+
+- RDC 仅登记工单时写 `[skill] 命中 RDC｜前缀：RDC｜范围：待补充｜任务：&lt;单号/标题&gt;`；后续内容路由到变更实现时再打印实现 skill 日志
+- 范围未识别或裸名不匹配登记项目时写 `全局`；项目名使用 `projects.json` 的 `name`
+- 命中后不强制拉取代码；同步仅作可选提示，见「同步代码」
+- 日志只加一行，不重复、不展开
+
+## 同步代码（可选，不阻塞）
+
+- 命中并确认范围后，仅在仓库工作树干净（无未提交改动、无未跟踪文件）时尝试 `git pull --ff-only` 同步上游
+- 工作树不干净时跳过拉取，仅提示“检测到本地改动，已跳过同步”，直接进入拆分 / 复现；禁止用 `stash` / `reset --hard` / 临时提交本地配置（如 `config/index.js`）来换取干净工作树
+- 无 upstream、网络 / 权限、冲突或拉取失败时只反馈实际错误与 `git status`，不阻塞后续实现；不自动丢弃任何本地改动
+- 上游落后与冲突处理放到推送前：pre-push 守卫已阻止落后上游的 push；推送时按项目约定同步并解决冲突
+- `RDC` 仅登记工单时不拉取；路由到实现时按上述规则处理
+- 团队使用 Gerrit 等 rebase 工作流时，推送前按项目档案执行 `git pull --rebase`
+
+## 项目清单（先读）
+
+- 先读 `.codebuddy/skills/projects.json`：项目清单是项目级唯一来源，项目根、技术栈、目录约定与验证命令以清单为准
+- 按 `--project` → 改动文件最长匹配 → 当前目录 → `defaultProject` 确定目标项目；跨项目或无法判定时列出候选问用户，不猜测
+- 目标项目的 lint / format / 类型检查 / 单测 / build 在项目 `root` 目录执行
+- `project-profile.md` 只保留仓库级提交 / 推送 / 工单约定，不再记录项目级信息
+- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 清单缺失时按扫描结果 / 最近的 `package.json` 探测，并提示生成清单；仍不确定再问用户
+- 项目已有规范（目录、组件库、状态管理、请求封装、测试设施）优先于本 skill 的示例
+- 本 skill 中的 Vue/React、npm/pnpm 与命令仅作示例
+
+## 范围解析与分批
+
+- **带项目标签**：直接锁定该标签对应的项目，不再按改动文件 / 当前目录 / `defaultProject` 推断；标签无法匹配时列出候选并停止
+- **不带标签（全局）**：读取项目清单，判断哪些项目实际受影响；未受影响的项目不改、不出报告
+- **单项目仓库**：无标签直接按唯一项目处理；带标签必须匹配唯一项目；一份报告、一个提交，不生成任务汇总
+- **单项目范围**（多项目中带标签）：复现、修复、回归、报告、提交都只包含该项目
+- **全局范围**：所有受影响项目连续完成修复与回归，不逐项目停顿；每个项目生成一份独立报告；≥2 个受影响项目时再生成一份任务汇总；全部报告确认后，按 `projects.json` 项目顺序逐项目提交
+- **全局但只有 1 个项目受影响**：按单项目执行，不生成任务汇总
+- 报告命名：`verification-report-&lt;项目&gt;-&lt;时间戳&gt;.html`；汇总 `verification-report-summary-&lt;时间戳&gt;.html`；共享改动 `verification-report-repo-&lt;时间戳&gt;.html`
+- 提交批次：一个项目一个提交，不把多个项目混进同一提交；跨项目共享文件（不在任何项目 `root` 下）单独作为仓库级批次
+- 标签只限定范围，不属于任务内容；复现与回归清单只针对标签指定项目或全局受影响项目
+
+## 适用边界
+
+- **适用**：缺陷修复、交互/样式调整、逻辑与数据修正、性能与兼容优化、需求微调
+- **不适用**：新增页面、新组件、新模块、新路由、新接口 → 使用 `requirement-implementation`
+- **提交**：两类工作统一走 `commit-convention` 的【变更内容】模板
+
+## 完整案例
+
+需要端到端示范时，读取 `examples/list-not-refresh.md`（列表不刷新：复现、根因、最小修复、回归、评审迭代）。
+
+## 缺陷分级（按团队标准）
+
+- **P0 阻断**：核心流程不可用、数据错误、安全漏洞 → 立即响应，必要时先回滚再定位
+- **P1 严重**：主流程受影响但有绕行方案 → 优先修复
+- **P2 一般**：次要功能异常、体验受损 → 排期修复
+- **P3 轻微**：样式、文案、低频问题 → 可合并处理
+
+项目已有缺陷等级定义时，以项目定义为准；分级影响修复顺序、回归深度与是否需要回滚预案。
+
+## 核心原则（基本约定，不可修改）
+
+1. **先复现，再修改。** 没确认现象和触发条件前不猜着改。
+2. **改根因，不改表象。** 不用兜底判断、默认值或隐藏报错掩盖问题。
+3. **最小 diff。** 只改与本次变更相关的代码，不顺带重构、格式化、升级依赖。
+4. **带着回归范围改。** 动共享组件、工具函数、公共样式前，先列出受影响页面并回归。
+5. **未实跑不称通过。** 没执行过的验证写"未实跑/待复测"。
+6. **范围外只记录。** 发现其他问题标注"非本提交引入"，询问后再处理。
+
+## 执行流程
+
+### 第 0 步：同步代码（可选）
+
+仅在工作树干净时尝试 `git pull --ff-only`；否则跳过并提示，不阻塞后续步骤。上游检查由 pre-push 在推送前完成。
+
+### 第 1 步：复现与基线
+
+修改前先把问题变成可复现的用例；用户已给出清晰步骤时，复述确认即可，不必重复追问（信息不全时按 `references/intake-template.md` 的变更模板一次性问清）：
+
+- **现象**：哪个页面/组件/接口，看到什么、报什么错
+- **环境**：浏览器、分辨率、账号角色、数据条件、feature 开关
+- **步骤**：从哪进入、按什么顺序操作
+- **预期 vs 实际**：预期值写死，实际值写清
+- **频率**：偶发还是必现；是否只在特定数据/权限/时间范围下出现
+
+无法复现时，把已尝试的步骤与结果列给用户，询问补充信息，不要靠猜直接改。修复前先记录基线（当前错误现象与关键请求/数据）。
+
+### 第 2 步：定位根因
+
+- 读完整数据流：入口 → 状态 → 请求 → 渲染 / 事件回调
+- 查最近改动：`git log`、`git blame`、相关提交，确认是否近期变更引入
+- 区分直接原因与根本原因：例如"数据不刷新"的直接原因是未重新请求，根因可能是筛选条件未纳入依赖或缓存未失效
+- 根因不明时用 5 Whys 或沿数据流反推，直到找到可验证的代码、配置或数据原因
+- 用证据说话：指出具体文件、行号、变量或请求参数；存在多种假设时逐一验证，不直接选一个改
+
+### 第 3 步：影响面与回归清单
+
+- **直接改动点**
+- **调用方**：哪些页面/组件使用了被修改的函数、组件、样式、接口
+- **相似实现**：其他页面是否存在同样问题（只记录，是否一起改先询问）
+- **共享层**：公共组件、工具函数、请求封装、全局样式影响最大，必须列出全部调用方
+- **数据兼容**：旧数据、旧 URL、旧缓存、旧权限配置是否需要兼容
+
+同时评估**风险与回滚**：影响范围、触发概率、可回滚性。高风险改动（公共层、数据/接口变更、权限逻辑）必须准备回滚方案或开关/灰度手段，确保可快速恢复。
+
+- 全局范围：先按项目列出受影响清单与各项目回归项；未受影响项目明确写“无改动”
+- 单项目范围：只列标签指定项目的调用方与回归项
+
+涉及生产数据、权限、计费等高危变更，按团队变更流程审批；必要时在变更窗口执行，并提前通知相关方。
+
+回归清单至少覆盖：本次复现用例 + 受影响页面主流程 + 相邻边界场景；优先自动化回归，其次手工用例并写死预期。
+
+### 第 4 步：最小改动实现
+
+编码细节（命名、组件、状态、样式、类型）遵循 `frontend-development-standards` skill；项目既有规范优先。
+
+- 只改必要代码；能复用现有能力就不新增抽象
+- 保持项目既有模式，不借机更换写法或目录结构
+- 对旧数据、空值、异常返回增加必要防御，但不吞错误、不静默失败
+- 修改公共代码前确认所有调用方兼容；不确定时先询问
+- 不删除用途不明的代码、配置或样式；确需删除时先说明依据
+- 不留下调试代码、`console`、临时开关、被注释掉的旧实现
+
+### 第 5 步：回归验证
+
+检查命令按 `package.json` 的 `scripts` 与锁文件识别，不假设 `npm run lint` 存在；优先只读检查（`--no-fix` / `--check`），只检查本次改动文件；命令非 0 退出时必须反馈真实错误摘要并处理，全量检查的既有问题标注"非本次改动引入"。
+
+1. 先跑复现用例，确认问题消失，且**实际值与修复前的基线明确不同**
+2. 再跑回归清单：受影响页面主流程 + 边界场景，**一条改动一条断言，预期值写死**
+3. 执行按 `package.json` 识别出的构建、lint、format、类型检查、单测命令
+4. 涉及数据或接口时，核对请求参数、响应处理、页面展示三处一致
+5. 未覆盖或无法运行的部分，明确写"未实跑 / 待复测"，不得声称通过
+6. 结果用表格记录：`用例 | 操作步骤 | 预期结果 | 实际结果 | 是否通过`
+
+**验证与报告（每次调用必做）**：实现与自测完成后、确认提交前，按 `references/verification.md` 生成独立 HTML 报告并交付；单项目范围只生成一份且不出汇总；全局范围为每个受影响项目各生成一份（`--project &lt;name&gt;`），≥2 个受影响项目时再生成任务汇总（`--summary`）。报告基于当前工作树改动，`commit` 标注“待提交”，与提交信息一并确认后再 commit / push；需要自动跑项目命令时加 `--run`（自动抓取 `git diff`）。未实跑写 `not-run`，P0/P1 未处理前不提交；报告写入代码查看、Review（含 before/after）、acceptance、DoD 与结论。报告顶部必须填写变更范围、功能模块、涉及接口、字段说明、受影响文件与重点验证；文件清单未填时脚本会从 git diff 生成，模块 / 接口 / 字段影响面须显式整理，不得留空。
+
+### 第 6 步：交付
+
+输出：改动文件清单、根因说明（现象 → 根因 → 处理，对应到具体代码）、验证结果（复现用例 + 回归用例 + 命令）、风险与遗留（标注"非本次改动引入"）。
+
+- 全局范围：按项目分别输出改动、根因、验证结果与报告路径；未受影响项目明确写“无改动”
+- 单项目范围：只输出该项目的结果
+
+缺陷关闭前由提出人确认，或按团队验收流程执行。P0 问题修复后保留根因与改进项，按团队流程复盘。
+
+若可访问发布后指标，观察错误率、关键指标与相关日志，确认无新增异常。最后调用 `commit-convention` 生成提交信息；全局范围按项目逐批提交，单项目范围只提交该项目；需要推送时按其中的 `refs/for` 规范执行，不自行简化格式。提交信息的“检查”最后一条写报告路径与报告 ID；推送后把 Gerrit change 链接写入报告的 `changeUrl` 并重新生成同一报告。
+
+## 完成标准（DoD）
+
+- [ ] 复现用例在修复后实跑，且与基线对比有明确变化
+- [ ] 全局范围已列出受影响项目；未受影响项目未改动、未出报告
+- [ ] 全局范围每个受影响项目有独立报告；提交按项目拆分且未混提
+- [ ] 报告影响面已填写：变更范围、功能模块、涉及接口、字段说明、受影响文件、重点验证
+- [ ] 单项目范围未修改其他项目
+- [ ] 回归清单逐项执行，或明确写"未实跑"
+- [ ] 公共层改动已列出并验证全部调用方
+- [ ] 高风险改动已评估并准备回滚方案 / 开关（如适用）
+- [ ] 变更未降低可访问性 / 性能 / 安全基线
+- [ ] 无调试代码、临时开关、无关 diff；已自审 diff
+- [ ] 检查命令按 `package.json` 实际配置执行；报错已反馈并处理
+- [ ] 构建 / 类型 / lint / 测试结果已记录，未执行项注明原因
+- [ ] 提交信息按 `commit-convention` 模板生成
+
+## 硬性禁止
+
+- 禁止未复现、未定位根因就修改；禁止用 try/catch、默认值、隐藏报错掩盖问题
+- 禁止扩大范围：不顺手重构、不批量格式化、不升级依赖、不删除无关代码
+- 禁止只验证"问题页面"而不回归受影响页面，尤其是公共组件与工具函数
+- 禁止未实跑就写"已修复 / 通过 / 功能正常"
+- 禁止把多个变更混在一次提交里
+- 禁止编造字段、接口或返回结构
+
+## 常见变更检查点
+
+- **逻辑 / 筛选 / 分页**：条件变化后是否重新请求；参数是否透传；0、空、最大页等边界
+- **表单校验**：触发时机（失焦/提交/实时）、错误提示位置、字段联动
+- **样式 / 布局**：不同分辨率与缩放、长文本、空数据、滚动区域、覆盖层级
+- **性能**：重复请求、重复计算、大列表渲染、监听未清理
+- **兼容**：旧数据缺字段、旧 URL 参数、旧缓存、不同角色权限
+- **接口字段变更**：请求参数、响应字段、空值/类型变化在渲染层的兜底
+
+## 工程质量基线（行业规范）
+
+变更不得降低 `frontend-development-standards` 中的可访问性 / 性能 / 安全基线；不适用项在交付说明中注明。
+
+## 完成后汇报模板
+
+```text
+## 改动说明
+- &lt;文件路径&gt;：&lt;改了什么，为什么&gt;
+
+## 根因
+&lt;现象 → 根因（具体文件/函数/参数） → 处理&gt;
+
+## 代码查看
+- &lt;文件&gt;：&lt;关键 diff / 行号 / 新增删除行数&gt;
+
+## 修改建议
+- &lt;问题&gt;：&lt;代码参考，修改前 / 建议代码&gt;（无则写“无”）
+
+## 验证过程
+- &lt;命令&gt;：&lt;执行步骤、关键输出、退出码&gt;
+
+## 验证结果
+- 复现用例：预期 &lt;写死的预期值&gt;，实际 &lt;实际值&gt;，结果 &lt;通过/失败/未实跑&gt;
+- 回归用例：&lt;用例&gt;，预期 &lt;写死的预期值&gt;，实际 &lt;实际值&gt;，结果 &lt;通过/失败/未实跑&gt;
+- &lt;命令&gt;：&lt;结果摘要&gt;
+
+## 风险与遗留
+- &lt;问题&gt;（是否本次引入：是/否）
+
+## 验证报告
+- 路径：&lt;docs/verification-report-...html&gt;
+- 结果：通过 &lt;x&gt; / 失败 &lt;y&gt; / 待复测 &lt;z&gt;
+- 提交状态：待用户确认（commit 标注“待提交”）
+
+## 提交信息
+&lt;按 commit-convention 生成的完整提交信息&gt;
+```</code></pre>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <h3>frontend-development-standards</h3>
+    <p class="muted" style="font-size:13px;">源文件：<code>frontend-development-standards/SKILL.md</code></p>
+    <pre><code>---
+name: frontend-development-standards
+description: 前端开发编码规范。当编写、修改或评审前端代码，涉及目录命名、组件设计、状态管理、接口层、样式、类型、测试、可访问性、性能与安全时使用。项目既有规范优先，本 skill 提供兜底基线与评审清单。
+---
+
+# 前端开发规范
+
+## 项目清单（先读）
+
+- 读取 `.codebuddy/skills/projects.json`：技术栈、框架、语言、UI 库、目录与命令以目标项目条目为准
+- `project-profile.md` 只保留仓库级提交 / 推送约定，不再提供项目级规范
+- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 清单缺失时按扫描结果 / 最近的 `package.json` 探测；仍不确定再问用户
+- 项目既有规范优先；本 skill 中的 Vue / React / 移动端示例仅作参考
+- 其他框架（Svelte、Solid、原生等）按其项目既有模式执行
+
+## 使用原则
+
+- **项目既有规范优先**：lint / format / tsconfig 配置、目录结构、组件库约定、`CLAUDE.md` / `AGENTS.md` 已定义的，一律以项目为准
+- 本 skill 只在项目未约定时兜底，不用于推翻既有写法
+- 新增代码遵守规范；修改代码与周边保持一致，不借机批量改造
+- 规范服务于可维护性与一致性，不制造与需求无关的 diff
+
+## 技术栈适配
+
+- **Vue 2 / Options API**：复用 mixin、Vuex 模块、工具函数；不套用 Vue 3 组合式写法
+- **Vue 3 / React**：按项目既有组合式函数 / hooks 组织逻辑
+- **JS 项目**：用 JSDoc、prop 校验与运行时校验补足类型；TS 项目避免 `any`
+- **移动端 H5**：触控目标 ≥44px、安全区适配、1px 边框、沿用项目 rem / pxtorem 方案；不依赖 hover 或仅鼠标可用的交互
+
+## 目录与命名
+
+- 跟随项目既有分层：页面/视图、业务组件、通用组件、接口、状态、工具、类型、样式
+- 文件命名与同目录既有文件一致（kebab-case / PascalCase 以项目为准），不混用
+- 组件名与文件名一致；一个文件一个主要导出
+- 常量、类型、枚举命名表意清晰，避免无上下文缩写
+- 新增文件放在职责对应的目录，不把业务逻辑塞进通用组件目录
+
+## 组件设计
+
+- **单一职责**：一个组件只解决一个问题；过大时按区块拆分
+- **契约清晰**：props / 事件 / 插槽命名明确，避免隐式依赖全局状态
+- 受控与非受控明确；默认值、必填项、类型定义齐全
+- 展示组件不直接发请求；业务逻辑与渲染分离，便于测试
+- 避免层层透传；跨层共享走状态层或组合式函数 / mixin / 工具函数（按项目框架）
+- 副作用集中在生命周期/钩子中，卸载时清理
+
+## 状态管理
+
+- 局部状态放组件内；跨页面共享才进全局状态
+- 状态最小化：可由现有状态推导的数据不重复存储
+- 异步状态显式建模（loading / error / data / empty），避免散落布尔量
+- 不直接修改 props；使用不可变更新
+- 缓存与失效策略明确，避免展示陈旧数据
+- 全局状态按业务域拆分，避免单一巨型 store
+
+## 接口层
+
+- 统一走项目请求封装，不在组件内直接 fetch / axios
+- 请求函数与类型集中管理；参数与返回值有类型
+- 错误处理分层：拦截器处理通用错误，页面处理业务错误，不重复弹窗
+- 不猜测字段；以接口文档或实际响应为准，字段名原样使用
+- 请求取消、防重复提交、竞态处理按项目既有方案
+
+## 错误处理与日志
+
+- 错误分层：请求层统一拦截、业务层显式处理、页面层给出可操作提示
+- 不吞异常、不静默失败；异步错误有兜底提示与恢复路径
+- 日志分级，包含定位上下文（页面、操作、关键参数），不含敏感信息
+- 错误上报注意去重与限流，避免异常刷爆监控
+
+## 国际化
+
+- 文案走项目 i18n，不硬编码；新增 key 补齐所有语言包
+- 带参数的文案使用占位符，不拼接句子
+- 日期、时间、数字、货币按 locale 格式化，不手写格式
+
+## 依赖管理
+
+- 新增依赖前确认现有能力是否已覆盖；说明用途、体积与维护状态
+- 不重复引入同类库；版本遵循项目的锁定与升级策略
+- 关注许可证与已知漏洞，不引入来源不明的包
+
+## 样式
+
+- 复用设计 token / 主题变量，不写死颜色、间距、字号
+- 作用域隔离，避免全局污染；覆盖组件库样式时限定范围
+- 响应式按项目断点；不引入第二套布局方案
+- 复杂主题或动态样式使用项目既有方案，不堆内联样式
+- 新增样式考虑长文本、空数据、滚动区域与层级覆盖
+
+## 类型与质量
+
+- 不用 `any` 逃避类型；第三方类型缺失时收窄定义
+- 空值、异常、边界显式处理，不依赖隐式转换
+- 死代码、调试代码、被注释掉的旧实现不提交
+- 复杂逻辑注释说明意图与约束，不复述代码
+- 公共函数保持纯函数优先，副作用集中且可预期
+
+## 测试
+
+- 核心逻辑抽成可测函数；按项目现有设施补单测 / 组件测试
+- 主流程保留可重复验证路径；测试数据固定，不依赖外部环境
+- 不为测试引入项目未使用的框架
+- 缺陷修复在可行时补一条防回归用例
+
+## 可访问性基线
+
+- 语义化标签；表单控件有关联 label；图片有 alt；图标按钮有可访问名称
+- 键盘可操作、焦点可见；弹窗管理焦点并支持 Esc
+- 颜色对比度达 WCAG AA；状态不只靠颜色区分
+- 动态提示使用合适的 `aria-live` / role，不滥用 ARIA
+
+## 性能基线
+
+- 路由与大组件按需加载；图片合理尺寸并懒加载
+- 长列表分页或虚拟滚动；避免渲染期重复计算
+- 交互使用防抖 / 节流；监听、定时器、订阅及时清理
+- 新增依赖评估体积与维护成本；不重复引入同类库
+- 关注 LCP / CLS / INP 等核心指标，避免明显退化
+
+## 安全基线
+
+- 不拼接 HTML；确需 `v-html` / `dangerouslySetInnerHTML` 时做净化或白名单
+- 不在代码、日志、URL 中暴露 token 与密钥
+- 前端权限控制不能替代后端校验；权限点与后端一致
+- 跳转地址、下载文件名、回调参数需校验
+- 日志与错误上报不包含敏感信息
+
+## 评审清单
+
+- [ ] 命名、目录、分层与周边一致
+- [ ] 组件职责单一，props / 事件 / 插槽契约清晰
+- [ ] 无直接请求、无隐式全局依赖、无 props 修改
+- [ ] 状态最小化，loading / empty / error / success 四态齐全
+- [ ] 副作用已清理，无重复请求、竞态与旧数据回填
+- [ ] 类型与校验完整（TS 避免 `any`，JS 有 JSDoc / prop 校验）、无死代码 / 调试代码
+- [ ] 错误处理分层正确，无吞异常，日志不含敏感信息
+- [ ] 文案走 i18n，新增 key 已补齐
+- [ ] 样式使用 token，无全局污染，空数据与长文本正常
+- [ ] 可访问性、性能、安全基线满足，不适用项说明原因
+- [ ] lint / typecheck / test 已按 `package.json` 配置实跑，或明确写"未执行"
+
+提交与推送遵循 `commit-convention`；实现流程见 `requirement-implementation` / `change-implementation`。</code></pre>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <h3>commit-convention</h3>
+    <p class="muted" style="font-size:13px;">源文件：<code>commit-convention/SKILL.md</code></p>
+    <pre><code>---
+name: commit-convention
+description: 生成、检查 Git 提交信息及执行提交推送时使用。需求与变更两类提交共用【变更内容】模板：标题 + 需求背景（需求类）+ 变更/验证/结论/检查；变更每条三行，验证/检查逐条一行；提交模板与工单系统按项目档案，推送默认 Gerrit refs/for（可覆盖）；带项目标签的范围只提交该项目，全局范围按项目逐批提交、不混提；要求字段原名、预期值写死、实跑验证、禁止虚报。
+---
+
+# 提交规范
+
+## 项目清单（先读）
+
+- 读取 `.codebuddy/skills/projects.json`：`检查` 行在目标项目 `root` 下执行；提交按 Git 仓库整体原子拆分，不把多个项目混进一次提交
+- 需求 / 变更带项目标签（`【h5】` / `[h5]` / 裸 `h5` / `aliases` 别名；分隔符支持冒号、逗号、顿号、分号、空白、连接符等）时只提交该项目；不带标签按全局处理，按项目逐批提交
+- 全局范围的提交顺序按 `projects.json` 项目顺序；跨项目共享文件（不在任何项目 `root` 下）单独作为仓库级提交
+- 提交前确认暂存区只包含当前批次项目；用 `git status` / `git diff --cached --stat` 核对，发现其他项目改动先拆出
+- `project-profile.md` 只提供仓库级提交模板、工单系统与推送方式，不再记录项目根或项目级命令
+- 首次接入或清单缺失：运行 `node .codebuddy/skills/scripts/setup.mjs`；配置变化运行 `self-check.mjs --write`
+- 档案或清单不存在时先探测：`package.json` + 锁文件 + lint/format 配置 + `.git/hooks/commit-msg` + `git remote -v` + 近 20 条提交；仍不确定再问用户
+- 项目已有规范（commitlint / Conventional Commits / `.gitmessage` / CONTRIBUTING）优先于本 skill 的默认模板
+- 本 skill 中的 `refs/for`、RDC、模块名与命令仅作示例，不代表当前项目约定
+
+&gt; 模板字段与顺序、验证/结论/检查的判定标准、推送命令属于团队基本约定，不得修改；其余流程按行业实践补充。
+
+## 完整案例
+
+需要端到端示范时，读取 `examples/commit-walkthrough.md`（拆分提交、检查、提交、推送评审、amend 评审迭代、回滚）。
+
+## 唯一模板（不得增删字段）
+
+不加多余小标题、不写总结、不写"本次提交涉及…"之类的开场白：
+
+```text
+【变更内容】：【项目名称】【功能模块】&lt;动作+对象+结果&gt;
+
+需求背景：&lt;需求来源 / 业务目标 / 关联单号&gt;
+变更：
+- &lt;现象 / 需求点&gt;
+  → &lt;根因 / 现状缺口&gt;
+  → &lt;处理&gt;
+验证：
+- &lt;一条断言，预期值写死&gt;
+结论：&lt;验证结果；未实跑写"待复测"，禁止写"通过"&gt;
+检查：
+- &lt;实际命令与结果，如 pnpm lint 0 error / 0 warning&gt;
+- &lt;format 检查结果；遗留注明"非本提交引入"，没跑写"未执行"&gt;
+```
+
+- 第一行是 Git subject；其下依次是需求背景（仅需求类）/ 变更 / 验证 / 结论 / 检查；变更、验证、检查可多行
+- 若项目已有提交规范（commitlint / Conventional Commits / `.gitmessage` / CONTRIBUTING / 自有模板），以项目为准；本模板仅作无项目规范时的默认
+- **标题与正文之间必须空一行**；否则 Git/Gerrit 会把整个第一段当成 subject，在评审列表里显示成一行
+- 提交信息只包含模板字段，不追加 `Co-Authored-By` 等签名 trailer；`Change-Id` 由 Gerrit hook 生成，保留其位置
+- **变更逐条用 `-`，每条按「现象 / 需求点 → 根因 / 现状缺口 → 处理」三行写；验证、检查逐条一行**；结论保持单行总结
+- 标题固定为 `【变更内容】：【项目名称】【功能模块】&lt;动作+对象+结果&gt;`：项目名称与功能模块分开，各自用 `【】` 包裹
+- `项目名称` 取 `projects.json` 的 `name`，统一大写（`【H5】`、`【DC】`）；仓库级共享改动不在任何项目 `root` 下，写 `【仓库】`
+- `功能模块` 紧随项目名称，两个 `】` `【` 之间**不加空格**；功能模块右括号后**直接接内容，不加空格也不加冒号**；从项目模块字典 / 目录 / 工单获取，示例：性能 / 告警 / 权限 / 台账；**拿不准就列出候选问用户，不要猜**
+- 字段名原样写（如 `chartTimeMode`、`H_1D`、`20 个`），不准糊成"相关参数""若干字段"
+- 标题一行 ≤50 字，句尾无句号（RDC 工单除外，使用原始标题全文）
+- **需求类必须写需求背景**：需求来源（RDC / 需求单 / 用户反馈，单号原样）、业务目标与当前缺口；一行写不完时在条目内换行，不写"优化体验"
+- 变更类可不写需求背景，现象 / 根因已包含上下文
+- 每条变更按三行写：`- 现象/需求点`、`  → 根因/现状缺口`、`  → 处理`；验证、检查逐条一行，不用分号堆在一行
+- 单行过长时在条目内换行缩进；不要把多条验证/检查断言挤在一行
+- "检查"行写项目实际执行的命令与结果（如 `pnpm lint 0 error / 0 warning`）；下例中的 eslint 仅作示意
+
+## 两类提交：需求多一行需求背景
+
+标题一律以【变更内容】开头，不为需求另立格式；区别在需求背景与"变更"行：
+
+| 提交类型 | 适用场景 | "需求背景"行 | "变更"行写法（三行） |
+| --- | --- | --- | --- |
+| 需求 | 新增页面 / 组件 / 模块 / 接口 | 必须写 | 需求点 → 现状缺口 → 实现 |
+| 变更 | 缺陷修复、交互/样式调整、逻辑修正、优化 | 可不写 | 现象 → 根因 → 处理 |
+
+需求类同样要逐条可核对，不能写成功能罗列；实现取舍写在"处理"里。两类提交的验证、结论、检查要求完全一致。
+
+## RDC 工单提交
+
+若项目档案的工单系统为 RDC，首行使用工单信息作为 subject，不使用【变更内容】前缀；其他工单系统按项目档案的格式：
+
+```text
+RDC:MSR-78641: 【IONE-SCC-DC】【SP015】【软终端】通过H5开通软终端业务，回到控制器隧道编排中查看，软终端的隧道增加了量子状态
+
+变更：
+- 现象 / 需求点
+  → 根因 / 现状缺口
+  → 处理
+验证：
+- ...
+结论：...
+检查：
+- ...
+```
+
+- 工单号原样写（如 `MSR-78641`），格式固定为 `RDC:&lt;工单号&gt;: &lt;工单原始标题全文&gt;`，不要改写冒号或空格
+- 首行使用工单原始标题全文，不改写、不缩写；非 RDC 标题仍保持 ≤50 字、句尾无句号
+- 正文按需求背景（需求类）/ 变更 / 验证 / 结论 / 检查逐条一行；RDC 缺陷可省略需求背景
+- RDC 需求同样写需求背景；RDC 缺陷可用工单号溯源，需求背景可不写
+- 非 RDC 场景继续使用 `【变更内容】：【项目名称】【功能模块】...`
+
+## 提交粒度与分支
+
+- **原子提交**：一个提交只做一个逻辑变更；功能与格式化、重构分开；每个提交应可独立构建、独立回滚
+- **单一主题**：diff 含多个主题时，用 `git add -p` 拆成多个提交，不把无关文件带入
+- **分支**：在需求/变更分支上工作，按团队规范命名；推送前与目标分支同步（rebase / merge 按团队约定），冲突解决后重新执行验证
+- **可追溯**：提交信息中的模块与改动，应能与需求单/缺陷单对应（项目有编号规范时按规范引用）
+- **多提交栈**：一次 push 多个提交时，Gerrit 按顺序创建依赖 change；push 前用 `git log --oneline origin/master..HEAD` 审阅顺序，按依赖顺序评审
+
+## 仓库根与项目根
+
+- 前端项目可能在仓库子目录（示例：`apps/web/`）。以 `.codebuddy/skills/projects.json` 对应项目的 `root` 为项目根；清单缺失时按最近 `package.json` 探测。lint / build / test 命令在该目录执行
+- Git 命令可在项目目录执行，路径按当前目录；若在仓库根执行，子项目要带前缀（如 `apps/web/src/...`）
+- 检查优先只读：`--no-fix`、`prettier --check`；会写文件的 `format` / `lint --fix` 不作为提交验证命令
+- 只检查本次改动文件；全量检查发现的既有问题注明"非本提交引入"，不顺手格式化无关文件
+- 新文件未被跟踪时 `git diff` 为空：用 `git status --short` 列出，必要时 `git add -N` 后再 diff
+
+## 全局范围提交批次
+
+- **单项目仓库**：无标签直接提交唯一项目；一份报告、一个提交，不生成任务汇总
+- **单项目范围**（多项目中带标签）：只提交标签指定项目的改动；暂存区出现其他项目改动时先拆出
+- **全局范围**：按受影响项目拆分提交，一个项目一个提交，顺序按 `projects.json` 项目顺序；只有 1 个项目受影响时按单项目提交
+- **共享文件**：不在任何项目 `root` 下的改动（根配置、仓库级脚本、共享资源）单独作为仓库级提交，不混进任一前端项目
+- **测试归属**：每个批次只运行并记录该项目 `root` 下的检查命令；共享文件批次在仓库根执行对应检查
+- **不混提**：一个提交只包含一个项目（或仓库级共享改动）的 diff；跨项目同时改动时拆成多个提交，可一次 push
+- **报告对应**：每个项目批次对应一份独立验证报告；共享文件批次单独对应一份
+
+## 生成流程
+
+1. **看实际 diff**：`git status`、`git diff`（必要时 `git diff --cached`），以 diff 为准，不凭记忆写；新文件用 `git status --short` 确认，必要时 `git add -N` 后再 diff
+2. **定主题与模块**：一次提交只覆盖一个主题；模块按业务域判定，拿不准先问
+3. **识别并实跑检查**：
+   - 读 `package.json` 的 `scripts` 与 devDependencies，按锁文件确定包管理器（`pnpm-lock.yaml` → pnpm，`yarn.lock` → yarn，`package-lock.json` → npm，`bun.lockb` → bun）
+   - 优先执行项目已配置的 script（如 `lint`、`lint:js`、`format:check`）；没有 script 再用本地工具：pnpm → `pnpm exec eslint &lt;文件&gt;`，yarn → `yarn exec eslint &lt;文件&gt;`，npm → `npx --no-install eslint &lt;文件&gt;`（prettier 同理），不临时下载
+   - 区分检查与写入：`vue-cli-service lint` 默认会 `--fix`；提交验证用 `--no-fix` 或项目提供的 check 脚本，`format` 用 `prettier --check`
+   - 只检查本次改动文件；全量检查发现的既有问题标注"非本提交引入"，不顺手格式化无关文件
+   - 记录完整命令、退出码与输出摘要；**命令非 0 退出或输出报错时，必须把错误摘要反馈给用户**，不得忽略或继续声称干净
+   - 项目未配置 lint / format 时写"未配置"；有配置但未运行时写"未执行"
+4. **写"变更"**：需求类按"需求点 → 现状缺口 → 实现"，变更类按"现象 → 根因 → 处理"；diff 中每处实质改动都要有对应条目
+5. **写"验证"**：一条改动对应一条断言，预期值写死（具体数值、字段名、状态、路径），禁止"功能正常""已验证"
+6. **写"结论"**：只复述验证结果；未实跑写"待复测"；禁止"通过""已修复""已完成"
+7. **写"检查"**：写明实际执行的命令与真实结果（如 `pnpm lint 0 error / 0 warning`、`prettier --check 无差异`）；有报错时写清错误数与关键条目，并说明已修复或"非本提交引入"；未跑写"未执行"
+8. **输出并确认**：先交付本次变更的独立验证报告（由实现 skill 生成，`commit` 标注“待提交”）和完整提交信息，用户确认后再执行 commit；提交/推送后保留同一输入 JSON，以相同 `--out` 重新生成同一报告，把 `commit` 更新为实际哈希；需要推送时按下方"提交与推送"执行，未经明确要求不 push、不修改历史
+9. **可追溯**：需求/变更提交在“检查”最后一条写报告路径与报告 ID；推送后把 Gerrit change 链接写入报告 `changeUrl` 并重新生成同一报告
+
+多行提交用 heredoc 写入，避免 `git commit -m` 丢失换行；完整命令见下方「提交与推送」。Windows cmd / PowerShell 下改用 `git commit -F &lt;消息文件&gt;`，不要直接套用 heredoc。
+
+## 提交与推送
+
+默认使用 Gerrit（`refs/for`）；项目档案可覆盖为常规 push / MR：
+
+- **Gerrit**（存在 `commit-msg` hook 或 remote 指向 Gerrit）：使用 `refs/for`
+- **普通 Git / GitLab / GitHub**：在项目档案中明确覆盖后，按项目分支策略 push
+
+下方命令为默认 Gerrit 写法：
+
+```bash
+git add &lt;本次改动的文件&gt;
+git commit -F- &lt;&lt;'EOF'
+【变更内容】：【项目名称】【功能模块】...
+
+变更：
+- 现象 / 需求点
+  → 根因 / 现状缺口
+  → 处理
+验证：
+- ...
+结论：...
+检查：
+- ...
+EOF
+node .codebuddy/skills/scripts/check-commit-msg.mjs
+git pull
+git push origin HEAD:refs/for/&lt;分支名称&gt;
+```
+
+- **推送前先校验提交信息**：运行 `node .codebuddy/skills/scripts/check-commit-msg.mjs`；需求类可加 `--type 需求` 强制要求 `需求背景：` 非空；有错误先 `commit --amend` 修正，不绕过
+- 需求类示例：`node .codebuddy/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG --type 需求`
+- 也可用环境变量：`COMMIT_TYPE=需求 node .codebuddy/skills/scripts/check-commit-msg.mjs .git/COMMIT_EDITMSG`
+- 需求类提交可直接：`COMMIT_TYPE=需求 git commit -F &lt;消息文件&gt;`（`setup --hooks` 默认安装 commit-msg 包装；写了 `需求背景：` 就自动校验其非空并拒绝 `Co-Authored-By`；要使需求类**必须**写该行，仍需设置 `COMMIT_TYPE=需求` 或显式 `--type 需求`）
+- **推送前必须先 `git pull`**：同步当前分支上游；冲突解决后重新执行检查，再 push；即使没有冲突也要 pull
+- **Gerrit**：推送必须使用 `git push origin HEAD:refs/for/&lt;分支名称&gt;`；**禁止直接 `git push`、`git push origin &lt;分支&gt;` 或推送到 `refs/heads/*`**
+- **非 Gerrit**：按项目档案的推送方式执行，不使用 `refs/for`
+- Gerrit 的 `&lt;分支名称&gt;` 是评审/合入的目标分支（通常为 `master`）；取当前需求指定的分支，不确定先问，不要猜
+- 只 `git add` 本次改动涉及的文件，不用 `git add -A` / `git add .` 带入无关文件
+- 推送前确认目标分支和当前提交；推送后把返回的评审/变更链接（如有）汇报给用户
+- 提交/推送后更新同一份验证报告的 `commit` 字段与 `changeUrl`（保留输入 JSON，以相同 `--out` 重新生成），并把报告路径、报告 ID 与评审链接一起汇报
+- 提交信息与报告双向引用：提交“检查”写报告路径与报告 ID；报告头展示 commit 与变更链接
+- 推送多个提交时仍使用 `HEAD:refs/for/&lt;分支&gt;`；Gerrit 会为每个提交创建依赖 change，按顺序评审
+- **Gerrit** 项目若通过 commit-msg hook 自动追加 `Change-Id`，位置由 hook 决定；不要删除、改写或插入到模板字段之间
+
+**提交前检查**
+
+- `git diff --check` 检查空白错误
+- 确认不包含密钥/凭证、构建产物、大文件、本地配置；必要时更新 `.gitignore`
+- 提交信息不包含客户数据、内部地址、凭证等敏感信息
+- 不绕过提交钩子（`--no-verify`），除非用户明确授权
+- 自审 diff：确认改动范围、无调试代码、无被注释掉的旧实现
+
+**评审迭代（Gerrit）**
+
+- 评审意见修改用 `git commit --amend` 保留同一 Change-Id，再推同一 `refs/for/&lt;分支名称&gt;`
+- 不改写他人分支或已合入的公共历史；不对公共分支 force-push
+- 评审通过前不自行合并；合并由有权限者按团队流程执行
+- 生产问题优先 `git revert` 对应提交恢复，再另行修复；回滚提交同样按本模板写清回滚对象与原因，不在线上直接改历史
+
+**推送失败处理**
+
+- 非 fast-forward：先 `git pull` 同步目标分支并解决冲突，重新验证后再推；不对公共分支 force-push
+- 钩子拒绝：按提示修复（Change-Id、提交信息、lint），修正后重试；不使用 `--no-verify` 绕过
+- 权限或分支不存在：核对目标分支与账号权限，向用户反馈，不猜测其他分支
+
+## 提交前自检
+
+- [ ] 需求 / 变更 / RDC 流程已先交付独立验证报告（`commit` 标注“待提交”），再请用户确认 commit
+- [ ] 提交后已用相同输入 JSON 与 `--out` 更新同一报告的 commit 哈希
+- [ ] diff 中每处实质改动都能在"变更"里找到
+- [ ] 字段名、枚举值、模块名原样，没有概括或近义词
+- [ ] 标题 ≤50 字、无句号；标题与正文之间空一行
+- [ ] 变更逐条，每条的现象/根因/处理分行；验证、检查逐条一行
+- [ ] 单行过长已在条目内换行，未把多条断言挤成一行
+- [ ] 多提交栈已用 `git log --oneline origin/master..HEAD` 审阅顺序
+- [ ] 需求类提交写了需求背景（来源 + 业务目标），变更类可不写
+- [ ] 每条验证都有写死的预期值
+- [ ] "结论"没有出现"通过""已修复"
+- [ ] "检查"是实跑结果，或明确写"未执行/未配置"
+- [ ] 检查命令来自 `package.json` / 项目配置，而非假设的 `npm run lint`
+- [ ] 命令报错已反馈并处理，检查行没有伪造的 0 error
+- [ ] 没有模板之外的标题、总结、emoji 或 `Co-Authored-By` 等 trailer
+- [ ] 提交为单一逻辑变更，可独立构建与回滚
+- [ ] `git diff --check` 无空白错误；无密钥、凭证、构建产物、大文件
+- [ ] 未使用 `--no-verify` 绕过提交钩子
+- [ ] 提交信息不含客户数据、内部地址、凭证等敏感信息
+- [ ] 推送前已运行 `check-commit-msg.mjs` 且校验通过
+- [ ] 推送前已 `git pull` 同步上游，冲突解决后重新执行检查，再 push
+- [ ] 需求/变更提交在“检查”写了报告路径与报告 ID；推送后报告已回填 change 链接
+- [ ] 推送前已执行 `git pull`，冲突已解决并重新验证
+- [ ] 推送方式与项目档案一致（Gerrit 用 `refs/for`；普通 Git 按项目策略）
+- [ ] 推送失败按同步/修复流程处理，未 force-push 公共分支
+- [ ] Gerrit 评审修改使用 `git commit --amend`，Change-Id 未变
+
+## 硬性禁止
+
+- 禁止先 commit 再补验证报告；需求 / 变更 / RDC 流程必须在用户确认提交前交付独立报告
+- 禁止把字段名、枚举值、模块名改写成近义词或概括词
+- 禁止未实跑就写验证结果，或写"通过""已修复""无问题"
+- 禁止假设或编造 lint 命令与结果；命令非 0 退出必须反馈真实输出
+- 禁止遗漏改动、把多个主题塞进一次提交
+- 禁止添加模板之外的内容（含 `Co-Authored-By` 等 trailer），或伪造检查命令与输出
+- 禁止提交信息校验未通过仍 push；先 amend 修正
+- 禁止未 `git pull` 直接 push；非 fast-forward 时先 pull / 同步，不 force-push 公共分支
+- Gerrit 项目禁止直接 `git push` 或 `git push origin &lt;分支&gt;`；推送统一走 `git push origin HEAD:refs/for/&lt;分支名称&gt;`；非 Gerrit 项目按项目策略推送
+- 禁止混合无关改动，或提交密钥、凭证、构建产物、大文件
+- 禁止使用 `--no-verify` 绕过提交钩子（除非用户明确授权）
+- 禁止未经确认执行 commit / push；禁止改写已合入的公共历史（评审中的自有提交用 amend 除外）
+
+## 示例
+
+### 示例：RDC 工单
+
+```text
+RDC:MSR-78641: 【IONE-SCC-DC】【SP015】【软终端】通过H5开通软终端业务，回到控制器隧道编排中查看，软终端的隧道增加了量子状态
+
+变更：
+- 通过 H5 开通软终端后，控制器隧道编排中的软终端隧道多出量子状态
+  → 站点保存默认下发 quantumType=normal，控制器将其识别为量子状态（待确认）
+  → normal 时不下发 quantumType，仅量子/量子+经典时下发
+验证：
+- payload 构造用例：经典站点不含 quantumType，原 siteInfo 未被修改
+- 待复测：开通软终端后，控制器隧道编排中软终端隧道不显示量子状态
+- 待复测：站点选择量子 / 量子+经典时，quantumType 分别下发 quantum / quantum_normal
+结论：payload 逻辑与 lint、build 已实跑；控制器联调未执行，待复测
+检查：
+- npx vue-cli-service lint --no-fix src/controls/site/info/index.js exit 0
+- npm run build exit 0
+- 控制器环境未接入，量子状态展示未实跑
+```
+
+### 反例（禁止出现）
+
+```text
+【变更内容】：【DC】【杂项】修复了一些问题
+
+变更：
+- 优化相关功能
+验证：
+- 功能正常
+结论：通过
+检查：
+- 已检查
+```
+
+问题：功能模块宽泛（【杂项】）、对象不清、字段被糊成"相关参数"、无具体断言、未实跑却写"通过"、检查结果无实际内容。</code></pre>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <h3>frontend-source-security-scanner</h3>
+    <p class="muted" style="font-size:13px;">源文件：<code>frontend-source-security-scanner/SKILL.md</code></p>
+    <pre><code>---
+name: frontend-source-security-scanner
+description: 扫描前端源码与构建产物（明文、dist、混淆、SourceMap、URL），按 OWASP ASVS 4.0.3/5.0.0、CWE 5.1 与 Top 10 2025 输出 SARIF 2.1.0、Markdown、自包含 HTML、JSON 与 CycloneDX 1.6 SBOM；当用户以「源码扫描：&lt;路径&gt;」触发扫描，或要求前端安全扫描、密钥泄漏排查、危险 API/原型污染检测、依赖 CVE 与 SourceMap 泄漏检查、CI 安全卡点时使用。
+---
+
+# 前端源码安全扫描 AI Skill
+
+依据《前端源码安全扫描 AI Skill 开发方案 v4.0》实现。以标准为规则基准、以源码还原为前置、以复核降误报为核心；仅做静态分析，不替代 DAST/IAST，不判定服务端越权。
+
+## 触发规则（用户输入提示词）
+
+当用户按 `源码扫描：&lt;路径&gt;` 下达指令时（中英文冒号均可，路径可带引号；例如 `源码扫描：./src`、`源码扫描: dist/`），按以下约定执行，无需再询问：
+
+1. **取路径**：`&lt;路径&gt;` 为扫描目标，相对路径按**当前工作区根目录**解析（不是本 Skill 目录），URL（`http://` / `https://`）也可作为目标。没有路径或路径不明确时先向用户确认，不猜测。
+2. **跑扫描**：在本 Skill 根目录执行，输出统一写入工作区 `docs/cve/`：
+
+   ```bash
+   python -m scanner scan "&lt;解析后的目标路径&gt;" \
+     --report sarif,markdown,html,json,cyclonedx --sbom saasbom \
+     --out ../../../docs/cve
+   python -m scanner validate ../../../docs/cve/results.sarif
+   ```
+
+   用户明确要求 `--fail-on`、`--rust`、`--tree-sitter`、`--lang`、`--config` 等时才追加对应参数；否则按默认配置执行（默认不阻断，原生扩展按可用性回退）。
+3. **回报**：从 `docs/cve/results.json` 汇总 finding 数、严重度分布与退出码含义，给出 `results.sarif` / `results.md` / `results.html` 路径，并转述报告中的“降级与提示”“能力边界与残余风险”。退出码 `1` 为确认可阻断的 finding，`2/3/4` 为工具/参数/依赖问题，不得当作漏洞。不修改源码，修复建议仅供人工确认。
+
+## 快速开始
+
+在本 Skill 根目录执行（Python 3.9+；核心依赖 PyYAML，`validate` 命令另需 `jsonschema`）：
+
+```bash
+python -m scanner scan ./src --report sarif,markdown,html --out ../../../docs/cve
+python -m scanner scan ./dist --sourcemap --report sarif --out ../../../docs/cve --fail-on high
+python -m scanner validate ../../../docs/cve/results.sarif
+python -m scanner rules --verify
+python -m scanner baseline --create --from ../../../docs/cve/results.json --out ../../../docs/cve/.scanner-baseline.json
+python -m scanner scan ./dist --sbom saasbom --lang en-US --out ../../../docs/cve
+python -m scanner feedback --false-positive aws-access-key --context prod-test --out ../../../docs/cve/context_deny_candidates.yml
+python -m scanner scan ./src --rust --out ../../../docs/cve
+python -m scanner scan ./src --tree-sitter --out ../../../docs/cve
+python -m scanner diff ./src --rust --tree-sitter
+python -m scanner eval --dataset ./independent-cases.jsonl --out ../../../docs/cve/independent-eval.json
+```
+
+以上示例统一输出到仓库根目录 `docs/cve/`（相对 Skill 根目录为 `../../../docs/cve`），输出目录由扫描器自动创建；既有 `scan-report/` 产物保留不动。
+
+Rust/pyO3 扩展位于 `rust_ext/`，用 `python rust_ext/build.py` 构建（需要 Rust 工具链，产物 `scanner_rust_ext.pyd`/`.so` 随 Skill 目录加载；`rust_ext/target/` 构建缓存不入库，本地构建时由 cargo 重新生成）；`--rust` 或 `engine.rust: true` 启用原生 tree-sitter JavaScript 匹配器，缺失时自动回退。`--tree-sitter` 走 `vendor/` 中的 Python tree-sitter grammar；两者均不可用时回退 Python 结构化 AST。`engine.requireRust: true` 时若扩展不可用，按退出码 4 报错而不静默降级。注意：随库分发的 `scanner_rust_ext.pyd` 与 `vendor/` wheel 均为 CPython 3.12 + Windows x64（cp312-win_amd64）构建，其他 Python 小版本或操作系统上这两条原生路径会自动回退到 Python AST 主路径；需要原生路径时在目标环境本地重建扩展或重装对应平台的 tree-sitter wheel。
+
+退出码：`0` 无达标 finding；`1` 存在达到 `--fail-on` 阈值**且复核确认可阻断**的 finding；`2` 扫描异常（含 URL 不可达）；`3` 参数错误；`4` 依赖缺失且未允许降级（含 `validate` 命令缺 `jsonschema`）。CI 必须区分 `1`（真漏洞）与 `2/3/4`（工具问题）。未配置 `--fail-on` / `report.failOn` 时只生成报告、不按严重度阻断（退出码 `0`），报告中会显式提示该状态。离线复核下未达到 `0.85 + confirmed` 的高危 finding 会降为 `note` 且不参与阻断，报告中同样显式提示。
+
+## 执行流程
+
+按顺序执行，每一步的产物进入下一步：
+
+1. **识别输入形态**：目录/文件（源码、dist、`.map`）或 URL。URL 需要网络权限；不可达时按退出码 `2` 报错，不静默跳过。URL 扫描不加载任何插件，并在 `scan.notes` 给出说明。
+2. **还原层**：有 `.map` 时读取 `sourcesContent` 反解原始源码，支持 indexed/sourceRoot/`.min.js.map` 与产物中的 URL `sourceMappingURL`；压缩产物做 beautify；混淆代码做字符串解码与 `_0x` 查表展开，字符串/注释/正则字面量均做感知处理，避免误裁剪。明文源码跳过还原。每条源码打 `recoveryQuality`（1.0 完整、0.6–0.9 部分、&lt;0.6 高混淆；不确定时从低判定），强混淆残余风险随报告提示。
+3. **检测层**：按 `detectors.&lt;config_key&gt;.enabled`（`secrets`/`dangerousApi`/`endpoint`/`deps`）运行四类检测器；`experimental`、`deprecated` 与可判定性 C 的规则只出 note 不卡点，`severity` 非法在加载时直接报错。每条 finding 必须挂 CWE、OWASP 2025 官方分类编号，以及 ASVS 4.0.3 与 5.0.0 双版本编号（`standards.asvs` / `standards.asvs5`）。标准映射只从 `scanner/rules.yaml` 读取，检测器不得自建编号。依赖 CVE 用精选离线库 `scanner/cve_db.json`（条目经 OSV/GHSA 与 NVD 核实，每条带 `source` 溯源字段；不承诺全量 CVE 覆盖）；需要完整覆盖时配置 `detectors.deps.cvePlugin: osv` 启用内置 OSV 在线数据源（或加 `--online-cve`），或接入自建 `CveSource` 插件。
+4. **复核层**：默认 `--ai offline` 启发式复核，按可达性/可利用性输出 `confirmed`、`suspected`、`false_positive`；复核层不再用 `scanner-ignore` 或宽泛子串直接判误报。`confidence = 0.4×规则强度 + 0.3×标准严重度 + 0.3×AI 数值置信度`，低于阈值（默认 `0.5`）降为 note 且不卡点，`confidence ≥ 0.85` 且 `confirmed` 才参与阻断；因复核未达该门槛而不阻断的 finding，报告级别同步降为 `note` 并标记 `properties.blocks=false`，避免 `error` 与退出码 0 互相矛盾。在线 LLM 通过 `Reviewer` 插件接入，可用 `SCANNER_AI_MODEL` 锁定模型版本；在线复核失败自动切离线并标注（只标注一次），不中断。第三方 reviewer/detector 插件一律 note 且不卡点。送审片段默认脱敏并做指令定界，AI 只改判定、置信度、报告级别与阻断状态，不改规则命中事实与严重度。
+5. **处置与风险层**：应用精确行内抑制 `// scanner-ignore[CWE-xxx] 理由`（仅命中行及前 3 行）、`.scanner-baseline.json` 已接受风险（naive `expiresAt` 按 UTC 处理，过期后自动重报）与 VEX（`not_affected` 降 note、`fixed` 关闭、`under_investigation` 重算 `confidence` 但保持原级别/阻断状态并置 `suspected`、`affected` 保持）。随后计算 `riskScore = CVSS × 可利用性 × 暴露面`（`exposure` 默认源码 1.0 / 依赖 0.3，可配置）与 SSVC `track/defer/act`（决策以 EPSS 与 Exposure 分层），并按 SLA（Critical 24h / High 72h / Medium 14d / Low 下个迭代）标记超期。
+6. **报告层**：输出 SARIF 2.1.0（默认）+ Markdown + 自包含 HTML（`results.html`，含执行摘要、按严重度与风险排序的问题清单、左侧扫描目录树（按文件回显风险、分级计数）、右侧级别 Tab 与搜索工具栏；仅在选中具体文件时显示发现详情，并隐藏执行摘要、降级提示与能力边界；支持分布表筛选与重置、可排序问题清单、搜索命中高亮、键盘 j/k 逐条浏览，顶栏、左侧文件树与底栏固定，左右滚动互不联动；内联样式并适配 A4 打印）+ JSON + CycloneDX 1.6 SBOM（ECMA-424；`--sbom cyclonedx-1.5` 为兼容别名，可加 `--sbom saasbom`）；修复建议按 SARIF-EX 五段式输出在 `properties.sarifEx`。`--lang en-US` 从 `rules.yaml` 的 `i18n` 映射本地化规则正文（`name`/`message`/`remediation`/`sarifEx`），`zh-CN` 保持原值。报告头部记录规则库版本/哈希、扫描时间、还原质量、引擎模式、语言（BCP-47）与标准版本；另写 `audit.jsonl`（操作者、时间戳、留存天数，不含源码；追加写并按 `retentionDays` 清理；无 `--out` 时不写文件并在 `scan.notes` 提示）。PII 证据默认脱敏，资源超限文件跳过并在顶层 `stats.skippedFiles` 与 `scan.stats.skippedFiles` 同步标注。
+
+## 使用约束
+
+- 不自动修改代码；修复建议仅供人工确认后执行。
+- 不宣称合规认证；只提供可溯源证据链。
+- 不把「扫描未报」解释为「没有漏洞」；强混淆还原不完备、0-day 与服务端逻辑不在静态分析范围，这些残余风险在报告中标注。
+- 规则库用 `scanner/rules.manifest.json` 做完整性校验；规则变更必须更新 manifest 并跑全量回归。
+- 默认使用 Python 结构化 AST 主路径（`engine: python-ast`），与降级正则路径的差分用 `python -m scanner diff &lt;target&gt;` 验证；`--rust` 启用已构建的 Rust/pyO3 tree-sitter 匹配器（`engine: rust`），`--tree-sitter` 启用 Python grammar 路径。`diff` 只比对 dangerousApi（AST 类规则）在各引擎的命中——secrets/endpoint/deps 检测器没有多引擎实现，不参与差分。G5 的通过依据 `python -m scanner diff --rust --tree-sitter` 四路差分一致（`engine: rust` 或 `tree-sitter` 时 SARIF 标 `gateStatus.G5=passed`）。无 LLM 时复核降级为离线启发式并在报告中标注。G7 的 `python -m scanner eval` 包含开发/回归 fixtures 与独立构造样例，但不是独立人工标注集，不得当作真实场景准确率承诺；可用 `--dataset` 接入外部标注集。
+
+## 能力与责任边界（SAF-T 2.1 / 责任共担）
+
+- 主能力：SAST、SCA（依赖 CVE）、Secret 检测；部分覆盖：IaC / 构建配置；不覆盖：DAST、IAST、服务端 API 越权、许可证合规。不宣称合规认证或全覆盖。
+- 提供方负责：规则库准确性与更新、引擎行为、完整性校验（`rules.manifest.json` 哈希与规则元数据）以及 SaaS 平台自身安全。
+- 使用方负责：源码与产物扫描范围配置、误报抑制与基线维护、VEX 声明与修复决策、CI `--fail-on` 阈值。
+- 威胁建模、信任边界、STRIDE 与 AI 自身安全缓解见 `references/threat-model.md`。
+
+## 扩展、反馈与治理
+
+- 五个扩展点（`Detector`、`Reporter`、`CveSource`、`Recover`、`Reviewer`）已接入运行时；第三方插件必须显式配置路径，相对路径按扫描根目录解析且不得越界，默认要求 HMAC-SHA256 签名（密钥 `SCANNER_PLUGIN_KEY`，签名文件 `&lt;插件&gt;.sig`）。第三方 reviewer/detector 结果强制 note 且不卡点；URL 扫描跳过插件并给出 note。
+- 用户标记误报可用 `scanner feedback --false-positive &lt;rule-id&gt; --context &lt;token&gt;` 生成 `context_deny` 候选 YAML，经人工确认后并入规则库。
+- 报告语言用 `--lang zh-CN|en-US`（BCP-47），规则 ID 不翻译；规则文案与逻辑分离在 `rules.yaml`。
+- 文档内部矛盾采用的实现口径见 `references/decisions.md`；里程碑 G1–G10 的验证命令与未达标项见 `references/stage-gate.md`。
+
+## 资源
+
+- `scanner/` — 可执行扫描器（CLI、还原、检测器、复核、处置、报告、SBOM）。
+- `rust_ext/` — 可选 Rust/pyO3 扩展（tree-sitter JavaScript + Aho-Corasick 预筛 + Shannon 熵），`python rust_ext/build.py` 构建。
+- `references/standards.md` — 标准映射、规则元模型与生命周期、自动化可判定性分级。
+- `references/contracts.md` — 插件接口、Finding 结构、退出码、配置契约与人工验证建议。
+- `references/threat-model.md` — DFD / 信任边界 / STRIDE / 攻击树 / AI RMF 与缓解映射（设计 §4、§10.5、附录 E）。
+- `references/decisions.md` — 文档矛盾的实现口径；`references/stage-gate.md` — G1–G10 验证清单。
+- `assets/.scanner.yml.example` — 配置即代码模板（优先级：CLI &gt; 环境变量 &gt; 配置文件 &gt; 默认值）。
+- `assets/vex.example.json`、`assets/ci-templates.md` — VEX 声明与 CI 集成示例。
+- `tests/` — 正例/误报 fixtures 与回归测试；规则改动后必须运行 `python -m unittest discover -s tests`。</code></pre>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <h3>project-profile（模板）</h3>
+    <p class="muted" style="font-size:13px;">源文件：<code>project-profile.example.md</code></p>
+    <pre><code># 项目档案（模板）
+
+&gt; 复制为 `project-profile.md` 后填写。本档案只记录**仓库级**约定；项目级信息（项目根、技术栈、目录、验证命令）统一由 `.codebuddy/skills/projects.json` 提供。
+&gt;
+&gt; 运行 `node .codebuddy/skills/scripts/setup.mjs` 会生成 `projects.json` 与本档案骨架；即使只有 1 个前端项目也使用项目清单。
+
+## 基本信息
+
+- 仓库：&lt;仓库名&gt;
+- 项目根：`.`
+- Git 仓库根：&lt;通常为 `.`；仓库根在上一级时填写对应路径&gt;
+- 项目模式：&lt;单项目 / 多前端项目（N 个），见 projects.json；defaultProject：&lt;项目名&gt;&gt;
+- 包管理器：见 projects.json
+
+## 提交与推送
+
+- 提交规范：&lt;commitlint / Conventional Commits / 项目模板 / 团队默认&gt;
+- 提交模板：
+
+```text
+【变更内容】：【项目名称】【功能模块】&lt;动作+对象+结果&gt;
+
+需求背景：&lt;仅需求类&gt;
+变更：
+- 现象 / 需求点
+  → 根因 / 现状缺口
+  → 处理
+验证：
+- ...
+结论：...
+检查：
+- ...
+```
+
+- 项目名称与功能模块都用 `【】` 包裹、之间不加空格；功能模块右括号后直接接内容、不加空格；标题与正文之间空一行
+- 需求类是否写需求背景：&lt;是 / 否&gt;
+- 工单系统：&lt;RDC / Jira / 无&gt;
+- 工单首行格式：&lt;如 `RDC:&lt;工单号&gt;: &lt;原始标题全文&gt;` / 无&gt;
+- 推送前：先运行 `check-commit-msg.mjs` 校验提交信息，再 `git pull`；冲突解决并重新验证后 push
+- 推送方式：Gerrit（refs/for）；非 Gerrit 项目改为常规 push / MR
+- 分支与评审：&lt;分支命名、目标分支、审批方式&gt;
+
+## 项目清单（projects.json）
+
+项目级唯一来源，字段与示例见 `projects.example.json`：
+
+- `schemaVersion`：固定为 `1`
+- `defaultProject`：无法从改动文件 / cwd 判断时使用
+- `exclude`：扫描时跳过的目录（相对仓库根，如 `legacy`、`server/web-admin`）
+- `projects[]`：每个前端项目一条
+  - `name`：项目名，`--project &lt;name&gt;` 使用
+  - `aliases`：可选，项目别名数组（简称 / package name 等），供 `--project` 与聊天前缀裸名匹配；大小写不敏感，全角字母归一化为半角
+  - `root`：相对仓库根的项目目录（如 `apps/web`，根目录用 `.`）
+  - `framework` / `packageManager`：可留空，`self-check --write` 自动补全
+  - `commands`：`lint` / `format` / `typeCheck` / `test` / `build`，在 `root` 下执行
+  - `paths`：可选，页面 / 组件 / 接口 / 状态 / 路由 / 国际化 / 请求封装目录
+
+项目解析优先级：`--project` / `results.json` 的 `project` → 改动文件最长匹配 → 当前目录 → `defaultProject`。改动同时覆盖多个项目且未指定时，脚本会报错并列出候选，需显式选择。
+
+单项目仓库同样生成 `projects.json`（只有 1 条），无标签直接按该项目处理：一份报告、一个提交，不生成任务汇总。
+
+服务端代码的 `package.json` 不会出现在 `projects.json`：扫描只收录含前端框架依赖且带 `dev` / `start` / `serve` / `build` 脚本的包。未识别到前端项目时按最近的 `package.json` 建兜底条目。
+
+## 探测提示（无需填写）
+
+- 包管理器：`pnpm-lock.yaml` → pnpm；`yarn.lock` → yarn；`package-lock.json` → npm；`bun.lockb` → bun
+- 提交规范：commitlint 配置、`.gitmessage`、`CONTRIBUTING`、近 20 条提交
+- 推送方式：`git remote -v`；`.git/hooks/commit-msg` 存在通常为 Gerrit
+- 框架与 UI：`package.json` 的 dependencies / devDependencies
+- 命令：`package.json` 的 scripts</code></pre>
+  </div></div>
+</section>
+<!-- skill-definitions:section:end -->
+
+
+
+
+
+
+    <section id="faq">
+      <h2>常见问题</h2>
+      <div class="card"><div class="card-body" style="padding-top: 4px;">
+        <details><summary>skill 不触发</summary><div class="faq-body">需求 / 变更 / RDC 需确认消息开头且后接冒号、空格、换行或结束；写在中间或句尾不触发。安全扫描请用「源码扫描：&lt;路径&gt;」或明确的前端安全扫描请求。</div></details>
+        <details><summary>只发了前缀</summary><div class="faq-body">不会进入实现流程，会提示补充任务描述。</div></details>
+        <details><summary>RDC 只发标题</summary><div class="faq-body">不会开始；需继续补充需求/变更内容，按内容路由。</div></details>
+        <details><summary>推送失败</summary><div class="faq-body">先 <code>git pull</code> / 同步，解决冲突并重新验证；不 force-push 公共分支，不用 <code>--no-verify</code>。</div></details>
+        <details><summary>没有测试环境</summary><div class="faq-body">写“未实跑 / 待复测”，禁止写“通过”。</div></details>
+        <details><summary>报告生成失败</summary><div class="faq-body">检查 JSON 的 <code>schemaVersion</code> / <code>results</code> / <code>review</code> 字段；失败时先给文本摘要，再修 JSON。</div></details>
+        <details><summary>hook 阻止提交</summary><div class="faq-body">查看 commit-msg 提示；P0/P1 或提交格式未修复前不要绕过；需要移除时用 <code>--uninstall</code>。</div></details>
+      </div></div>
+    </section>
+
+    <section id="notes">
+      <h2>说明与边界</h2>
+      <div class="callout">
+        <div><strong>触发由模型判断</strong>代码只校验文档一致性；实际触发请在 CodeBuddy 中按 <code>references/verification.md</code> 的场景矩阵验收。技能脚本统一位于 <code>.codebuddy/skills/scripts/</code>，直接用 Node 运行。</div>
+      </div>
+      <div class="callout" style="margin-top:14px;">
+        <div><strong>安全扫描边界</strong>前端源码安全扫描只做静态分析（SAST / SCA / Secret），不替代 DAST / IAST，不判定服务端越权，不宣称合规认证；“扫描未报”不等于“没有漏洞”。报告中的降级提示与残余风险须一并转述。完整口径见 <code>frontend-source-security-scanner/SKILL.md</code>。</div>
+      </div>
+      <div class="callout" style="margin-top:14px;">
+        <div><strong>MCP Server</strong>仓库根 <code>mcp-server/</code> 提供工具无关的标准 MCP Server（stdio / JSON-RPC 2.0），把工作流与安全扫描能力暴露为 tools / resources / prompts，不依赖本页的前缀或 <code>[skill]</code> 命中日志；接入见 <code>mcp-server/README.md</code>。</div>
+      </div>
+    </section>
+
+    <footer>
+      <span>CodeBuddy 前端 Skills · 使用说明</span>
+      <span>版本 1.11.3</span>
+    </footer>
+  </main>
+</div>
+<!-- skill-definitions:script:start -->
+<script>
+  document.querySelectorAll('pre').forEach(pre => {
+    const wrap = document.createElement('div');
+    wrap.className = 'pre-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-btn';
+    button.textContent = '复制';
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code') || pre;
+      const text = code.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      button.textContent = '已复制';
+      setTimeout(() => { button.textContent = '复制'; }, 1500);
+    });
+    wrap.appendChild(button);
+  });
+</script>
+<!-- skill-definitions:script:end -->
+</body>
+</html>

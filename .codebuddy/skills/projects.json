@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "defaultProject": "frontend-workflow-mcp",
+  "projects": [
+    {
+      "name": "frontend-workflow-mcp",
+      "root": "mcp-server",
+      "framework": "",
+      "packageManager": "npm",
+      "commands": {
+        "lint": "",
+        "format": "",
+        "typeCheck": "",
+        "test": "npm run test",
+        "build": ""
+      }
+    }
+  ]
+}

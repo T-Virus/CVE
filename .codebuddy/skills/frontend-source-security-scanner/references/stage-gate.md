@@ -10,7 +10,7 @@
 | G4 | 报告 | SARIF 2.1.0 通过官方 schema 校验，五套输出齐全，sarifEx 五段式存在 | `python -m scanner validate ../../../docs/cve/results.sarif`；`python -m unittest discover -s tests` |
 | G5 | AST 差分 | 主路径与降级路径差分一致 | **四路差分达标**：先 `python rust_ext/build.py` 构建扩展，`python -m scanner diff --rust --tree-sitter` 对 Rust/pyO3 tree-sitter、Python AST、vendored tree-sitter JavaScript grammar 与降级正则比对一致；`--rust` 输出 `engine: rust`，`--tree-sitter` 输出 `engine: tree-sitter`，两者 SARIF `properties.gateStatus.G5=passed`。未构建扩展时仅 Python 路径可比，不宣称原生路径通过 |
 | G6 | 依赖 CVE | SemVer 支持 OR / 通配 / 连字符 / 预发布；离线库 + OSV 双路径，OSV CVSS v4 优先且 v3.1 按公式算分，EPSS 从 `database_specific` 提取；yarn/pnpm 传递依赖按 `package.json` 判定 | `python -m unittest discover -s tests` |
-| G7 | AI 复核 | 误报率 <15%、漏报率 <10%、AI 准确率 ≥85%，且必须有标注评测集 | **达标（限定数据集）**：`python -m scanner eval` 对 86 例开发/回归 fixtures + 12 例独立构造样例评测，整体误报率 0%、漏报率 0%、准确率 100%；`eval.json` 分列 `independentSet` 指标，并标明非独立人工标注集。`--dataset <cases.jsonl>` 可接入使用方自有标注集 |
+| G7 | AI 复核 | 误报率 <15%、漏报率 <10%、AI 准确率 ≥85%，且必须有标注评测集 | **达标（限定数据集）**：`python -m scanner eval` 对 93 例开发/回归 fixtures + 12 例独立构造样例（共 105 例，50 正例 / 55 反例）评测，整体误报率 0%、漏报率 0%、准确率 100%；`eval.json` 分列 `independentSet` 指标，并标明非独立人工标注集。`--dataset <cases.jsonl>` 可接入使用方自有标注集 |
 | G8 | 生命周期 + 基线 + 回归 | experimental/deprecated/C 只出 note；精确行内抑制（命中行及前 3 行）；基线 naive `expiresAt` 按 UTC 且过期重报；VEX `under_investigation` 重算 `confidence` 并保持原级别/阻断；`0.85 + confirmed` 才卡点；全量回归通过 | `python -m unittest discover -s tests` |
 | G9 | SBOM + VEX + 风险 | SBOM 可解析，VEX 四状态，SSVC 以 EPSS 与 Exposure 分层，SLA 超期提示 | `python -m unittest discover -s tests` |
 | G10 | CI + 性能 + 报告语义 | 10MB <30s（Python）；资源超限跳过并在 `stats.skippedFiles` 与 `scan.stats.skippedFiles` 同步标注；`--lang en-US` 从 `rules.yaml` 的 `i18n` 本地化正文；插件相对路径按扫描根、URL 扫描跳过插件；`audit.jsonl` 追加写并按 `retentionDays` 清理，无 `--out` 给出 note | `python -m unittest discover -s tests` |
@@ -30,7 +30,7 @@
 - SSVC 使用 EPSS 与 Exposure 分层；`--lang en-US` 本地化规则正文；`skippedFiles` 双路径一致；配置契约补充默认 `null` 的 `baseline`/`vex`。
 - AST 主路径：字面量感知的 Python 结构化匹配器与降级正则路径在全部 fixtures 上差分一致，`python -m scanner diff <target>` 可复现；扫描报告标记 `engine: python-ast`。
 - Rust/pyO3 扩展：tree-sitter JavaScript + Aho-Corasick 预筛 + Shannon 熵，`python rust_ext/build.py` 构建；`--rust` 扫描标记 `engine: rust`，`python -m scanner diff --rust --tree-sitter` 四路差分一致并纳入回归。
-- G7 开发/回归评测：`python -m scanner eval` 输出 86 例 fixtures 的三项指标与逐例明细，当前误报率 0%、漏报率 0%、准确率 100%；`eval.json` 明确标注 `independentHumanLabeled: false`。
+- G7 开发/回归评测：`python -m scanner eval` 输出 93 例开发/回归 fixtures 加 12 例独立构造样例（共 105 例）的三项指标与逐例明细，当前误报率 0%、漏报率 0%、准确率 100%；`eval.json` 明确标注 `independentHumanLabeled: false`。
 - CWE-1321 映射口径写入规则元数据 `mapping_note` 并进入清单哈希与 `mapping:derived` 标签；SARIF 通过 `python -m scanner validate` 使用官方 Draft-07 schema 校验。
 - SourceMap 还原源纳入危险 API 检测；OSV CVSS v4 向量按 FIRST 官方 MacroVector 算法评分；ASVS `helpUri` 按章节映射；中文 SARIF `message.text` 不再退化为 ruleId。
 - 行内抑制必须是 `// scanner-ignore[CWE-xxx] 理由` 行注释；lockfile SRI 校验失败时 SBOM 不输出伪造 SHA 哈希；URL 扫描跳过所有插件；未知 `--report` 返回退出码 3。

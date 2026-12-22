@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "report": {
+    "outDir": "docs",
+    "filePrefix": "verification-report"
+  },
+  "timeoutMs": 120000,
+  "severity": {
+    "P0": "fail",
+    "P1": "fail",
+    "P2": "warn",
+    "P3": "muted"
+  },
+  "checks": []
+}

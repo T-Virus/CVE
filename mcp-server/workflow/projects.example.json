@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "defaultProject": "web",
+  "exclude": [
+    "legacy"
+  ],
+  "projects": [
+    {
+      "name": "web",
+      "root": "apps/web",
+      "aliases": ["www"],
+      "framework": "Vue + Vite",
+      "packageManager": "pnpm",
+      "commands": {
+        "lint": "pnpm lint",
+        "format": "pnpm format:check",
+        "typeCheck": "pnpm type-check",
+        "test": "pnpm test",
+        "build": "pnpm build"
+      },
+      "paths": {
+        "pages": "src/views",
+        "components": "src/components",
+        "api": "src/api",
+        "store": "src/store",
+        "router": "src/router",
+        "i18n": "src/locales",
+        "request": "src/utils/request.js"
+      }
+    },
+    {
+      "name": "admin",
+      "root": "apps/admin",
+      "aliases": ["admin-console"],
+      "framework": "React + Vite",
+      "packageManager": "pnpm",
+      "commands": {
+        "lint": "pnpm lint",
+        "format": "pnpm format:check",
+        "typeCheck": "pnpm type-check",
+        "test": "pnpm test",
+        "build": "pnpm build"
+      },
+      "paths": {
+        "pages": "src/pages",
+        "components": "src/components",
+        "api": "src/api",
+        "store": "src/store",
+        "router": "src/router"
+      }
+    }
+  ]
+}

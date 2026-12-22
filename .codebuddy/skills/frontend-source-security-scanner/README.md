@@ -35,7 +35,7 @@ scanner/             CLI、还原层、四类检测器、复核、处置、风�
 rust_ext/             可选 Rust/pyO3 扩展（tree-sitter JavaScript + Aho-Corasick + 熵）
 references/          标准映射、接口契约、威胁建模、AI 治理、决策口径、Stage-Gate
 assets/              配置、VEX、CI 模板
-tests/fixtures/      逐规则正/反例，混淆与 SourceMap 样例；`vulnerable/` 为含 20+ 漏洞样例（SCA 用 lodash 4.17.20 / minimist 1.2.5），`cleaned/` 为同一应用的修复后版本（应零 finding），`safe/` 为干净工程
+tests/fixtures/      逐规则正/反例，混淆与 SourceMap 样例；`vulnerable/` 为含 20 条 finding 的漏洞样例（SCA 用 lodash 4.17.20 / minimist 1.2.5），`cleaned/` 为同一应用的修复后版本（应零 finding），`safe/` 为干净工程
 ```
 
 ## 验证
@@ -50,4 +50,4 @@ python -m scanner eval                    # G7 指标
 
 ## 已知边界
 
-G5：AST 类规则默认走字面量感知的 Python 结构化匹配器（`engine: python-ast`）；构建 Rust 扩展后 `python -m scanner diff <target> --rust --tree-sitter` 对 Rust/pyO3 tree-sitter、Python AST、vendored tree-sitter JavaScript grammar 与降级正则四路比对一致（比对范围为 AST 类/dangerousApi 规则，secrets/endpoint/deps 无多引擎实现不参与），`--rust`/`--tree-sitter` 扫描模式 SARIF 标 `gateStatus.G5=passed`。Rust 扩展未构建时按配置回退，不宣称原生路径已验收。在线 LLM 需通过 `Reviewer` 插件接入，失败或未配置时自动切离线；离线复核未达 `0.85 + confirmed` 的高危 finding 降为 `note` 且不阻断。强混淆还原仍不完备，报告按 `recoveryQuality` 提示可能漏报。G7：`python -m scanner eval` 包含 86 例开发/回归 fixtures 与 12 例独立构造样例（非独立人工标注集），三项指标均达标；可用 `--dataset` 接入外部标注集。SaaS 形态的租户隔离与 OTel 未实现，CLI 默认源码不出机器。
+G5：AST 类规则默认走字面量感知的 Python 结构化匹配器（`engine: python-ast`）；构建 Rust 扩展后 `python -m scanner diff <target> --rust --tree-sitter` 对 Rust/pyO3 tree-sitter、Python AST、vendored tree-sitter JavaScript grammar 与降级正则四路比对一致（比对范围为 AST 类/dangerousApi 规则，secrets/endpoint/deps 无多引擎实现不参与），`--rust`/`--tree-sitter` 扫描模式 SARIF 标 `gateStatus.G5=passed`。Rust 扩展未构建时按配置回退，不宣称原生路径已验收。在线 LLM 需通过 `Reviewer` 插件接入，失败或未配置时自动切离线；离线复核未达 `0.85 + confirmed` 的高危 finding 降为 `note` 且不阻断。强混淆还原仍不完备，报告按 `recoveryQuality` 提示可能漏报。G7：`python -m scanner eval` 共 105 例（50 正例 / 55 反例），其中 93 例开发/回归 fixtures、12 例独立构造样例（非独立人工标注集），三项指标均达标；可用 `--dataset` 接入外部标注集。SaaS 形态的租户隔离与 OTel 未实现，CLI 默认源码不出机器。
